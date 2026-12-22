@@ -1,83 +1,110 @@
 {
   "id": "develop",
+  "description": "Discover, specify, implement and deliver approved work",
   "kind": "agent-guided",
   "steps": [
     {
       "id": "discover",
       "role": "explorer",
+      "skill": "gm-workspace-discovery",
       "requiresHuman": false
     },
     {
       "id": "specify",
       "role": "lead",
+      "skill": "gm-requirements",
       "requiresHuman": false
     },
     {
       "id": "design",
       "role": "architect",
+      "skill": "gm-architecture",
       "requiresHuman": false
     },
     {
       "id": "approve",
       "role": "lead",
+      "skill": "gm-requirements",
       "requiresHuman": true
     },
     {
       "id": "plan",
       "role": "planner",
+      "skill": "gm-planning",
+      "requiresHuman": false
+    },
+    {
+      "id": "context",
+      "role": "context-manager",
+      "skill": "gm-context",
       "requiresHuman": false
     },
     {
       "id": "implement",
       "role": "developer",
+      "skill": "gm-tdd",
       "requiresHuman": false
     },
     {
       "id": "spec-review",
       "role": "spec-reviewer",
+      "skill": "gm-spec-review",
       "requiresHuman": false
     },
     {
       "id": "review",
       "role": "technical-reviewer",
+      "skill": "gm-code-review",
       "requiresHuman": false
     },
     {
       "id": "verify",
       "role": "test-engineer",
+      "skill": "gm-verification",
       "requiresHuman": false
     },
     {
       "id": "reconcile",
       "role": "documentation-steward",
+      "skill": "gm-documentation",
       "requiresHuman": false
     },
     {
       "id": "ready-for-integration",
       "role": "delivery-reviewer",
+      "skill": "gm-clean-delivery",
       "requiresHuman": false
     },
     {
       "id": "integrate",
       "role": "integrator",
+      "skill": "gm-graymoon-operations",
+      "requiresHuman": false
+    },
+    {
+      "id": "verify-receipts",
+      "role": "delivery-reviewer",
+      "skill": "gm-clean-delivery",
       "requiresHuman": false
     },
     {
       "id": "close",
       "role": "lead",
+      "skill": "gm-work-item",
       "requiresHuman": false
     },
     {
       "id": "evaluate",
       "role": "evaluator",
+      "skill": "gm-evaluate",
       "requiresHuman": false
     }
   ],
   "rules": [
-    "Use constitution and scoped permissions",
-    "No material implementation without approved scope",
-    "Do not infer evidence from agent claims",
-    "Park blocked dependent work; preserve state",
-    "All integration uses authorized GrayMoon MCP; no destructive cleanup"
+    "Use the approved constitution, actual feature context and scoped permissions",
+    "Entry point is not authorization; require exact approved scope before product changes and separately authorized integration",
+    "Follow step skill and role; do not invent completion evidence",
+    "Park blocked dependent work; preserve checkpoints; continue unrelated approved work",
+    "All integration uses authorized GrayMoon MCP; destructive cleanup separately authorized"
   ]
 }

@@ -1,48 +1,56 @@
 {
   "id": "deliver",
+  "description": "Revalidate and integrate authorized work, then close",
   "kind": "agent-guided",
   "steps": [
     {
       "id": "validate-approval",
       "role": "lead",
+      "skill": "gm-work-item",
       "requiresHuman": false
     },
     {
       "id": "sync",
       "role": "integrator",
+      "skill": "gm-graymoon-operations",
       "requiresHuman": false
     },
     {
       "id": "drift-review",
       "role": "technical-reviewer",
+      "skill": "gm-impact",
       "requiresHuman": false
     },
     {
       "id": "clean-delivery",
       "role": "delivery-reviewer",
+      "skill": "gm-clean-delivery",
       "requiresHuman": false
     },
     {
       "id": "integrate",
       "role": "integrator",
+      "skill": "gm-graymoon-operations",
       "requiresHuman": false
     },
     {
       "id": "verify-receipts",
       "role": "delivery-reviewer",
+      "skill": "gm-clean-delivery",
       "requiresHuman": false
     },
     {
       "id": "close",
       "role": "lead",
+      "skill": "gm-work-item",
       "requiresHuman": false
     }
   ],
   "rules": [
-    "Use constitution and scoped permissions",
-    "No material implementation without approved scope",
-    "Do not infer evidence from agent claims",
-    "Park blocked dependent work; preserve state",
-    "All integration uses authorized GrayMoon MCP; no destructive cleanup"
+    "Use the approved constitution, actual feature context and scoped permissions",
+    "Entry point is not authorization; require exact approved scope before product changes and separately authorized integration",
+    "Follow step skill and role; do not invent completion evidence",
+    "Park blocked dependent work; preserve checkpoints; continue unrelated approved work",
+    "All integration uses authorized GrayMoon MCP; destructive cleanup separately authorized"
   ]
 }

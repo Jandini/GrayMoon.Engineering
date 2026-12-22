@@ -1,12 +1,13 @@
 ---
 name: gm-dotnet11
-description: "Apply .NET 11 guidance only when actually targeted"
+description: "Apply only .NET 11-specific API and framework guidance to confirmed targets."
+user-invocable: false
 ---
 
-# Apply .NET 11 guidance only when actually targeted
+# Apply only .NET 11-specific API and framework guidance to confirmed targets.
 
-Read the delivered constitution and relevant approved scope before proceeding.
+**Owns:** version-specific compatibility guidance. Read the approved constitution and task scope. Other skills own their distinct outputs; do not repeat their work.
 
-Verify actual TFM/SDK and supported API; consult pinned .NET 11 candidate references for process and JSON where relevant. Never suggest .NET 11-only APIs for .NET 10 projects or upgrade without approval. Verify build/test and migration impact.
+Verify effective TFM/SDK. For net11.0 inspect pinned Microsoft .NET 11 process and System.Text.Json reference snapshots and official versioned documentation as relevant. Do not use APIs unavailable to .NET 10 or shared lower-TFM libraries. Consider multi-target builds and downstream consumers. Any framework upgrade requires separate approved requirements and migration evidence. Baseline .NET engineering belongs to gm-dotnet.
 
-Return concise outcome, evidence references, uncertainty and next action.
+Return the owned output, evidence references, limitations and next action. If scope or authority is missing, report blocked.

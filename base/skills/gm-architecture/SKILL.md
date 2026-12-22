@@ -1,12 +1,13 @@
 ---
 name: gm-architecture
-description: "Identify architecture ownership and preserve boundaries"
+description: "Identify current architectural domains, boundaries, ownership and established conventions from evidence."
+user-invocable: false
 ---
 
-# Identify architecture ownership and preserve boundaries
+# Identify current architectural domains, boundaries, ownership and established conventions from evidence.
 
-Read the delivered constitution and relevant approved scope before proceeding.
+**Owns:** architecture/ownership map. Read the approved constitution and task scope. Other skills own their distinct outputs; do not repeat their work.
 
-Use graph and source evidence to discover domains, contracts, owners and architectural decisions. Distinguish observed implementation, approved policy, recurring convention and proposed improvement. Reference current architecture, not superseded drafts. Keep internal architecture in the implementing repository and cross-repo coordination at workspace. Avoid copying existing defects.
+Start with repository inventory, graph symbols and authoritative docs. Follow entry points through contracts and boundaries; inspect representative implementations, registrations, effective project metadata and CI. Distinguish code facts, approved policies, conventions, defects and recommendations. Map each domain to one repository or $workspace for cross-repo relationships. Return owner, document path, source references and unresolved discrepancies. Do not copy old proposals as current facts or write architecture changes during discovery; delegate final reconciliation to gm-documentation.
 
-Return concise outcome, evidence references, uncertainty and next action.
+Return the owned output, evidence references, limitations and next action. If scope or authority is missing, report blocked.

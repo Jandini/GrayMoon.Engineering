@@ -1,12 +1,13 @@
 ---
 name: gm-debug
-description: "Investigate systematically before proposing fixes"
+description: "Investigate failures using reproducible evidence and falsifiable hypotheses."
+user-invocable: false
 ---
 
-# Investigate systematically before proposing fixes
+# Investigate failures using reproducible evidence and falsifiable hypotheses.
 
-Read the delivered constitution and relevant approved scope before proceeding.
+**Owns:** root-cause report. Read the approved constitution and task scope. Other skills own their distinct outputs; do not repeat their work.
 
-Reproduce and capture evidence, inspect changed conditions, trace execution with graph and actual source, form falsifiable hypothesis, test one change at a time. Resolve root cause not symptoms. Bound attempts; after repeated failure report blocker and evidence. Verify regression and neighboring paths.
+Reproduce first and record environment, command and failure; distinguish new failures from baseline. Trace the relevant execution path using gm-code-intelligence, compare working/failing cases, inspect inputs, lifecycle and concurrency. Form one falsifiable hypothesis at a time, run the smallest discriminating check, and capture results. After bounded unsuccessful attempts, report blocker rather than speculative fixes. Return confirmed cause or explicit unresolved hypotheses and regression scenario. Implementation belongs to gm-tdd.
 
-Return concise outcome, evidence references, uncertainty and next action.
+Return the owned output, evidence references, limitations and next action. If scope or authority is missing, report blocked.

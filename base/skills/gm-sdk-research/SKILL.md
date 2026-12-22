@@ -1,12 +1,13 @@
 ---
 name: gm-sdk-research
-description: "Research external technology at exact versions"
+description: "Investigate external SDK/library behavior and compatibility at the actual installed version."
+user-invocable: false
 ---
 
-# Research external technology at exact versions
+# Investigate external SDK/library behavior and compatibility at the actual installed version.
 
-Read the delivered constitution and relevant approved scope before proceeding.
+**Owns:** research evidence. Read the approved constitution and task scope. Other skills own their distinct outputs; do not repeat their work.
 
-Identify actual installed SDK, TFM, library version and runtime. Consult official docs, source, changelog and relevant issues; distinguish supported facts from proposals. Verify applicability and compatibility with project/AOT; provide links and test strategy. No package installation or source mutation.
+Identify SDK/TFM/package version, OS/runtime and exact symptom. Consult official documentation, source, release notes and relevant issues at matching versions. Distinguish confirmed supported behavior from conjecture or workaround. Cross-reference evidence; propose minimal reproducible test, alternatives and compatibility/AOT risks. Return concise recommendation, version, links and validation steps. Do not install dependencies, change framework or design architecture. If web tools unavailable, request provided docs or report blocker.
 
-Return concise outcome, evidence references, uncertainty and next action.
+Return the owned output, evidence references, limitations and next action. If scope or authority is missing, report blocked.

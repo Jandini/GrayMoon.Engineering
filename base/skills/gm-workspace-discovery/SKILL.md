@@ -1,12 +1,13 @@
 ---
 name: gm-workspace-discovery
-description: "Discover workspace identity, references and repository state"
+description: "Establish GrayMoon workspace and feature identity, repository coverage and revision baselines."
+user-invocable: false
 ---
 
-# Discover workspace identity, references and repository state
+# Establish GrayMoon workspace and feature identity, repository coverage and revision baselines.
 
-Read the delivered constitution and relevant approved scope before proceeding.
+**Owns:** inventory/coverage. Read the approved constitution and task scope. Other skills own their distinct outputs; do not repeat their work.
 
-Use installed GrayMoon MCP to resolve the actual workspace/feature context, repository identities, paths, reference/read-only flags, dependency levels and git state. Cross-check manifest. Exclude the engineering foundation even if indexed. For read-only fallback use local manifest and direct inspection; never bypass missing MCP for mutations. Record all repositories and coverage gaps.
+Resolve the active context from installed GrayMoon MCP; cross-check the manifest and the actual checkout root for each repository. Record repository URL/identity, reference/read-only flags, HEAD and dirty state, dependency levels, unavailable checkouts and context identity. Never use the main checkout for a feature. Exclude the foundation checkout even if the index contains it. Use static inventory as a starting point, not proof of effective project settings. If MCP is unavailable, perform read-only filesystem/Git inspection and mark mutation capability blocked. Return the baseline and coverage gaps; delegate symbol relationships to gm-code-intelligence and architectural interpretation to gm-architecture.
 
-Return concise outcome, evidence references, uncertainty and next action.
+Return the owned output, evidence references, limitations and next action. If scope or authority is missing, report blocked.

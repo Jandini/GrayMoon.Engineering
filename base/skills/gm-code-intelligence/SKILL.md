@@ -1,12 +1,13 @@
 ---
 name: gm-code-intelligence
-description: "Graph-first code exploration with source verification"
+description: "Discover relevant symbols and relationships through CodeGraph, with targeted source verification."
+user-invocable: false
 ---
 
-# Graph-first code exploration with source verification
+# Discover relevant symbols and relationships through CodeGraph, with targeted source verification.
 
-Read the delivered constitution and relevant approved scope before proceeding.
+**Owns:** symbol/source evidence. Read the approved constitution and task scope. Other skills own their distinct outputs; do not repeat their work.
 
-Discover actual CodeGraph tool schema and version; validate root, feature context, freshness and coverage. Prefer symbol, caller, reference and dependency queries over broad enumeration. Inspect source and evaluated project configuration for important claims; runtime DI, reflection, generated code and external contracts may be absent. If indexing is unavailable or incomplete, use targeted file search. Never equate missing edge with no dependency.
+Check installed graph API, feature root, readiness, index coverage and freshness. Use bounded graph queries to find entry points, definitions, callers, consumers, implementation relationships and reusable code. Open the smallest relevant source sections to validate material claims. Check DI registration, reflection, conditional compilation, generated code, package references and external protocols when the graph cannot establish them. Never assume absence of an edge means absence of a dependency. If graph unavailable, fall back to targeted source search; record coverage and query cost. Return symbol/file/revision references and confidence; do not create architecture policy, task plans or duplicate indexes.
 
-Return concise outcome, evidence references, uncertainty and next action.
+Return the owned output, evidence references, limitations and next action. If scope or authority is missing, report blocked.

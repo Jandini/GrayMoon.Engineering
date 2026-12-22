@@ -1,12 +1,13 @@
 ---
 name: gm-impact
-description: "Assess code, contract and documentation impact"
+description: "Assess initial, parallel and upstream-drift impact across code, contracts and docs."
+user-invocable: false
 ---
 
-# Assess code, contract and documentation impact
+# Assess initial, parallel and upstream-drift impact across code, contracts and docs.
 
-Read the delivered constitution and relevant approved scope before proceeding.
+**Owns:** impact and semantic drift report. Read the approved constitution and task scope. Other skills own their distinct outputs; do not repeat their work.
 
-Use Git diff, CodeGraph and source to locate callers, consumers, shared contracts, AOT reachability, build/test targets and architecture ownership. Record expected domains and affected repositories and compare with other features. Expand impact only within approved scope; escalate material changes.
+Modes: initial — locate affected repos, symbols, consumers, contracts, AOT targets and docs; parallel — compare declared domains, path/symbol/contract changes and incompatible assumptions across active feature contexts; upstream-drift — compare pinned baseline to latest upstream source, feature changes and authoritative docs. Use Git diffs and graph evidence, then verify source and runtime boundaries. A clean textual merge is not proof of semantic compatibility. Mark severity, dependencies, approvals and gates invalidated by drift; recommend rework/coordination instead of global repository locking. Never sync or merge via this skill; use gm-graymoon-operations only when authorized.
 
-Return concise outcome, evidence references, uncertainty and next action.
+Return the owned output, evidence references, limitations and next action. If scope or authority is missing, report blocked.

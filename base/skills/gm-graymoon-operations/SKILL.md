@@ -1,12 +1,13 @@
 ---
 name: gm-graymoon-operations
-description: "Operate via installed GrayMoon MCP and skills"
+description: "Use installed GrayMoon operational capabilities for authorized workspace Git, CI and integration operations."
+user-invocable: false
 ---
 
-# Operate via installed GrayMoon MCP and skills
+# Use installed GrayMoon operational capabilities for authorized workspace Git, CI and integration operations.
 
-Read the delivered constitution and relevant approved scope before proceeding.
+**Owns:** operation receipts. Read the approved constitution and task scope. Other skills own their distinct outputs; do not repeat their work.
 
-Discover actual installed GrayMoon operational skills/tools and schemas. Synchronize before preparing feature where authorized. Use scoped operations and receipt-based recovery; preserve branch protections and CI. Never bypass via raw Git mutations. Commit, push, PR and merge only with authorized scope. Destructive cleanup separately authorized.
+This is a routing/authorization bridge, not another GrayMoon.Skills implementation. Discover current installed graymoon-workspace, graymoon-feature, graymoon-changes, graymoon-ci, graymoon-publish, graymoon-merge and graymoon-operation-recovery and actual tool schemas. Sync before feature preparation when authorized. Scope each operation to actual feature/repo context; do not bypass MCP with raw Git mutations. Preserve protections, CI and dependencies. Record operation receipts; after partial failure use installed recovery skill rather than repeat blindly. Never force cleanup without separate authorization. If tools unavailable, block mutations. The engineering readiness decision is gm-clean-delivery.
 
-Return concise outcome, evidence references, uncertainty and next action.
+Return the owned output, evidence references, limitations and next action. If scope or authority is missing, report blocked.

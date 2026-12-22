@@ -1,28 +1,32 @@
 {
   "id": "status",
+  "description": "Read current feature status, approvals, blockers and runnable tasks",
   "kind": "agent-guided",
   "steps": [
     {
       "id": "enumerate",
       "role": "lead",
+      "skill": "gm-work-item",
       "requiresHuman": false
     },
     {
       "id": "validate",
       "role": "lead",
+      "skill": "gm-work-item",
       "requiresHuman": false
     },
     {
       "id": "report",
       "role": "lead",
+      "skill": "gm-work-item",
       "requiresHuman": false
     }
   ],
   "rules": [
-    "Use constitution and scoped permissions",
-    "No material implementation without approved scope",
-    "Do not infer evidence from agent claims",
-    "Park blocked dependent work; preserve state",
-    "All integration uses authorized GrayMoon MCP; no destructive cleanup"
+    "Use the approved constitution, actual feature context and scoped permissions",
+    "Entry point is not authorization; require exact approved scope before product changes and separately authorized integration",
+    "Follow step skill and role; do not invent completion evidence",
+    "Park blocked dependent work; preserve checkpoints; continue unrelated approved work",
+    "All integration uses authorized GrayMoon MCP; destructive cleanup separately authorized"
   ]
 }

@@ -1,12 +1,13 @@
 ---
 name: gm-spec-review
-description: "Independent acceptance review"
+description: "Independently compare implementation with approved requirements and acceptance evidence."
+user-invocable: false
 ---
 
-# Independent acceptance review
+# Independently compare implementation with approved requirements and acceptance evidence.
 
-Read the delivered constitution and relevant approved scope before proceeding.
+**Owns:** specification review. Read the approved constitution and task scope. Other skills own their distinct outputs; do not repeat their work.
 
-Compare approved spec/design digests with actual diff and behavior. Map each criterion to implementation and independent evidence. Report missing, extra or ambiguous behavior with severity, file references and required rework. Do not modify code or approve your own work.
+Start from exact approved specification digest and actual diff. For each criterion identify delivered behavior and evidence; detect missing requirements, unauthorized changes, contradictory assumptions and unsupported claims. Return pass/fail/blocked plus evidence and rework. Do not implement, modify requirements or approve your own work. Technical quality belongs to gm-code-review.
 
-Return concise outcome, evidence references, uncertainty and next action.
+Return the owned output, evidence references, limitations and next action. If scope or authority is missing, report blocked.

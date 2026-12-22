@@ -1,3 +1,17 @@
-# Integration acceptance
+# Workspace acceptance
 
-Run unit tests. On a disposable real workspace: bootstrap multiple repos including reference, ensure foundation excluded; verify CodeGraph root/freshness, no source edits; approve digest, provision, remove reference, restart Claude/Cursor; verify skills, agents, actual permission boundaries. Run independent features with shared contract conflict and drift review. Edit approved spec; confirm readiness rejects digest mismatch. Verify real CI and applicable AOT. Interrupt batch and resume without repeating mutation. Fail a repository merge and recover partial receipts. Reconcile stale design into owning docs. Attempt provisioning with locally edited generated file; refuse overwrite. Record model, runtime, tokens, source revisions, receipts and findings. Real execution required before production claims.
+## Deterministic fixture checks
+
+Run `python tools/engineering.py validate-foundation` and `python -m unittest discover -s tests -v`. CI runs both Windows and Linux. Checks cover capability uniqueness, workflow/role references, conditional references, generated custom skills, path conflict safety, idempotence, installed CLI independence, managed updates, task DAG, approval and scope evidence, assumption parking/rework, context projection staleness, checkpoint dirty changes, event status, batch dependencies and partial integration.
+
+## Real workspace acceptance (required before unattended delivery)
+
+- Bootstrap a representative multi-repository workspace with reference-only foundation. Confirm repository and graph coverage, exact feature root, actual evaluated framework/AOT targets, evidence-backed domains, no unauthorized source changes. Repeat with incomplete/no CodeGraph.
+- Audit existing prompts/specs and docs, propose classifications and owners, review and approve exact digest. Provision; confirm existing local instructions preserved. Remove the foundation and restart Claude and Cursor. Validate installed hashes and actual agent/skill/entrypoint discovery, read-only tool restrictions, model mapping and correct MCP/CodeGraph context.
+- Run independent features with overlapping contracts; verify task ownership, affected-symbol analysis, reapproval after semantic drift. Test .NET 10 project with .NET 11 suggestions excluded; AOT native publish only when applicable.
+- Run an approved batch with a high-risk assumption and independent feature. Confirm dependent tasks park, independent approved tasks continue, checkpoints survive process restart and no uncertain mutation is repeated. Verify event stream reflects real client operations; no automated ETA claim.
+- Change scope after approval; require reapproval and revised evidence. Exercise independent test, specification, technical and documentation review. Reconcile outdated documents into owning repositories with evidence and preserve retention.
+- Fail one repository integration and recover from receipts without marking delivered. Finish all required integration and document closure. Separate authorization for destructive cleanup and tracker writes.
+- Upgrade from a previous installed foundation; verify unchanged-managed updates, local-conflict refusal and review exact removals. Validate actual native configuration and permissions again.
+
+Capture client/runtime/model versions, commit IDs, test/build/CI receipts, tool schemas and evidence, token/elapsed metrics and failures. Passing fixture tests is not proof of autonomous real-client delivery.

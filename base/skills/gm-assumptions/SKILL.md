@@ -1,12 +1,13 @@
 ---
 name: gm-assumptions
-description: "Record uncertainty and park high-risk work"
+description: "Record uncertain decisions, classify risk and park only affected work."
+user-invocable: false
 ---
 
-# Record uncertainty and park high-risk work
+# Record uncertain decisions, classify risk and park only affected work.
 
-Read the delivered constitution and relevant approved scope before proceeding.
+**Owns:** assumption/decision records. Read the approved constitution and task scope. Other skills own their distinct outputs; do not repeat their work.
 
-Record question, proposed answer, rationale, risk, affected tasks/requirements, reversibility and state before acting. Low risk within scope may continue; medium only within delegated authority; high risk, external costs, security or material scope changes park dependent tasks for explicit user decision. Independent approved work continues. Changed decisions create rework and invalidate affected evidence.
+Before relying on an unknown answer, record question, proposed answer, rationale, risk, affected tasks/criteria, reversibility and evidence. Low-risk reversible detail within approved scope may continue; medium risk needs delegated authority; high risk (public contract, data migration, security/permissions, external costs, irreversible action or material scope change) must park affected tasks and all dependents. Continue independent approved tasks. Use record-assumption and ready-tasks; resolve via resolve-assumption only after actual user decision, keep decision evidence and reopen affected tasks/reviews when answer changes. A high-risk decision with no known task scope blocks the entire item. Do not infer authorization or implement parked scope.
 
-Return concise outcome, evidence references, uncertainty and next action.
+Return the owned output, evidence references, limitations and next action. If scope or authority is missing, report blocked.

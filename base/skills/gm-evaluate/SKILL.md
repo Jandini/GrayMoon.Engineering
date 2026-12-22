@@ -1,12 +1,13 @@
 ---
 name: gm-evaluate
-description: "Measure and improve engineering effectiveness"
+description: "Measure agent, skill, CodeGraph and MCP effectiveness using comparable evidence."
+user-invocable: false
 ---
 
-# Measure and improve engineering effectiveness
+# Measure agent, skill, CodeGraph and MCP effectiveness using comparable evidence.
 
-Read the delivered constitution and relevant approved scope before proceeding.
+**Owns:** evaluation report. Read the approved constitution and task scope. Other skills own their distinct outputs; do not repeat their work.
 
-Capture actual model/runtime, tokens, latency, test/review defects, missed dependencies, retries and MCP friction. Compare like-for-like source revisions and tasks, with/without graph. Propose narrow changes to skills or tools and evaluate before adoption. Never export private code or weaken gates.
+Compare pinned source revisions, tasks, model/runtime and permissions. Capture correctness, missed dependencies/defects, review outcomes, token cost, duration, retries, context retrieval and MCP friction. Distinguish skill deficiency from model/tool limitation, workflow and application defects. Use representative positive/negative cases; avoid private project data in reusable reports. Propose focused improvements with measurable success criteria, no automatic policy weakening.
 
-Return concise outcome, evidence references, uncertainty and next action.
+Return the owned output, evidence references, limitations and next action. If scope or authority is missing, report blocked.

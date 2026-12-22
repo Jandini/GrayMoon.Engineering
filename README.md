@@ -1,30 +1,69 @@
 # GrayMoon.Engineering
 
-A self-specialising foundation for specification-driven autonomous multi-repository engineering.
+**Understand. Specialise. Engineer. Deliver.**
 
-Maintainer: Matt Janda (Matt.janda.Kingston@gmail.com).
+A reusable, self-specialising foundation for specification-driven, autonomous multi-repository engineering.
+
+Maintainer: **Matt Janda** (Matt.janda.Kingston@gmail.com).
+
+GrayMoon.Engineering is a temporary reference repository, not a runtime product dependency. It discovers a workspace using GrayMoon MCP, CodeGraph where available, current architecture, source and configuration. It delivers a self-contained engineering profile with independent agents, selected skills, native client configurations and evidence-based workflows.
 
 ## Getting started
 
-1. Add this repository to your target workspace as a reference checkout. Exclude it from product delivery.
-2. Open the workspace root in Claude Code or Cursor. Enable GrayMoon MCP and, where available, CodeGraph.
+1. Add GrayMoon.Engineering to your target workspace as a reference checkout. Exclude it from product analysis and integration.
+2. Open the workspace root using Claude Code or Cursor. Enable GrayMoon MCP and optional CodeGraph.
 3. Ask: **Execute `GrayMoon.Engineering/BOOTSTRAP.md`.**
-4. Review the profile, documentation audit, exact digest, model assignments and permissions before provisioning.
-5. Start a fresh client session. Invoke `/gm-develop`, `/gm-status`, `/gm-batch`, `/gm-resume`, `/gm-refresh` or `/gm-deliver` where available, or ask the agent to follow the delivered workflow.
+4. Review the profile, document audit, actual tools and permissions, exact approval digest and managed paths. Approve before provisioning.
+5. Restart your client; validate the actual integrations using [acceptance scenarios](docs/acceptance.md). Use the workflow entrypoints, for example `/gm-develop`, `/gm-batch`, `/gm-status`, `/gm-resume`, `/gm-refresh` and `/gm-deliver`, or ask the client to follow the corresponding workflow file.
 
-The installed profile is self-contained; the foundation checkout can be removed. GrayMoon MCP, optional CodeGraph, the chosen AI client and Python 3.10+ (deterministic utility) remain external prerequisites. Workflows are agent-guided, not a custom runtime or scheduler.
+The installed profile operates without this checkout. GrayMoon MCP, optional CodeGraph, native client and Python 3.10+ remain external prerequisites. No tool permissions are silently granted.
 
-## Layout
+## One responsibility, one capability
 
-- base: constitution, agents, skills, workflows and policies
-- catalogue: pinned upstream references, not bundled third-party plugins
-- bootstrap: discovery, specialisation and provisioning
-- providers: native client projections and limitations
-- schemas, templates, evaluations: portable contracts and verification scenarios
-- tools: inventory, profile, provisioning and state validation
+27 capabilities (24 core, 3 conditional), 14 engineering roles and 13 agent-guided workflow entrypoints. The [skill ownership registry](base/skill-ownership.json) and [catalogue guide](docs/skill-catalogue.md) separate reusable knowledge from workflow commands. Parallel impact and upstream drift share one owner; verification is independent of implementation; permanent architecture belongs to each owning repository. Optional .NET 11, Native AOT and issue-tracker skills activate only when applicable. Workspace-specific skills must provide a distinct, source-backed domain responsibility.
+
+## Credits and upstream engineering foundations
+
+GrayMoon.Engineering adapts established practices rather than installing competing development workflows. Selected upstream files are pinned, retained with their original licence and provenance under [catalogue/upstream](catalogue/upstream), and used as inert references, not auto-discovered skills, executable scripts or native agents. The local capability owns its responsibility; upstream instructions cannot override workspace policy.
+
+| Upstream | Selected contribution | Local capability |
+|---|---|---|
+| [Superpowers](https://github.com/obra/superpowers) | Brainstorming, planning, test-first development, systematic debugging, independent subagent work, evidence-based verification and skill authoring | Requirements, Planning, TDD, Debug, Code Review, Verification, Skill Authoring |
+| [GitHub Spec Kit](https://github.com/github/spec-kit) | Specification and requirement consistency analysis | Requirements, Specification Review |
+| [Microsoft .NET Skills](https://github.com/dotnet/skills) | Version-aware C#, MSBuild, test runner/evidence, Blazor, Web API, AOT compatibility and .NET 11 process/JSON guidance | .NET, Verification, Native AOT, .NET 11 |
+| [Aaronontheweb/dotnet-skills](https://github.com/Aaronontheweb/dotnet-skills) | C# concurrency supplement; no second general .NET/AOT skill | .NET |
+| [Usualexpat Claude Plugins](https://github.com/mgpeter/usualexpat-claude-plugins) — **Piotr Wieszyński (mgpeter)** | Risk-aware batch development, context and research, deterministic state, independent test execution and progress monitoring | Detailed mapping below |
+| [GrayMoon.Skills](https://github.com/Jandini/GrayMoon.Skills) | Installed GrayMoon operations and recovery | GrayMoon Operations bridge; no duplicated operational skills |
+| CodeGraph | Existing workspace symbol/relationship intelligence | Code Intelligence, graph-first source verification |
+
+### Usualexpat: selected high-value contributions
+
+Special thanks to Piotr Wieszyński for the practical Claude engineering plugins and their MIT-licensed source.
+
+| Upstream reference | How the idea is adapted |
+|---|---|
+| [ue-specs batch runner](https://github.com/mgpeter/usualexpat-claude-plugins/blob/6365e0ce1050c9df8b523ecdcfa07144e1eac3a9/plugins/ue-specs/agents/batch-runner.md) | Assumption log, risk classification, dependent-task parking, review and rework; high-risk assumptions cannot authorize implementation |
+| [Batch workflow guide](https://github.com/mgpeter/usualexpat-claude-plugins/blob/6365e0ce1050c9df8b523ecdcfa07144e1eac3a9/plugins/ue-specs/skills/batch/references/batch-workflow.md) | Persistent batch queue, dependency-aware scheduling, bounded concurrency, checkpoints and per-feature gates |
+| [spec-status](https://github.com/mgpeter/usualexpat-claude-plugins/blob/6365e0ce1050c9df8b523ecdcfa07144e1eac3a9/plugins/ue-specs/skills/spec-status/scripts/spec-status.sh) | Deterministic legal transitions, derived status, stale-evidence detection and approval checks, extended to multi-repo clean delivery |
+| [Context Manager](https://github.com/mgpeter/usualexpat-claude-plugins/blob/6365e0ce1050c9df8b523ecdcfa07144e1eac3a9/plugins/ue-agents/agents/context-manager.md) and [Context Fetcher](https://github.com/mgpeter/usualexpat-claude-plugins/blob/6365e0ce1050c9df8b523ecdcfa07144e1eac3a9/plugins/ue-specs/agents/context-fetcher.md) | One Context Manager role, selective retrieval, source-linked handoffs and digest-bound lightweight specification projections |
+| [Research](https://github.com/mgpeter/usualexpat-claude-plugins/blob/6365e0ce1050c9df8b523ecdcfa07144e1eac3a9/plugins/ue-agents/agents/research.md) | Version-specific SDK Research Specialist with official-source evidence |
+| [Test Runner](https://github.com/mgpeter/usualexpat-claude-plugins/blob/6365e0ce1050c9df8b523ecdcfa07144e1eac3a9/plugins/ue-specs/agents/test-runner.md) | Independent verification role that reports failures without editing the implementation |
+| [ue-workflows](https://github.com/mgpeter/usualexpat-claude-plugins/tree/6365e0ce1050c9df8b523ecdcfa07144e1eac3a9/plugins/ue-workflows) | Provider-independent execution events and progress reporting; live Claude-specific UI mod remains optional |
+| [ue-specs](https://github.com/mgpeter/usualexpat-claude-plugins/tree/6365e0ce1050c9df8b523ecdcfa07144e1eac3a9/plugins/ue-specs) | Lightweight spec projection, deterministic lifecycle and persistent execution context |
+
+See [pinned Usualexpat snapshots and provenance](catalogue/upstream/usualexpat/PROVENANCE.md) and [original MIT licence](catalogue/upstream/usualexpat/LICENSE), copyright (c) 2026 Piotr Wieszyński. Generic architect/reviewer/debugger prompts, direct Git orchestration, unconditional high-risk assumptions, Herdr dependence and competing spec lifecycle are deliberately not adopted.
+
+## Architecture and lifecycle
+
+- `base/`: portable policies, capability ownership, roles and workflows.
+- `bootstrap/`: graph-first discovery, documentation audit and specialization.
+- `catalogue/`: pinned upstream provenance and non-active reference snapshots.
+- `providers/`: native projection and actual permission verification.
+- `schemas/`, `templates/`, `evaluations/`: data contracts, work documents and evaluation scenarios.
+- `tools/`: deterministic provisioning, work-item validation, state transitions and execution records.
+
+The work item is independent of Jira/GitHub or any ID naming convention. Each feature has independent working documents and checkpoints. Permanent knowledge is reconciled in the owning repository; no work is marked delivered until all required integration receipts and documentation retention are verified.
 
 Run `python tools/engineering.py validate-foundation` and `python -m unittest discover -s tests -v`.
 
-The utility verifies structure, digests and recorded evidence, not the authenticity of human approvals, external CI results or runtime tool permissions. Validate against real clients and MCP using docs/acceptance.md before enabling unattended delivery.
-
-REFRESH.md maintains knowledge without the foundation. UPDATE.md defines reviewed upstream reconciliation; v0.1 does not automatically merge upstream changes.
+The utility validates structure, digests, state and recorded evidence. It is not a custom agent scheduler, CI oracle or authentication system. Approval authenticity, actual permission enforcement, client discovery, real native publish and GrayMoon/CodeGraph integration must be verified using the [acceptance scenarios](docs/acceptance.md). Use [REFRESH.md](REFRESH.md) to evolve a workspace and [UPDATE.md](UPDATE.md) to adopt upstream changes safely. See [NOTICE.md](NOTICE.md) for attribution and licensing.

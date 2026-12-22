@@ -1,12 +1,13 @@
 ---
 name: gm-tdd
-description: "Use test-first development and regression evidence"
+description: "Implement approved behavior using test-first and regression-focused changes."
+user-invocable: false
 ---
 
-# Use test-first development and regression evidence
+# Implement approved behavior using test-first and regression-focused changes.
 
-Read the delivered constitution and relevant approved scope before proceeding.
+**Owns:** implementation and regression tests. Read the approved constitution and task scope. Other skills own their distinct outputs; do not repeat their work.
 
-Establish actual test baseline. Write a test that fails for the intended reason, make the minimum correct change, then refactor and run relevant tests. For a fix add regression coverage, including data at risk for failure paths. Do not weaken or skip tests to claim success. Record red/green commands and outcomes; explain exceptions.
+Confirm task scope and baseline. Write a minimal failing test that proves the intended missing behavior or regression; verify it fails for the right reason. Implement the smallest correct change; make tests pass; refactor only within scope and rerun. For failure paths seed data the failure could harm; choose unit/integration/UI layers appropriate to the behavior. Capture red/green commands and exceptions. Do not loosen existing tests or fake evidence. Delegate final independent verification to gm-verification; use gm-debug for unknown root causes.
 
-Return concise outcome, evidence references, uncertainty and next action.
+Return the owned output, evidence references, limitations and next action. If scope or authority is missing, report blocked.

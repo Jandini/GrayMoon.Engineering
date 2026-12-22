@@ -1,7 +1,9 @@
-# Project provenance
+# Attribution and provenance
 
 Project maintainer: Matt Janda (Matt.janda.Kingston@gmail.com).
 
-Original engineering instructions and tooling in this initial branch are not copied plugin distributions. The pinned candidate catalogue records external upstream projects, their observed repository-level licensing metadata and intended uses. No upstream skill payload is redistributed in this preview. If importing third-party files, check the exact revision and file licensing, preserve copyright and permission notices, review dependencies, and evaluate before inclusion. Do not redistribute materials with unknown licensing.
+GrayMoon.Engineering original material is distinguished from third-party references. Selected upstream source snapshots are included in catalogue/upstream with original LICENSE and PROVENANCE.md (repository, exact pinned revision, paths and Git blob hashes). Their original copyright and permission notices must be retained when redistributed. In particular, Usualexpat is copyright (c) 2026 Piotr Wieszyński, MIT. Superpowers, GitHub Spec Kit, Microsoft .NET Skills and Aaronontheweb snapshots retain their own upstream MIT notices.
 
-No project-wide redistribution licence has been selected here. Public visibility alone is not a licence.
+These snapshots are reference-only at runtime: do not independently activate original upstream skill/agent definitions or run their scripts. The adapted capabilities and provider-neutral workflows are owned by this foundation. Upstream sources with unverified licensing are not redistributed. GrayMoon.Skills and CodeGraph are separately installed capabilities.
+
+No project-wide redistribution licence has been selected for original GrayMoon.Engineering material. Public visibility alone is not a licence.

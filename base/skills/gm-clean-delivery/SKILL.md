@@ -1,12 +1,13 @@
 ---
 name: gm-clean-delivery
-description: "Check delivery readiness and closure evidence"
+description: "Independently verify pre-integration gates and post-integration closure."
+user-invocable: false
 ---
 
-# Check delivery readiness and closure evidence
+# Independently verify pre-integration gates and post-integration closure.
 
-Read the delivered constitution and relevant approved scope before proceeding.
+**Owns:** readiness/closure decision. Read the approved constitution and task scope. Other skills own their distinct outputs; do not repeat their work.
 
-Independently verify approved scope, requirement traceability, reviews, builds/tests/CI, applicable AOT, architecture reconciliation, decisions, working-document disposition, current upstream and repository scope. Bind each result to revision/evidence. Require reason for inapplicable gates; failures block. Verify receipts for all repos after integration and preserve partial state. Only then close.
+Verify exact approved scope and source revision evidence for tests/build/CI, independent reviews, applicable native publish, architecture, decisions, document dispositions and current upstream. Require evidence for each mandatory gate and justification for permissible non-applicability. Inspect actual validate-delivery output from an authorized lead or run it in a verified constrained runtime; check actual external receipts separately. Before merge, verify integration authorization and no unresolved decisions or drift. After all required repo PRs integrate, verify receipt/source/merged revision mapping, retention and finalized dispositions, then validate closure. Partial integration stays open; tracker and destructive cleanup are separate. Do not implement, rewrite docs or execute merge yourself.
 
-Return concise outcome, evidence references, uncertainty and next action.
+Return the owned output, evidence references, limitations and next action. If scope or authority is missing, report blocked.

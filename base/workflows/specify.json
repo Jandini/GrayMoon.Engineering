@@ -1,33 +1,38 @@
 {
   "id": "specify",
+  "description": "Prepare and approve requirements and design",
   "kind": "agent-guided",
   "steps": [
     {
       "id": "discover",
       "role": "explorer",
+      "skill": "gm-workspace-discovery",
       "requiresHuman": false
     },
     {
       "id": "specify",
       "role": "lead",
+      "skill": "gm-requirements",
       "requiresHuman": false
     },
     {
       "id": "design",
       "role": "architect",
+      "skill": "gm-architecture",
       "requiresHuman": false
     },
     {
       "id": "approve",
       "role": "lead",
+      "skill": "gm-requirements",
       "requiresHuman": true
     }
   ],
   "rules": [
-    "Use constitution and scoped permissions",
-    "No material implementation without approved scope",
-    "Do not infer evidence from agent claims",
-    "Park blocked dependent work; preserve state",
-    "All integration uses authorized GrayMoon MCP; no destructive cleanup"
+    "Use the approved constitution, actual feature context and scoped permissions",
+    "Entry point is not authorization; require exact approved scope before product changes and separately authorized integration",
+    "Follow step skill and role; do not invent completion evidence",
+    "Park blocked dependent work; preserve checkpoints; continue unrelated approved work",
+    "All integration uses authorized GrayMoon MCP; destructive cleanup separately authorized"
   ]
 }

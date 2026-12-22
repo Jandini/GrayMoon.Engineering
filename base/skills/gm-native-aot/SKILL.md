@@ -1,12 +1,13 @@
 ---
 name: gm-native-aot
-description: "Verify Native AOT and trimming compatibility"
+description: "Verify AOT/trim-sensitive paths for actual native publish targets."
+user-invocable: false
 ---
 
-# Verify Native AOT and trimming compatibility
+# Verify AOT/trim-sensitive paths for actual native publish targets.
 
-Read the delivered constitution and relevant approved scope before proceeding.
+**Owns:** AOT evidence. Read the approved constitution and task scope. Other skills own their distinct outputs; do not repeat their work.
 
-Activate only for effective AOT publish targets and impacted transitive dependencies. Inspect reflection, dynamic code, serialization, DI, P/Invoke and packages. Prefer static/source-generated mechanisms where justified. Use actual target RID native publish and executable smoke test; investigate warnings rather than suppress. Record applicability.
+Activate only for evaluated PublishAot projects or affected transitive dependencies. Inspect actual TFM/RID, publish settings, trimming/analyzers, reflection/dynamic code, serialization, generic instantiation, DI and P/Invoke. Review package AOT evidence; use source generation/static registration where appropriate. Treat unsupported warnings as evidence to investigate, not blanket suppress. Run actual native publish and executable smoke tests for supported target RIDs; record output/limitations. Do not impose Native AOT on unrelated UI projects. Prefer Microsoft's pinned dotnet-aot-compat reference.
 
-Return concise outcome, evidence references, uncertainty and next action.
+Return the owned output, evidence references, limitations and next action. If scope or authority is missing, report blocked.

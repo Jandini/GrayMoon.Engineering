@@ -1,12 +1,15 @@
 ---
 name: gm-planning
-description: "Create dependency-aware implementation tasks"
+description: "Decompose approved scope into executable dependency-aware tasks."
+user-invocable: false
 ---
 
-# Create dependency-aware implementation tasks
+# Decompose approved scope into executable dependency-aware tasks.
 
-Read the delivered constitution and relevant approved scope before proceeding.
+**Owns:** task graph. Read the approved constitution and task scope. Other skills own their distinct outputs; do not repeat their work.
 
-Break approved design into testable tasks with unique IDs, dependencies, affected repo/path/symbol, acceptance criteria and evidence requirements. Identify exclusive writers to overlapping files. Verify DAG, schedule independent tasks in parallel and park dependents of blocked tasks. Avoid speculative abstractions.
+Use approved requirements, design and impact evidence; each task names stable ID, owning repo/paths/symbols, dependencies, criterion IDs, expected tests and output. Construct an acyclic task DAG; validate missing deps and conflicts. Assign disjoint write ownership to simultaneous agents, serialize overlapping paths, keep an independent reviewer separate. Let task readiness depend on completed prerequisites and parked decisions; do not expand scope. Return critical dependencies and integration order. Cross-feature compatibility is owned by gm-impact.
 
-Return concise outcome, evidence references, uncertainty and next action.
+Use ready-tasks and task-transition to enforce dependencies and evidence, with one lead responsible for record edits.
+
+Return the owned output, evidence references, limitations and next action. If scope or authority is missing, report blocked.

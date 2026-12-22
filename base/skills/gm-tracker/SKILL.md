@@ -1,12 +1,13 @@
 ---
 name: gm-tracker
-description: "Link optional external issue trackers"
+description: "Read/link optional external tracker and synchronize authorized milestones after delivery."
+user-invocable: false
 ---
 
-# Link optional external issue trackers
+# Read/link optional external tracker and synchronize authorized milestones after delivery.
 
-Read the delivered constitution and relevant approved scope before proceeding.
+**Owns:** tracker reference/receipt. Read the approved constitution and task scope. Other skills own their distinct outputs; do not repeat their work.
 
-Resolve actual tracker and reference identity, preserve approved Git specification and external discussion links. One feature may reference many issues and vice versa. Read under permissions; update milestones or close only with authorization after all required deliveries. No mandatory tracker or naming prefix.
+Resolve actual provider, project/repository and external IDs, support many-to-many references. Use installed provider tools only with permissions. Issue discussion is input; approved specification in Git is engineering authority. Do not mirror full designs, create tracker-specific internal IDs or overwrite user edits. Publish concise authorized milestones/PR links and transition only when all required deliveries verified and workspace policy permits. If provider unavailable, retain links locally.
 
-Return concise outcome, evidence references, uncertainty and next action.
+Return the owned output, evidence references, limitations and next action. If scope or authority is missing, report blocked.

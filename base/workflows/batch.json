@@ -1,58 +1,44 @@
 {
   "id": "batch",
+  "description": "Schedule approved independent features with bounded concurrency",
   "kind": "agent-guided",
   "steps": [
     {
       "id": "queue-approved",
       "role": "lead",
+      "skill": "gm-batch-scheduling",
       "requiresHuman": false
     },
     {
       "id": "dependency-graph",
       "role": "planner",
+      "skill": "gm-planning",
       "requiresHuman": false
     },
     {
       "id": "dispatch-bounded",
       "role": "lead",
+      "skill": "gm-batch-scheduling",
       "requiresHuman": false
     },
     {
       "id": "checkpoint",
       "role": "lead",
-      "requiresHuman": false
-    },
-    {
-      "id": "review",
-      "role": "technical-reviewer",
-      "requiresHuman": false
-    },
-    {
-      "id": "verify",
-      "role": "test-engineer",
-      "requiresHuman": false
-    },
-    {
-      "id": "reconcile",
-      "role": "documentation-steward",
-      "requiresHuman": false
-    },
-    {
-      "id": "deliver-authorized",
-      "role": "lead",
+      "skill": "gm-execution-recovery",
       "requiresHuman": false
     },
     {
       "id": "decision-report",
       "role": "lead",
+      "skill": "gm-assumptions",
       "requiresHuman": false
     }
   ],
   "rules": [
-    "Use constitution and scoped permissions",
-    "No material implementation without approved scope",
-    "Do not infer evidence from agent claims",
-    "Park blocked dependent work; preserve state",
-    "All integration uses authorized GrayMoon MCP; no destructive cleanup"
+    "Use the approved constitution, actual feature context and scoped permissions",
+    "Entry point is not authorization; require exact approved scope before product changes and separately authorized integration",
+    "Follow step skill and role; do not invent completion evidence",
+    "Park blocked dependent work; preserve checkpoints; continue unrelated approved work",
+    "All integration uses authorized GrayMoon MCP; destructive cleanup separately authorized"
   ]
 }

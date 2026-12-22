@@ -1,12 +1,13 @@
 ---
 name: gm-work-item
-description: "Manage provider-neutral work items and traceability"
+description: "Maintain provider-neutral feature identity and lifecycle records."
+user-invocable: false
 ---
 
-# Manage provider-neutral work items and traceability
+# Maintain provider-neutral feature identity and lifecycle records.
 
-Read the delivered constitution and relevant approved scope before proceeding.
+**Owns:** work-item manifest. Read the approved constitution and task scope. Other skills own their distinct outputs; do not repeat their work.
 
-Create unique UUID and descriptive slug; external Jira/GitHub/local references optional and many-to-many. Keep one feature-owned manifest and documents, no global mutable status file. Use state tool for transitions. Tracker updates need authorization; never mark delivered before all repositories and docs integrated.
+Use a feature-owned UUID/slug and optional many-to-many external references. Create via the installed new-work-item command in the selected feature root. Keep state transitions, approvals, repository baselines, tasks, gates, assumptions, dispositions and receipts in the one manifest. Use transition with expected state, validate-delivery before delivery and status for read-only summaries. Do not rewrite status directly, maintain a shared mutable global backlog, claim tracker closure or approve your own record. Use gm-assumptions for decisions and gm-execution-recovery for checkpoints.
 
-Return concise outcome, evidence references, uncertainty and next action.
+Return the owned output, evidence references, limitations and next action. If scope or authority is missing, report blocked.

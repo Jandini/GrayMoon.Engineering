@@ -1,12 +1,13 @@
 ---
 name: gm-code-review
-description: "Independent code and architecture review"
+description: "Independently evaluate actual changes for correctness, maintainability, security and regressions."
+user-invocable: false
 ---
 
-# Independent code and architecture review
+# Independently evaluate actual changes for correctness, maintainability, security and regressions.
 
-Read the delivered constitution and relevant approved scope before proceeding.
+**Owns:** technical review. Read the approved constitution and task scope. Other skills own their distinct outputs; do not repeat their work.
 
-Review actual diff, graph callers and affected contracts; inspect correctness, concurrency, error paths, security, compatibility, maintainability and performance. Cite file/symbol evidence and reproducible issues. Separate confirmed defects from plausible risks; return pass/fail/blocked. Do not implement fixes yourself.
+Inspect actual changed code and graph consumers; check invariants, failure paths, state isolation, concurrency/cancellation, input validation, security boundaries, compatibility and cost. Prioritize confirmed defects with file/symbol, evidence and expected outcome; distinguish plausible risks and require verification before fixing. Do not duplicate requirement compliance, execute fixes or certify your own implementation. Recheck resolved findings on revised diff.
 
-Return concise outcome, evidence references, uncertainty and next action.
+Return the owned output, evidence references, limitations and next action. If scope or authority is missing, report blocked.

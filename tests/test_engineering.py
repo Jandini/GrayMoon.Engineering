@@ -1,6 +1,8 @@
 import copy
 import importlib.util
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -26,7 +28,8 @@ class FoundationTests(unittest.TestCase):
     def test_foundation(self):
         f=e.validate_foundation()
         self.assertEqual(len(f["agents"]),14)
-        self.assertEqual(len(f["coreSkills"]+f["optionalSkills"]),36)
+        self.assertEqual(len(f["coreSkills"]+f["optionalSkills"]),27)
+        self.assertFalse(set(f["coreSkills"]+f["optionalSkills"])&{"gm-"+w for w in f["workflows"]})
     def test_inventory_excludes_foundation(self):
         i=e.inventory(self.root)
         self.assertEqual([r["name"] for r in i["repositories"]],["Product"])
@@ -54,7 +57,7 @@ class FoundationTests(unittest.TestCase):
     def test_specialization_preserves_base(self):
         p=self.reviewed()
         p["specializations"]=[{"id":"aot-reviewer","extends":"technical-reviewer","skills":["gm-native-aot"],"instructions":"Inspect native output.","evidence":["Product/app.csproj"],"activation":"AOT target","gates":["native-publish"]}]
-        p["workflowExtensions"]=[{"workflow":"develop","id":"aot-check","after":"verify","role":"aot-reviewer","reason":"Native verification"}]
+        p["workflowExtensions"]=[{"workflow":"develop","id":"aot-check","after":"verify","role":"aot-reviewer","skill":"gm-native-aot","reason":"Native verification"}]
         e.validate_profile(p)
         fs=e.provision_files(p)
         w=json.loads(fs[".engineering/workflows/develop.json"])
@@ -63,6 +66,107 @@ class FoundationTests(unittest.TestCase):
         self.assertLess(ids.index("aot-check"),ids.index("reconcile"))
         self.assertIn("gm-native-aot",json.loads(fs[".engineering/agents/aot-reviewer.json"])["skills"])
         self.assertEqual(json.loads(fs[".engineering/agents/aot-reviewer.json"])["permissionIntent"],"read-only")
+    def make_item(self,slug="risk-work",tasks=None):
+        e.new_item(self.root,slug,slug)
+        folder=e.work_root(self.root)/slug
+        r=e.read(folder/"work-item.json")
+        r["tasks"]=tasks or [{"id":"a","status":"pending"},{"id":"b","dependsOn":["a"],"status":"pending"},{"id":"independent","status":"pending"}]
+        r["approvals"]["scope"]={"digest":e.scope_digest(folder),"approvedBy":"owner","evidence":"fixture"}
+        r["status"]="implementing"
+        e.atomic(folder/"work-item.json",e.encoded(r))
+        return folder
+    def test_assumption_parks_only_dependent_work_and_rework(self):
+        folder=self.make_item()
+        a=e.record_assumption(folder,{"question":"Change public API?","proposedAnswer":"Keep it","rationale":"Compatibility","reversibility":"low","risk":"high","affectedTasks":["a"]})
+        self.assertEqual(set(a["blockedTasks"]),{"a","b"})
+        self.assertEqual(a["readyTasks"],["independent"])
+        with self.assertRaises(e.Invalid): e.task_transition(folder,"a","pending","running")
+        e.task_transition(folder,"independent","pending","running")
+        with self.assertRaises(e.Invalid): e.task_transition(folder,"independent","running","done")
+        e.task_transition(folder,"independent","running","done","test receipt")
+        result=e.resolve_assumption(folder,a["assumption"]["id"],"rejected","user decision")
+        self.assertEqual(result["status"],"awaiting-approval")
+        self.assertNotIn("scope",e.read(folder/"work-item.json")["approvals"])
+    def test_projection_and_event_integrity(self):
+        folder=self.make_item()
+        p=e.project_context(folder,"Criterion 1, source-linked summary.")
+        self.assertEqual(e.check_projection(folder)["scopeDigest"],p["scopeDigest"])
+        e.record_event(folder,{"step":"build","status":"started","model":"sonnet"})
+        e.record_event(folder,{"step":"build","status":"passed","tokens":10,"durationMs":20,"evidence":["receipt"]})
+        s=e.execution_status(folder)
+        self.assertEqual(s["eventCount"],2)
+        self.assertEqual(s["steps"][0]["status"],"passed")
+        self.assertEqual(s["reportedTokens"],10)
+        (folder/"design.md").write_text("changed",encoding="utf-8")
+        with self.assertRaises(e.Invalid): e.check_projection(folder)
+    def test_batch_dependency_and_budget(self):
+        a=self.make_item("first");b=self.make_item("second")
+        for f in (a,b):
+            r=e.read(f/"work-item.json");r["status"]="approved";e.atomic(f/"work-item.json",e.encoded(r))
+        ar=e.read(a/"work-item.json");br=e.read(b/"work-item.json")
+        record={"authorizationEvidence":"fixture","testFloor":"full","budget":{"maxTokens":1000},"maxParallel":1,"items":[{"id":ar["id"],"workspace":str(self.root),"slug":"first"},{"id":br["id"],"workspace":str(self.root),"slug":"second","dependsOn":[ar["id"]]}]}
+        batch=e.create_batch(record,self.root/"batch.json")
+        self.assertEqual(e.batch_state(batch)["dispatchable"],[ar["id"]])
+        ar["status"]="delivered";e.atomic(a/"work-item.json",e.encoded(ar))
+        self.assertEqual(e.batch_state(batch)["dispatchable"],[br["id"]])
+    def test_installed_integrity_and_update_conflict(self):
+        p=self.reviewed()
+        e.provision(self.root,p,e.digest(p))
+        self.assertTrue(e.validate_installed(self.root)["valid"])
+        self.assertFalse(any(x["action"]=="conflict" for x in e.update_plan(self.root,p)["changes"]))
+        path=self.root/".claude/agents/gm-lead.md"
+        path.write_text("locally edited",encoding="utf-8")
+        with self.assertRaises(e.Invalid): e.validate_installed(self.root)
+        plan=e.update_plan(self.root,p)
+        self.assertTrue(any(x["action"]=="conflict" for x in plan["changes"]))
+        with self.assertRaises(e.Invalid): e.apply_update(self.root,p,plan["digest"])
+        self.assertEqual(path.read_text(encoding="utf-8"),"locally edited")
+    def test_custom_skill_and_duplicate_owner(self):
+        p=self.reviewed()
+        p["domains"]=[{"id":"worker","owner":"Product","architecture":"docs/worker.md","evidence":["Product/app.csproj"]}]
+        s={"id":"workspace-worker-protocol","responsibility":"worker-protocol-contract","domain":"worker","activation":"Worker protocol change","instructions":"Verify the protocol.","output":"Protocol evidence","evidence":["Product/app.csproj"]}
+        p["customSkills"]=[s]
+        e.validate_profile(p)
+        self.assertIn(".claude/skills/workspace-worker-protocol/SKILL.md",e.provision_files(p))
+        s["responsibility"]="symbol-discovery"
+        with self.assertRaises(e.Invalid): e.validate_profile(p)
+    def test_checkpoint_detects_changed_source(self):
+        repo=self.root/"Product"
+        def git(*args):
+            subprocess.run(["git","-C",str(repo),*args],check=True,capture_output=True)
+        git("init","-q")
+        git("config","user.name","Fixture")
+        git("config","user.email","fixture@example.invalid")
+        git("add","app.csproj");git("commit","-qm","fixture")
+        f=self.make_item("checkpoint-feature")
+        r=e.read(f/"work-item.json");r["repositories"]=["Product"];e.atomic(f/"work-item.json",e.encoded(r))
+        cp=e.checkpoint(self.root,f,{"phase":"implement","nextAction":"run tests","evidence":["fixture"],"operationReceipts":[]})
+        self.assertEqual(e.resume_check(self.root,f,cp["id"])["checkpoint"]["id"],cp["id"])
+        (repo/"app.csproj").write_text("<Project/>",encoding="utf-8")
+        with self.assertRaises(e.Invalid):e.resume_check(self.root,f,cp["id"])
+    def test_installed_cli_and_reference_selection(self):
+        p=self.reviewed()
+        e.provision(self.root,p,e.digest(p))
+        tool=self.root/".engineering/tools/engineering.py"
+        x=subprocess.run([sys.executable,str(tool),"validate-installed","--workspace",str(self.root)],capture_output=True,text=True)
+        self.assertEqual(x.returncode,0,x.stderr)
+        x=subprocess.run([sys.executable,str(tool),"new-work-item","--workspace",str(self.root),"--slug","standalone","--title","Standalone"],capture_output=True,text=True)
+        self.assertEqual(x.returncode,0,x.stderr)
+        self.assertTrue((self.root/".engineering/catalogue/upstream/usualexpat/LICENSE").is_file())
+        self.assertTrue((self.root/".claude/skills/gm-develop/SKILL.md").is_file())
+        self.assertIn("disable-model-invocation: true",(self.root/".claude/skills/gm-develop/SKILL.md").read_text(encoding="utf-8"))
+        self.assertIn("catalogue/upstream/usualexpat",(self.root/".claude/skills/gm-context/SKILL.md").read_text(encoding="utf-8"))
+        self.assertFalse((self.root/".engineering/catalogue/upstream/dotnet/plugins/dotnet11/skills/system-text-json-net11/REFERENCE.md").exists())
+        self.assertFalse((self.root/".engineering/catalogue/upstream/dotnet/plugins/dotnet-blazor/skills/author-component/REFERENCE.md").exists())
+    def test_clean_update_applies_new_reviewed_model(self):
+        p=self.reviewed()
+        e.provision(self.root,p,e.digest(p))
+        p["models"]["lead"]="sonnet"
+        plan=e.update_plan(self.root,p)
+        with self.assertRaises(e.Invalid):e.apply_update(self.root,p,"wrong")
+        e.apply_update(self.root,p,plan["digest"])
+        self.assertTrue(e.validate_installed(self.root)["valid"])
+        self.assertIn("model: sonnet",(self.root/".claude/agents/gm-lead.md").read_text(encoding="utf-8"))
     def test_path_escape(self):
         with self.assertRaises(e.Invalid):e.safe(self.root,"../escape")
     def test_task_cycle_and_ready(self):
@@ -87,12 +191,13 @@ class FoundationTests(unittest.TestCase):
         folder=e.work_root(self.root)/"feature-two"
         r=e.read(folder/"work-item.json")
         r["repositories"]=["Product","Other"];r["revisions"]={"Product":"a"*40,"Other":"b"*40}
-        r["tasks"]=[{"id":"one","status":"done"}]
+        r["tasks"]=[{"id":"one","status":"done","completionEvidence":"fixture","scopeDigest":e.scope_digest(folder)}]
         r["approvals"]["scope"]={"digest":e.scope_digest(folder),"approvedBy":"owner","evidence":"fixture"}
-        r["approvals"]["integration"]={"revisions":r["revisions"],"approvedBy":"owner","evidence":"fixture"}
-        r["gates"]={g:{"status":"pass","revisions":copy.deepcopy(r["revisions"]),"evidence":"fixture","reviewedBy":"reviewer","implementedBy":"developer"} for g in e.GATES}
-        r["dispositions"]=[{"path":"design.md","action":"retain","evidence":"fixture","completed":True}]
+        r["approvals"]["integration"]={"revisions":r["revisions"],"scopeDigest":e.scope_digest(folder),"approvedBy":"owner","evidence":"fixture"}
+        r["gates"]={g:{"status":"pass","revisions":copy.deepcopy(r["revisions"]),"scopeDigest":e.scope_digest(folder),"evidence":"fixture","reviewedBy":"reviewer","implementedBy":"developer"} for g in e.GATES}
+        r["dispositions"]=[{"path":n,"action":"retain","evidence":"fixture","completed":True} for n in ("spec.md","design.md","plan.md")]
         r["retentionEvidence"]="fixture"
+        (folder/"delivery.md").write_text("# Delivery\nVerified behavior and receipts.",encoding="utf-8")
         e.readiness(folder,r)
         r["integration"]={"Product":{"status":"integrated","sourceRevision":"a"*40,"mergedRevision":"c"*40,"receipt":"fixture"}}
         with self.assertRaises(e.Invalid):e.closure(r)
