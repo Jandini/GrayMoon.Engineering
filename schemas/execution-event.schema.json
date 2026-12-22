@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "execution-event",
+  "type": "object",
+  "required": [
+    "featureId",
+    "step",
+    "at",
+    "status"
+  ],
+  "properties": {
+    "featureId": {
+      "type": "string"
+    },
+    "step": {
+      "type": "string"
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "enum": [
+        "started",
+        "passed",
+        "failed",
+        "blocked",
+        "parked"
+      ]
+    },
+    "model": {
+      "type": "string"
+    },
+    "tokens": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "durationMs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "evidence": {
+      "type": "array"
+    }
+  }
+}

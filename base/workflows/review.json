@@ -1,0 +1,33 @@
+{
+  "id": "review",
+  "kind": "agent-guided",
+  "steps": [
+    {
+      "id": "scope",
+      "role": "lead",
+      "requiresHuman": false
+    },
+    {
+      "id": "spec-review",
+      "role": "spec-reviewer",
+      "requiresHuman": false
+    },
+    {
+      "id": "technical-review",
+      "role": "technical-reviewer",
+      "requiresHuman": false
+    },
+    {
+      "id": "report",
+      "role": "lead",
+      "requiresHuman": false
+    }
+  ],
+  "rules": [
+    "Use constitution and scoped permissions",
+    "No material implementation without approved scope",
+    "Do not infer evidence from agent claims",
+    "Park blocked dependent work; preserve state",
+    "All integration uses authorized GrayMoon MCP; no destructive cleanup"
+  ]
+}

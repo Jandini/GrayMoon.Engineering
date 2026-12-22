@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "approval",
+  "type": "object",
+  "required": [
+    "approvedBy",
+    "evidence"
+  ],
+  "properties": {
+    "approvedBy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "digest": {
+      "type": "string"
+    },
+    "revisions": {
+      "type": "object"
+    }
+  }
+}

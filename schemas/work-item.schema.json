@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "work-item",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "slug",
+    "title",
+    "status",
+    "repositories",
+    "revisions",
+    "tasks",
+    "approvals",
+    "gates",
+    "assumptions",
+    "dispositions",
+    "integration"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "awaiting-approval",
+        "approved",
+        "implementing",
+        "reviewing",
+        "verifying",
+        "reconciling",
+        "ready-for-integration",
+        "integrating",
+        "partially-integrated",
+        "delivered",
+        "blocked",
+        "abandoned"
+      ]
+    },
+    "repositories": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "revisions": {
+      "type": "object"
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "running",
+              "done",
+              "parked",
+              "blocked"
+            ]
+          },
+          "dependsOn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "approvals": {
+      "type": "object"
+    },
+    "gates": {
+      "type": "object"
+    },
+    "assumptions": {
+      "type": "array"
+    },
+    "dispositions": {
+      "type": "array"
+    },
+    "integration": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,3 @@
+# Upstream catalogue
+
+Pinned candidate references; not vendored, installed or automatically executed. Local skills implement selected practices with workspace constraints. Inspect upstream file/license, provenance, dependencies, safety and evals before any import. Preserve all required notices. Unknown license means no redistribution. Use Superpowers for engineering discipline, Spec Kit for specs, official .NET skills for technology, AOT candidates for compatibility, usualexpat for batch/state/assumptions/context/research/monitoring, GrayMoon.Skills for operations and CodeGraph for discovery. Avoid duplicate workflows or raw Git mutations. No automatic dependency installation.

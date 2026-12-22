@@ -1,0 +1,48 @@
+{
+  "id": "refresh",
+  "kind": "agent-guided",
+  "steps": [
+    {
+      "id": "discover-changes",
+      "role": "explorer",
+      "requiresHuman": false
+    },
+    {
+      "id": "graph-impact",
+      "role": "explorer",
+      "requiresHuman": false
+    },
+    {
+      "id": "source-verification",
+      "role": "architect",
+      "requiresHuman": false
+    },
+    {
+      "id": "propose",
+      "role": "lead",
+      "requiresHuman": false
+    },
+    {
+      "id": "approve",
+      "role": "lead",
+      "requiresHuman": true
+    },
+    {
+      "id": "apply",
+      "role": "documentation-steward",
+      "requiresHuman": false
+    },
+    {
+      "id": "validate",
+      "role": "delivery-reviewer",
+      "requiresHuman": false
+    }
+  ],
+  "rules": [
+    "Use constitution and scoped permissions",
+    "No material implementation without approved scope",
+    "Do not infer evidence from agent claims",
+    "Park blocked dependent work; preserve state",
+    "All integration uses authorized GrayMoon MCP; no destructive cleanup"
+  ]
+}

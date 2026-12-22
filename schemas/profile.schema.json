@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "profile",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "foundationVersion",
+    "foundationDigest",
+    "inventoryDigest",
+    "manifestSha",
+    "repositories",
+    "providers",
+    "optionalSkills",
+    "models",
+    "tracker",
+    "domains",
+    "specializations",
+    "workflowExtensions",
+    "analysis"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "foundationVersion": {
+      "type": "string"
+    },
+    "foundationDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "inventoryDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "manifestSha": {
+      "type": "string"
+    },
+    "repositories": {
+      "type": "array"
+    },
+    "providers": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "claude",
+          "cursor"
+        ]
+      }
+    },
+    "optionalSkills": {
+      "type": "array"
+    },
+    "models": {
+      "type": "object"
+    },
+    "tracker": {
+      "type": "object"
+    },
+    "domains": {
+      "type": "array"
+    },
+    "specializations": {
+      "type": "array"
+    },
+    "workflowExtensions": {
+      "type": "array"
+    },
+    "analysis": {
+      "type": "object"
+    }
+  }
+}

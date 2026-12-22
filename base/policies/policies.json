@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "approval": {
+    "scope": "explicit",
+    "materialChange": "reapprove",
+    "highRisk": "park",
+    "destructiveCleanup": "separate",
+    "externalTrackerWrites": "explicit"
+  },
+  "execution": {
+    "sourceMutation": "assigned feature only",
+    "gitMutation": "authorized GrayMoon MCP only",
+    "mcpUnavailable": "read-only or blocked",
+    "parallelWriters": "disjoint paths or serialized",
+    "maxAttempts": 3,
+    "maxParallelFeatures": 3
+  },
+  "documentation": {
+    "ownership": "repository-local unless cross-repository",
+    "retire": "after evidence retained and delivery confirmed",
+    "archivalContext": "opt-in"
+  },
+  "verification": {
+    "independentReview": true,
+    "codeGraph": "preferred, source verified",
+    "nativeAot": "effective publish target and affected dependencies",
+    "revisionBoundEvidence": true,
+    "partialIntegration": "not delivered"
+  }
+}

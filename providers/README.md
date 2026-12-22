@@ -1,0 +1,3 @@
+# Provider projections
+
+Canonical selected content is .engineering. Claude receives .claude/skills/<name>/SKILL.md and .claude/agents/gm-<role>.md; model aliases opus/sonnet/haiku/inherit. Cursor receives .cursor/skills/<name>/SKILL.md, .cursor/agents/gm-<role>.md and always-apply .cursor/rules/gm-engineering.mdc. Cursor uses runtime default model unless a verified provider-specific mapping is available. Native provider skill preloads are not exclusive access control. Configure actual tool scopes and restricted reviewer sessions separately. No credentials, MCP install, dangerous bypass modes or client launch. Restart and verify discovery.

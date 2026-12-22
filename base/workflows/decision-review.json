@@ -1,0 +1,33 @@
+{
+  "id": "decision-review",
+  "kind": "agent-guided",
+  "steps": [
+    {
+      "id": "collect-assumptions",
+      "role": "lead",
+      "requiresHuman": false
+    },
+    {
+      "id": "human-review",
+      "role": "lead",
+      "requiresHuman": true
+    },
+    {
+      "id": "invalidate-affected",
+      "role": "lead",
+      "requiresHuman": false
+    },
+    {
+      "id": "plan-rework",
+      "role": "planner",
+      "requiresHuman": false
+    }
+  ],
+  "rules": [
+    "Use constitution and scoped permissions",
+    "No material implementation without approved scope",
+    "Do not infer evidence from agent claims",
+    "Park blocked dependent work; preserve state",
+    "All integration uses authorized GrayMoon MCP; no destructive cleanup"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "specify",
+  "kind": "agent-guided",
+  "steps": [
+    {
+      "id": "discover",
+      "role": "explorer",
+      "requiresHuman": false
+    },
+    {
+      "id": "specify",
+      "role": "lead",
+      "requiresHuman": false
+    },
+    {
+      "id": "design",
+      "role": "architect",
+      "requiresHuman": false
+    },
+    {
+      "id": "approve",
+      "role": "lead",
+      "requiresHuman": true
+    }
+  ],
+  "rules": [
+    "Use constitution and scoped permissions",
+    "No material implementation without approved scope",
+    "Do not infer evidence from agent claims",
+    "Park blocked dependent work; preserve state",
+    "All integration uses authorized GrayMoon MCP; no destructive cleanup"
+  ]
+}

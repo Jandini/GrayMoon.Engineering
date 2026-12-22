@@ -1,0 +1,13 @@
+# Bootstrap a workspace
+
+Operate from the target workspace root. This checkout is a temporary reference. Read base/constitution.md, bootstrap/SKILL.md and base/policies/policies.json. No product source modifications, publishing, commits, permission changes or document removal during discovery.
+
+1. Discover actual workspace/feature context with GrayMoon MCP and reconcile manifest. Identify references, read-only flags and exact repository revisions/dirty state. Exclude the foundation from product analysis. If MCP absent, degrade to read-only inventory; never bypass missing mutation tools.
+2. Run `python GrayMoon.Engineering/tools/engineering.py inventory --workspace . --out bootstrap-inventory.json`. This is static inventory; confirm effective MSBuild, TFMs and AOT targets with evaluated configuration and CI, avoiding arbitrary untrusted execution.
+3. Query installed CodeGraph tools; verify feature root, index freshness, coverage and supported queries. If pending/missing, inspect docs and targeted source. Partition by architectural domain; inspect key symbols, instructions, contracts, build/test and CI. Record evidence as repository/path/revision/symbol and gaps.
+4. Follow bootstrap/SKILL.md and documentation-audit.md. Generate profile via `python GrayMoon.Engineering/tools/engineering.py draft --inventory bootstrap-inventory.json --out engineering-profile.json`. Refine using observed evidence, add domains and specializations, select optional skills and models. Record actual issue tracker and providers, preserve existing policies. Catalogue is reference-only; review before importing external code or instructions.
+5. Run `python GrayMoon.Engineering/tools/engineering.py validate-profile --profile engineering-profile.json`. Present exact digest, affected paths, domains, evidence gaps, documentation migration and permissions. Obtain explicit human approval of digest; do not infer it from a generated record.
+6. After approval run `python GrayMoon.Engineering/tools/engineering.py provision --workspace . --profile engineering-profile.json --approval-sha <approved digest>`. It refuses conflicting existing files. Resolve collisions only with separately reviewed migration. Root instructions remain authoritative; merge references to .engineering/constitution.md and profile only after approval.
+7. Start fresh clients; check agent/skill discovery, permissions, correct context MCP and CodeGraph, actual workflow behavior, and acceptance scenarios. Remove foundation only after independence is proven and separately authorized.
+
+Retain coverage report, proposed documentation dispositions and unresolved decisions; do not claim production readiness before integration checks. Keep staging inventory and logs local unless approved.

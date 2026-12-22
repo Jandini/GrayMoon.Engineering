@@ -1,0 +1,38 @@
+{
+  "id": "verify",
+  "kind": "agent-guided",
+  "steps": [
+    {
+      "id": "scope",
+      "role": "lead",
+      "requiresHuman": false
+    },
+    {
+      "id": "baseline",
+      "role": "test-engineer",
+      "requiresHuman": false
+    },
+    {
+      "id": "tests",
+      "role": "test-engineer",
+      "requiresHuman": false
+    },
+    {
+      "id": "specialist-gates",
+      "role": "test-engineer",
+      "requiresHuman": false
+    },
+    {
+      "id": "report",
+      "role": "lead",
+      "requiresHuman": false
+    }
+  ],
+  "rules": [
+    "Use constitution and scoped permissions",
+    "No material implementation without approved scope",
+    "Do not infer evidence from agent claims",
+    "Park blocked dependent work; preserve state",
+    "All integration uses authorized GrayMoon MCP; no destructive cleanup"
+  ]
+}

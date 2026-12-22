@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "verification",
+  "type": "object",
+  "required": [
+    "status",
+    "revisions",
+    "evidence"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "pass",
+        "fail",
+        "blocked",
+        "not-applicable"
+      ]
+    },
+    "revisions": {
+      "type": "object"
+    },
+    "evidence": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "reviewedBy": {
+      "type": "string"
+    },
+    "implementedBy": {
+      "type": "string"
+    }
+  }
+}

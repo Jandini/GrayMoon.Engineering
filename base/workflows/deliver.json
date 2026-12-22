@@ -1,0 +1,48 @@
+{
+  "id": "deliver",
+  "kind": "agent-guided",
+  "steps": [
+    {
+      "id": "validate-approval",
+      "role": "lead",
+      "requiresHuman": false
+    },
+    {
+      "id": "sync",
+      "role": "integrator",
+      "requiresHuman": false
+    },
+    {
+      "id": "drift-review",
+      "role": "technical-reviewer",
+      "requiresHuman": false
+    },
+    {
+      "id": "clean-delivery",
+      "role": "delivery-reviewer",
+      "requiresHuman": false
+    },
+    {
+      "id": "integrate",
+      "role": "integrator",
+      "requiresHuman": false
+    },
+    {
+      "id": "verify-receipts",
+      "role": "delivery-reviewer",
+      "requiresHuman": false
+    },
+    {
+      "id": "close",
+      "role": "lead",
+      "requiresHuman": false
+    }
+  ],
+  "rules": [
+    "Use constitution and scoped permissions",
+    "No material implementation without approved scope",
+    "Do not infer evidence from agent claims",
+    "Park blocked dependent work; preserve state",
+    "All integration uses authorized GrayMoon MCP; no destructive cleanup"
+  ]
+}

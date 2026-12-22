@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "assumption",
+  "type": "object",
+  "required": [
+    "id",
+    "question",
+    "proposedAnswer",
+    "risk",
+    "status",
+    "affectedTasks",
+    "rationale"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "question": {
+      "type": "string"
+    },
+    "proposedAnswer": {
+      "type": "string"
+    },
+    "risk": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "status": {
+      "enum": [
+        "open",
+        "approved",
+        "rejected",
+        "resolved"
+      ]
+    },
+    "affectedTasks": {
+      "type": "array"
+    },
+    "rationale": {
+      "type": "string"
+    }
+  }
+}

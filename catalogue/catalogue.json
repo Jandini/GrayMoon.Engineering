@@ -1,0 +1,106 @@
+{
+  "sources": [
+    {
+      "repository": "obra/superpowers",
+      "revision": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "licenseReported": "MIT",
+      "candidates": [
+        "brainstorming",
+        "writing-plans",
+        "test-driven-development",
+        "systematic-debugging",
+        "subagent-driven-development",
+        "verification-before-completion",
+        "writing-skills"
+      ],
+      "mode": "reference-only",
+      "redistribution": "not bundled; verify exact files and notices before importing"
+    },
+    {
+      "repository": "github/spec-kit",
+      "revision": "de21c84401dca640007d5b741e054ae6fd210b4f",
+      "licenseReported": "MIT",
+      "candidates": [
+        "specify",
+        "clarify",
+        "plan",
+        "tasks",
+        "analyze"
+      ],
+      "mode": "reference-only",
+      "redistribution": "not bundled; verify exact files and notices before importing"
+    },
+    {
+      "repository": "dotnet/skills",
+      "revision": "33c0c744b09ba5c8c0f73b0ec12cbedbc8806412",
+      "licenseReported": "MIT",
+      "candidates": [
+        "csharp-expert",
+        "msbuild",
+        "dotnet-test-runner",
+        "test-evidence",
+        "dotnet-aot-compat",
+        "system-text-json-net11",
+        "process-api-net11"
+      ],
+      "mode": "reference-only",
+      "redistribution": "not bundled; verify exact files and notices before importing"
+    },
+    {
+      "repository": "Aaronontheweb/dotnet-skills",
+      "revision": "7a5151614681a89dc2feb16132971a1ec9bf52f8",
+      "licenseReported": "MIT",
+      "candidates": [
+        "aot-trimming",
+        "csharp-coding-standards",
+        "csharp-concurrency-patterns"
+      ],
+      "mode": "reference-only",
+      "redistribution": "not bundled; verify exact files and notices before importing"
+    },
+    {
+      "repository": "Im5tu/dotnet-skills",
+      "revision": "cdf45d16c8c0543df59cdac28886ab9a3319c791",
+      "licenseReported": "unverified",
+      "candidates": [
+        "dotnet-aot-analysis",
+        "dotnet-source-gen-json",
+        "dotnet-source-gen-logging"
+      ],
+      "mode": "reference-only",
+      "redistribution": "not bundled; verify exact files and notices before importing"
+    },
+    {
+      "repository": "mgpeter/usualexpat-claude-plugins",
+      "revision": "6365e0ce1050c9df8b523ecdcfa07144e1eac3a9",
+      "licenseReported": "MIT",
+      "candidates": [
+        "ue-specs batch",
+        "spec-status",
+        "context-manager",
+        "context-fetcher",
+        "research",
+        "test-runner",
+        "ue-workflows monitoring"
+      ],
+      "mode": "reference-only",
+      "redistribution": "not bundled; verify exact files and notices before importing"
+    },
+    {
+      "repository": "Jandini/GrayMoon.Skills",
+      "revision": "a38935b083a762c131baf16c10866220dcb20b01",
+      "licenseReported": "unverified",
+      "candidates": [
+        "workspace",
+        "feature",
+        "changes",
+        "ci",
+        "publish",
+        "merge",
+        "operation-recovery"
+      ],
+      "mode": "reference-only",
+      "redistribution": "not bundled; verify exact files and notices before importing"
+    }
+  ]
+}

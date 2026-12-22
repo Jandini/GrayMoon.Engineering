@@ -1,0 +1,68 @@
+{
+  "id": "refactor",
+  "kind": "agent-guided",
+  "steps": [
+    {
+      "id": "discover",
+      "role": "explorer",
+      "requiresHuman": false
+    },
+    {
+      "id": "baseline",
+      "role": "lead",
+      "requiresHuman": false
+    },
+    {
+      "id": "specify",
+      "role": "lead",
+      "requiresHuman": false
+    },
+    {
+      "id": "approve",
+      "role": "lead",
+      "requiresHuman": true
+    },
+    {
+      "id": "plan",
+      "role": "planner",
+      "requiresHuman": false
+    },
+    {
+      "id": "implement",
+      "role": "developer",
+      "requiresHuman": false
+    },
+    {
+      "id": "spec-review",
+      "role": "spec-reviewer",
+      "requiresHuman": false
+    },
+    {
+      "id": "review",
+      "role": "technical-reviewer",
+      "requiresHuman": false
+    },
+    {
+      "id": "verify",
+      "role": "test-engineer",
+      "requiresHuman": false
+    },
+    {
+      "id": "reconcile",
+      "role": "documentation-steward",
+      "requiresHuman": false
+    },
+    {
+      "id": "deliver",
+      "role": "lead",
+      "requiresHuman": false
+    }
+  ],
+  "rules": [
+    "Use constitution and scoped permissions",
+    "No material implementation without approved scope",
+    "Do not infer evidence from agent claims",
+    "Park blocked dependent work; preserve state",
+    "All integration uses authorized GrayMoon MCP; no destructive cleanup"
+  ]
+}
