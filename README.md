@@ -39,9 +39,18 @@ agents, models, workflows and quality gates for this workspace.
 Respect actual framework versions, Native AOT targets,
 repository boundaries and existing issue-tracker conventions.
 
+Audit all existing AGENTS.md, CLAUDE.md, GEMINI.md, Cursor rules,
+other client instructions and existing skills in the workspace
+and every managed repository. Detect duplicate, divergent,
+contradictory and obsolete guidance. Propose one canonical
+shared policy in the workspace and one concise local instruction
+source per repository, with verified thin client entrypoints.
+Preserve standalone repository operation and genuine local rules.
 Audit existing specifications, designs, prompts and architecture
 documents. Propose reconciliation into the owning repositories,
 with cross-repository architecture in the workspace repository.
+Do not delete or rewrite existing instructions without a reviewed
+migration plan and separate approval.
 Support parallel feature worktrees, isolated working documents,
 independent verification and Clean Delivery.
 
@@ -73,6 +82,10 @@ My.Workspace/                     # Independent workspace Git repository
 GrayMoon manages repository restoration, dependency ordering and feature worktrees through its own manifest and MCP. There is **no requirement for Git submodules, `.gitmodules`, gitlinks, recursive submodule checkout or a monorepo**. Do not convert independent repositories to submodules. Existing unrelated submodules in a product repository, if any, are outside foundation management. Third-party reference snapshots are ordinary files, not submodules.
 
 The installed profile operates without this checkout. GrayMoon MCP, optional CodeGraph, native client and Python 3.10+ remain external prerequisites. No tool permissions are silently granted.
+
+## Existing workspaces: consolidate instructions, not repositories
+
+For established workspaces with years of duplicated agent files, client-specific rule drift and old working documents, bootstrap performs a read-only instruction and documentation audit. Shared policy lives once in the workspace; local architecture and concise repository-specific guidance stay with the owning repository. Client-specific instruction files become verified lightweight entrypoints, not independently maintained copies. Standalone repository use, existing permissions, reference repositories and active feature worktrees must remain safe. Review the proposed migration separately before changing existing files. See [Instruction ownership and migration](docs/instruction-ownership.md).
 
 ## One responsibility, one capability
 

@@ -24,6 +24,7 @@ class FoundationTests(unittest.TestCase):
     def reviewed(self):
         p=e.draft(e.inventory(self.root))
         p["analysis"].update(status="reviewed",coverage=["Product"],documentationAudit="reviewed")
+        p["analysis"]["instructionAudit"]["status"]="reviewed"
         return p
     def test_foundation(self):
         f=e.validate_foundation()
@@ -61,6 +62,7 @@ class FoundationTests(unittest.TestCase):
         self.assertTrue((self.root/"FeatureCheckout/.git").is_file())
         p=e.draft(i)
         p["analysis"].update(status="reviewed",coverage=["Product","FeatureCheckout"],documentationAudit="reviewed")
+        p["analysis"]["instructionAudit"]["status"]="reviewed"
         e.provision(self.root,p,e.digest(p))
         self.assertFalse((self.root/".gitmodules").exists())
         self.assertFalse(any(line.startswith("160000 ") for line in git(self.root,"ls-files","--stage").splitlines()))
@@ -198,6 +200,40 @@ class FoundationTests(unittest.TestCase):
         e.apply_update(self.root,p,plan["digest"])
         self.assertTrue(e.validate_installed(self.root)["valid"])
         self.assertIn("model: sonnet",(self.root/".claude/agents/gm-lead.md").read_text(encoding="utf-8"))
+    def test_legacy_instruction_audit_and_migration(self):
+        product=self.root/"Product"
+        (self.root/"AGENTS.md").write_text("# Workspace\n\n## Shared\nUse graph first.\n\n## Policy\nRequire approval.\n",encoding="utf-8")
+        (product/"AGENTS.md").write_text("# Product\n\n## Shared\nUse graph first.\n\n## Local\nBuild own solution.\n",encoding="utf-8")
+        (product/"CLAUDE.md").write_text("# Claude\n\n## Shared\nUse graph first.\n\n## Local\nBuild another solution.\n",encoding="utf-8")
+        (product/"GEMINI.md").write_text("# Gemini\n\n## Shared\nUse graph first.\n\n## Local\nBuild own solution.\n",encoding="utf-8")
+        rules=self.root/".cursor/rules";rules.mkdir(parents=True)
+        (rules/"local.mdc").write_text("## Shared\nUse graph first.\n",encoding="utf-8")
+        (self.root/"GrayMoon.Engineering"/"AGENTS.md").write_text("Must not be included",encoding="utf-8")
+        audit=e.inventory(self.root)["instructionAudit"]
+        self.assertEqual(len(audit["files"]),5)
+        self.assertTrue(any(x["heading"]=="shared" and len(x["locations"])==5 for x in audit["exactRepeatedSections"]))
+        self.assertTrue(any(x["heading"]=="local" for x in audit["sameHeadingDifferentContent"]))
+        self.assertTrue(audit["clientVariants"][0]["differentBodies"])
+        p=self.reviewed()
+        original=(product/"CLAUDE.md").read_bytes()
+        e.validate_instruction_migration(p,audit)
+        bad=copy.deepcopy(p);bad["instructionMigration"].pop()
+        with self.assertRaises(e.Invalid): e.validate_instruction_migration(bad,audit)
+        e.provision(self.root,p,e.digest(p))
+        self.assertEqual((product/"CLAUDE.md").read_bytes(),original)
+        self.assertEqual(e.inventory(self.root)["instructionAudit"],audit)
+        (product/"GEMINI.md").write_text("different policy",encoding="utf-8")
+        with self.assertRaises(e.Invalid): e.provision(self.root,p,e.digest(p))
+    def test_reference_instructions_cannot_be_migrated(self):
+        r=self.root/"External";r.mkdir();(r/"AGENTS.md").write_text("## Rule\nExternal",encoding="utf-8")
+        m=e.read(self.root/"graymoon.json");m["repositories"].append({"name":"External","reference":True})
+        e.atomic(self.root/"graymoon.json",e.encoded(m))
+        inv=e.inventory(self.root);p=e.draft(inv)
+        p["analysis"]["instructionAudit"]["status"]="reviewed"
+        self.assertTrue(e.validate_instruction_migration(p,inv["instructionAudit"]))
+        p["instructionMigration"][0]["action"]="retire"
+        with self.assertRaises(e.Invalid): e.validate_instruction_migration(p,inv["instructionAudit"])
+
     def test_path_escape(self):
         with self.assertRaises(e.Invalid):e.safe(self.root,"../escape")
     def test_task_cycle_and_ready(self):

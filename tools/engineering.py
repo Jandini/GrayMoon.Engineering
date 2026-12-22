@@ -126,6 +126,105 @@ def scan_project(path, repo_root):
         result["error"] = str(e)
     return result
 
+
+# Read-only legacy instruction discovery. Fingerprints are not semantic decisions.
+INSTRUCTION_NAMES={"agents.md","agents.override.md","claude.md","claude.local.md","gemini.md",".cursorrules",".windsurfrules","copilot-instructions.md"}
+INSTRUCTION_DIRS={(".cursor","rules"),(".claude","rules"),(".github","instructions"),(".gemini","rules"),(".windsurf","rules")}
+AUDIT_SKIP={".git",".codegraph",".engineering","bin","obj","node_modules",".vs","packages",".venv","__pycache__","dist","build",".idea",".next","vendor"}
+def instruction_kind(rel):
+    parts=tuple(s.lower() for s in Path(rel).parts)
+    if parts[-1] in INSTRUCTION_NAMES: return "instruction"
+    if len(parts)>=3 and any(parts[i:i+2] in INSTRUCTION_DIRS for i in range(len(parts)-1)) and parts[-1].endswith((".md",".mdc")): return "scoped-rule"
+    if len(parts)>=3 and any(parts[i] in {".claude",".cursor",".agents",".gemini"} and parts[i+1] in {"agents","skills","commands"} for i in range(len(parts)-1)) and parts[-1].endswith(".md"): return "existing-capability"
+    return None
+
+def instruction_sections(text):
+    title=None; body=[]; result=[]; fence=None
+    def flush():
+        if title:
+            normalized="\n".join(line.rstrip() for line in body).strip()
+            if normalized: result.append({"heading":title,"digest":hashlib.sha256(normalized.encode("utf-8")).hexdigest(),"characters":len(normalized)})
+    for line in text.splitlines():
+        m=re.match(r"^\s*("+chr(96)+r"{3,}|~{3,})",line)
+        if m:
+            marker=m.group(1)
+            if fence is None: fence=marker
+            elif marker[0]==fence[0] and len(marker)>=len(fence): fence=None
+        if not fence and line.startswith("## "):
+            flush();title=line[3:].strip();body=[]
+        elif title: body.append(line)
+    flush()
+    return result
+
+def audit_instructions(workspace,repositories):
+    workspace=Path(workspace).resolve()
+    root_names={str(r["name"]).casefold() for r in read(safe(workspace,"graymoon.json"))["repositories"]}
+    managed=set()
+    lockfile=safe(workspace,".engineering/foundation.lock.json")
+    if lockfile.is_file(): managed=set(read(lockfile).get("managed",{}))
+    scopes=[("$workspace",workspace,False)]+[(r["name"],safe(workspace,r["name"]),r["reference"]) for r in repositories]
+    records=[]; unavailable=[]
+    for owner,root,reference in scopes:
+        if not root.is_dir(): unavailable.append(owner);continue
+        for folder,dirs,names in os.walk(root,followlinks=False):
+            here=Path(folder)
+            dirs[:]=sorted(d for d in dirs if d.lower() not in AUDIT_SKIP and not (here/d).is_symlink()
+                           and not (owner=="$workspace" and here==root and d.casefold() in root_names)
+                           and not (here/d/".git").exists())
+            for name in sorted(names):
+                p=here/name;rel=p.relative_to(root).as_posix();kind=instruction_kind(rel)
+                if not kind or p.is_symlink(): continue
+                if owner=="$workspace" and rel in managed: continue
+                record={"owner":owner,"path":rel,"kind":kind,"reference":reference,"sha256":file_hash(p),"bytes":p.stat().st_size}
+                if record["bytes"]>1_000_000: record["inspection"]="oversize-review-required"
+                else:
+                    try:
+                        body=p.read_text(encoding="utf-8-sig")
+                        record["sections"]=instruction_sections(body) if kind!="existing-capability" else []
+                        first=re.search(r"^## ",body,re.M)
+                        comparable=body[first.start():] if first else body
+                        record["bodyDigest"]=hashlib.sha256(comparable.strip().encode("utf-8")).hexdigest()
+                        record["inspection"]="fingerprinted"
+                    except UnicodeError: record["inspection"]="encoding-review-required"
+                records.append(record)
+    records.sort(key=lambda x:(x["owner"],x["path"]))
+    groups={}; headings={}; variants={}
+    for r in records:
+        for s in r.get("sections",[]):
+            loc={"owner":r["owner"],"path":r["path"],"heading":s["heading"]}
+            key=(s["heading"].casefold(),s["digest"])
+            groups.setdefault(key,[]).append(loc)
+            headings.setdefault(s["heading"].casefold(),{}).setdefault(s["digest"],[]).append(loc)
+        if r["kind"]=="instruction" and Path(r["path"]).name.lower() in {"agents.md","claude.md","gemini.md"}:
+            variants.setdefault((r["owner"],Path(r["path"]).parent.as_posix()),[]).append(r)
+    duplicates=[{"heading":h,"digest":d,"locations":v} for (h,d),v in sorted(groups.items()) if len(v)>1]
+    differences=[{"heading":h,"versions":[{"digest":d,"locations":v} for d,v in sorted(versions.items())]} for h,versions in sorted(headings.items()) if len(versions)>1]
+    clients=[{"owner":o,"directory":p,"files":[{"path":r["path"],"digest":r.get("bodyDigest")} for r in rs],"differentBodies":len({r.get("bodyDigest") for r in rs})>1} for (o,p),rs in sorted(variants.items()) if len(rs)>1]
+    return {"schemaVersion":1,"files":records,"exactRepeatedSections":duplicates,"sameHeadingDifferentContent":differences,"clientVariants":clients,"unavailableOwners":sorted(unavailable),
+            "ownersWithoutRootInstructions":[o for o,_,_ in scopes if o not in unavailable and not any(r["owner"]==o and r["path"].lower() in {"agents.md","claude.md","gemini.md"} for r in records)],
+            "limitations":["Exact fingerprints and variation candidates only; semantic review required.","Managed native projections excluded; validate-installed detects drift.","Reference repositories are evidence only; no mutation."]}
+
+def validate_instruction_migration(p,audit):
+    expected={(r["owner"],r["path"]):r for r in audit["files"]};actual={}
+    for row in p.get("instructionMigration",[]):
+        key=(row["owner"],row["path"])
+        require(key in expected and key not in actual,"unknown or duplicate instruction disposition")
+        source=expected[key]
+        require(row["sha256"]==source["sha256"],"stale instruction disposition")
+        require(row["action"] in {"retain","consolidate","project","retire","defer"} and row.get("reason"),"instruction disposition needs action and reason")
+        if source["reference"]: require(row["action"] in {"retain","defer"},"reference instructions are read-only")
+        if row["action"] in {"consolidate","project"}:
+            require(row.get("destinationOwner") in {r["name"] for r in p["repositories"] if not r["reference"]}|{"$workspace"} and row.get("destinationPath"),"instruction migration destination required")
+            dest=Path(row["destinationPath"])
+            require(not dest.is_absolute() and ".." not in dest.parts and bool(dest.parts) and "\\" not in row["destinationPath"],"unsafe instruction destination")
+        actual[key]=row
+    require(set(actual)==set(expected),"instruction migration coverage incomplete")
+    info=p.get("analysis",{}).get("instructionAudit",{})
+    require(info.get("status")=="reviewed" and info.get("digest")==digest(audit),"instruction audit review missing or stale")
+    if audit["unavailableOwners"]: require(info.get("unavailableDisposition"),"record unavailable-owner disposition")
+    return True
+
+
 def inventory(workspace):
     workspace = Path(workspace).resolve()
     manifest = safe(workspace, "graymoon.json")
@@ -180,6 +279,7 @@ def inventory(workspace):
             for n in sorted(names):
                 p=Path(folder)/n
                 if p.suffix==".md" and not p.is_symlink(): result["workspaceDocuments"][p.relative_to(workspace).as_posix()]=file_hash(p)
+    result["instructionAudit"]=audit_instructions(workspace,result["repositories"])
     return result
 
 def foundation():
@@ -265,13 +365,14 @@ def draft(inv):
         specializations.append({"id":"net11-reviewer","extends":"technical-reviewer","skills":["gm-dotnet11"],"activation":"Confirmed affected .NET 11 target","instructions":"Review .NET 11 APIs and compatibility of downstream lower-TFM consumers.","evidence":[r["name"]+"/"+p["path"] for r in inv["repositories"] for p in r["projects"] if any("net11" in v for v in p["properties"].get("TargetFramework",[])+p["properties"].get("TargetFrameworks",[]))],"gates":["framework-compatibility"]})
     return {"schemaVersion":1,"foundationVersion":f["version"],"foundationDigest":digest(managed_source()),
             "inventoryDigest":digest(inv),"manifestSha":inv["manifestSha"],
+            "instructionMigration":[{"owner":r["owner"],"path":r["path"],"sha256":r["sha256"],"action":"defer","reason":"Pending semantic review; preserve original"} for r in inv["instructionAudit"]["files"]],
             "repositories":[{"name":r["name"],"reference":r["reference"],"revision":r["revision"]} for r in inv["repositories"]],
             "providers":["claude","cursor"],"optionalSkills":suggested,
             "models":{a:read(ROOT/f"base/agents/{a}.json")["model"] for a in f["agents"]},
             "tracker":{"provider":"local"},"domains":[],"customSkills":[],"specializations":specializations,"workflowExtensions":[],
             "readOnlyMcpTools":{},"cursorModels":{},"technologySelections":technology,
             "analysis":{"status":"draft","coverage":[],"gaps":inv["limitations"],
-                        "graph":"unverified","documentationAudit":"pending"}}
+                        "graph":"unverified","documentationAudit":"pending","instructionAudit":{"status":"pending","digest":digest(inv["instructionAudit"])}}}
 
 def validate_profile(p):
     f=validate_foundation()
@@ -370,7 +471,7 @@ def provision_files(p):
         put(dest,safe(ROOT,source).read_bytes())
     for name in ("constitution.md","policies/policies.json","skill-ownership.json"):
         copy("base/"+name,".engineering/"+name)
-    for name in ("REFRESH.md","UPDATE.md","foundation.json","catalogue/catalogue.json","tools/engineering.py","NOTICE.md","docs/work-items.md","docs/skill-catalogue.md","docs/acceptance.md","docs/profile.md","providers/README.md"):
+    for name in ("REFRESH.md","UPDATE.md","foundation.json","catalogue/catalogue.json","tools/engineering.py","NOTICE.md","docs/work-items.md","docs/skill-catalogue.md","docs/acceptance.md","docs/profile.md","docs/instruction-ownership.md","providers/README.md"):
         copy(name,".engineering/"+name)
     for folder in ("templates","schemas"):
         for path in sorted((ROOT/folder).rglob("*")):
@@ -468,6 +569,7 @@ def provision(workspace,p,approval):
     require(file_hash(safe(workspace,"graymoon.json"))==p["manifestSha"],"workspace manifest changed")
     current=inventory(workspace)
     require(digest(current)==p["inventoryDigest"],"inventory changed; review and approve again")
+    validate_instruction_migration(p,current["instructionAudit"])
     require({r["name"]:r["revision"] for r in current["repositories"]}=={r["name"]:r["revision"] for r in p["repositories"]},"workspace revision changed")
     files=provision_files(p)
     # Conflict preflight. Exclusive creates prevent overwrite on concurrent modification.
@@ -870,7 +972,9 @@ def update_plan(workspace,p):
     require(p["analysis"]["status"]=="reviewed","update profile requires reviewed analysis")
     require(p["analysis"]["documentationAudit"] in {"reviewed","not-applicable"},"documentation audit incomplete")
     require(set(p["analysis"]["coverage"])=={r["name"] for r in p["repositories"]},"update coverage incomplete")
-    require(digest(inventory(workspace))==p["inventoryDigest"],"workspace inventory changed; reanalyse")
+    current=inventory(workspace)
+    require(digest(current)==p["inventoryDigest"],"workspace inventory changed; reanalyse")
+    validate_instruction_migration(p,current["instructionAudit"])
     baseline=read(safe(workspace,".engineering/foundation.lock.json"))
     desired=provision_files(p)
     changes=[]
@@ -918,6 +1022,7 @@ def main(argv=None):
     sub=parser.add_subparsers(dest="cmd",required=True)
     sub.add_parser("validate-foundation")
     a=sub.add_parser("inventory");a.add_argument("--workspace",required=True);a.add_argument("--out",required=True)
+    a=sub.add_parser("audit-instructions");a.add_argument("--workspace",required=True);a.add_argument("--out",required=True)
     a=sub.add_parser("draft");a.add_argument("--inventory",required=True);a.add_argument("--out",required=True)
     a=sub.add_parser("validate-profile");a.add_argument("--profile",required=True)
     a=sub.add_parser("provision");a.add_argument("--workspace",required=True);a.add_argument("--profile",required=True);a.add_argument("--approval-sha",required=True)
@@ -947,6 +1052,8 @@ def main(argv=None):
             f=validate_foundation(); result={"version":f["version"],"skills":len(f["coreSkills"]+f["optionalSkills"]),"agents":len(f["agents"]),"workflows":len(f["workflows"])}
         elif args.cmd=="inventory":
             result=inventory(args.workspace);atomic(args.out,encoded(result))
+        elif args.cmd=="audit-instructions":
+            result=inventory(args.workspace)["instructionAudit"];atomic(args.out,encoded(result))
         elif args.cmd=="draft":
             result=draft(read(args.inventory));atomic(args.out,encoded(result))
         elif args.cmd=="validate-profile":
