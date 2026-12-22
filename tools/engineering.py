@@ -194,6 +194,10 @@ def managed_source():
 
 def validate_foundation():
     f = foundation()
+    require(not (ROOT/".gitmodules").exists(),"foundation must not depend on Git submodules")
+    if (ROOT/".git").exists():
+        stage=git_read(ROOT,"ls-files","--stage")
+        require(stage is not None and not any(line.startswith("160000 ") for line in stage.splitlines()),"foundation must not contain Git submodule entries")
     skills = f["coreSkills"]+f["optionalSkills"]
     require(len(set(skills)) == len(skills), "duplicate skill")
     ownership=read(ROOT/"base/skill-ownership.json")["skills"]

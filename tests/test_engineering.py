@@ -36,6 +36,37 @@ class FoundationTests(unittest.TestCase):
         self.assertEqual(i["excluded"][0]["name"],"GrayMoon.Engineering")
         self.assertIn("gm-native-aot",e.draft(i)["optionalSkills"])
         self.assertEqual(i["graphReadiness"],"unverified")
+    def test_independent_graymoon_repositories_without_submodules(self):
+        def git(root,*args):
+            return subprocess.run(["git","-C",str(root),*args],check=True,capture_output=True,text=True).stdout.strip()
+        git(self.root,"init","-q")
+        (self.root/".gitignore").write_text("/Product/\n/FeatureCheckout/\n/EngineeringReference/\n/Unmanaged/\n/GrayMoon.Engineering/\n",encoding="utf-8")
+        git(self.root,"add",".gitignore","graymoon.json")
+        git(self.root,"-c","user.name=Fixture","-c","user.email=fixture@example.invalid","commit","-qm","workspace")
+        product=self.root/"Product"
+        git(product,"init","-q")
+        git(product,"add","app.csproj")
+        git(product,"-c","user.name=Fixture","-c","user.email=fixture@example.invalid","commit","-qm","product")
+        git(product,"worktree","add","--detach",str(self.root/"FeatureCheckout"))
+        (self.root/"EngineeringReference").mkdir()
+        (self.root/"Unmanaged").mkdir()
+        git(self.root/"Unmanaged","init","-q")
+        manifest={"version":2,"repositories":[{"name":"Product"},{"name":"FeatureCheckout"},{"name":"EngineeringReference","reference":True,"repositoryUrl":"https://github.com/Jandini/GrayMoon.Engineering.git"}]}
+        (self.root/"graymoon.json").write_text(json.dumps(manifest),encoding="utf-8")
+        i=e.inventory(self.root)
+        self.assertEqual([r["name"] for r in i["repositories"]],["Product","FeatureCheckout"])
+        self.assertEqual([r["name"] for r in i["excluded"]],["EngineeringReference"])
+        self.assertEqual(i["repositories"][0]["revision"],git(product,"rev-parse","HEAD"))
+        self.assertEqual(i["repositories"][1]["revision"],git(self.root/"FeatureCheckout","rev-parse","HEAD"))
+        self.assertTrue((self.root/"FeatureCheckout/.git").is_file())
+        p=e.draft(i)
+        p["analysis"].update(status="reviewed",coverage=["Product","FeatureCheckout"],documentationAudit="reviewed")
+        e.provision(self.root,p,e.digest(p))
+        self.assertFalse((self.root/".gitmodules").exists())
+        self.assertFalse(any(line.startswith("160000 ") for line in git(self.root,"ls-files","--stage").splitlines()))
+        self.assertTrue((self.root/"Product/.git").is_dir())
+        self.assertTrue((self.root/"FeatureCheckout/.git").is_file())
+
     def test_provision_and_idempotence(self):
         p=self.reviewed()
         r=e.provision(self.root,p,e.digest(p))

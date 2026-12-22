@@ -10,3 +10,4 @@
 8. Controlled autonomy: risk-based assumptions, park affected tasks, continue independent approved work; no unauthorized changes. Use only authorized GrayMoon MCP mutations; preserve CI, protections and reference repos. Destructive cleanup separately authorized.
 9. Skills have one capability owner. Workflow entrypoints compose these capabilities; third-party snapshots are evidence, not competing agents or workflows. Select specialist skills by actual technology/impact.
 10. Foundation removable, independent workspaces, privacy of local context. Evaluate before improving; no weakening gates or exporting private knowledge.
+11. GrayMoon owns multi-repository topology through graymoon.json and MCP. Workspace root and managed repositories are independent Git repositories (including linked worktrees). Do not introduce Git submodules, gitlinks, .gitmodules or recursive submodule checkout as engineering dependencies.

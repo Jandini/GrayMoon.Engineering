@@ -6,6 +6,7 @@ Run `python tools/engineering.py validate-foundation` and `python -m unittest di
 
 ## Real workspace acceptance (required before unattended delivery)
 
+- Bootstrap a representative GrayMoon workspace whose root is a Git repository with independent nested repositories and no .gitmodules. Include a linked feature worktree and a renamed reference checkout; verify no gitlinks, .gitmodules or submodule commands are introduced.
 - Bootstrap a representative multi-repository workspace with reference-only foundation. Confirm repository and graph coverage, exact feature root, actual evaluated framework/AOT targets, evidence-backed domains, no unauthorized source changes. Repeat with incomplete/no CodeGraph.
 - Audit existing prompts/specs and docs, propose classifications and owners, review and approve exact digest. Provision; confirm existing local instructions preserved. Remove the foundation and restart Claude and Cursor. Validate installed hashes and actual agent/skill/entrypoint discovery, read-only tool restrictions, model mapping and correct MCP/CodeGraph context.
 - Run independent features with overlapping contracts; verify task ownership, affected-symbol analysis, reapproval after semantic drift. Test .NET 10 project with .NET 11 suggestions excluded; AOT native publish only when applicable.

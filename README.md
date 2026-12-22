@@ -10,11 +10,67 @@ GrayMoon.Engineering is a temporary reference repository, not a runtime product 
 
 ## Getting started
 
-1. Add GrayMoon.Engineering to your target workspace as a reference checkout. Exclude it from product analysis and integration.
-2. Open the workspace root using Claude Code or Cursor. Enable GrayMoon MCP and optional CodeGraph.
-3. Ask: **Execute `GrayMoon.Engineering/BOOTSTRAP.md`.**
-4. Review the profile, document audit, actual tools and permissions, exact approval digest and managed paths. Approve before provisioning.
-5. Restart your client; validate the actual integrations using [acceptance scenarios](docs/acceptance.md). Use the workflow entrypoints, for example `/gm-develop`, `/gm-batch`, `/gm-status`, `/gm-resume`, `/gm-refresh` and `/gm-deliver`, or ask the client to follow the corresponding workflow file.
+1. In GrayMoon, add [GrayMoon.Engineering](https://github.com/Jandini/GrayMoon.Engineering) to your existing workspace as a reference repository and restore the checkout. The workspace repository and each managed repository remain independent Git repositories.
+2. Open Claude Code or Cursor at the **workspace root** (the directory containing `graymoon.json`), not inside an individual product repository or the foundation. Make GrayMoon MCP available; use the existing workspace CodeGraph when available.
+3. Paste the bootstrap prompt below into the client. No prior engineering configuration is required.
+4. Review the proposed profile, documentation audit, permissions, managed paths and exact approval digest. Explicitly approve provisioning when satisfied.
+5. Restart the client; validate the actual integrations using [acceptance scenarios](docs/acceptance.md). Use `/gm-develop`, `/gm-batch`, `/gm-status`, `/gm-resume`, `/gm-refresh` or `/gm-deliver` where supported.
+
+### Bootstrap prompt — copy and paste
+
+```text
+Execute GrayMoon.Engineering/BOOTSTRAP.md from the current
+GrayMoon workspace root. If the foundation checkout uses a
+different directory name, locate it by repository identity in
+graymoon.json or GrayMoon MCP.
+
+Treat GrayMoon.Engineering as a temporary reference repository,
+not part of the product. Discover the workspace and every
+managed repository using GrayMoon MCP and graymoon.json.
+The root repository and managed repositories are independent
+Git checkouts. Do not create or use Git submodules.
+
+Use the existing workspace CodeGraph for fast code discovery
+where available; verify important findings against actual
+source code, configuration and existing documentation.
+
+Select and specialise the foundation's non-overlapping skills,
+agents, models, workflows and quality gates for this workspace.
+Respect actual framework versions, Native AOT targets,
+repository boundaries and existing issue-tracker conventions.
+
+Audit existing specifications, designs, prompts and architecture
+documents. Propose reconciliation into the owning repositories,
+with cross-repository architecture in the workspace repository.
+Support parallel feature worktrees, isolated working documents,
+independent verification and Clean Delivery.
+
+Prepare a self-contained engineering profile for Claude Code
+and Cursor that continues to work after the foundation is removed.
+Present repository coverage, proposed files, permissions,
+documentation dispositions, unresolved decisions and the exact
+profile approval digest.
+
+Stop for my explicit approval before provisioning. Do not
+modify product source, remove documents, commit, push or merge
+during bootstrap discovery.
+```
+
+### Workspace layout — no Git submodules
+
+```text
+My.Workspace/                     # Independent workspace Git repository
+  .git/
+  graymoon.json                   # GrayMoon repository manifest
+  Product.A/                     # Independent managed Git repository
+  Product.B/                     # Independent managed Git repository
+  GrayMoon.Engineering/           # Temporary GrayMoon reference repository
+  .engineering/                  # Delivered after approved bootstrap
+  .claude/                       # Native client configuration
+  .cursor/                       # Native client configuration
+```
+
+GrayMoon manages repository restoration, dependency ordering and feature worktrees through its own manifest and MCP. There is **no requirement for Git submodules, `.gitmodules`, gitlinks, recursive submodule checkout or a monorepo**. Do not convert independent repositories to submodules. Existing unrelated submodules in a product repository, if any, are outside foundation management. Third-party reference snapshots are ordinary files, not submodules.
 
 The installed profile operates without this checkout. GrayMoon MCP, optional CodeGraph, native client and Python 3.10+ remain external prerequisites. No tool permissions are silently granted.
 
