@@ -111,7 +111,7 @@
       "output": "refresh proposal",
       "optional": false
     },
-    "gm-evaluate": {
+    "gm-engineering-evaluation": {
       "responsibility": "engineering-evaluation",
       "output": "evaluation report",
       "optional": false

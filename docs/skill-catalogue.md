@@ -26,7 +26,7 @@ There are 28 capability skills (25 core and 3 conditional). Each owns one output
 | gm-sdk-research | research evidence | Core |
 | gm-dotnet | technology guidance | Core |
 | gm-knowledge-refresh | refresh proposal | Core |
-| gm-evaluate | evaluation report | Core |
+| gm-engineering-evaluation | evaluation report | Core |
 | gm-workspace-assessment | evidence-backed assessment and improvement backlog | Core |
 | gm-skill-authoring | skill proposal | Core |
 | gm-native-aot | AOT evidence | Conditional |

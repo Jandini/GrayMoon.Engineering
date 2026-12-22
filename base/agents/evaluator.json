@@ -4,7 +4,7 @@
   "description": "Evaluates workflows and proposes focused improvements; does not change policies.",
   "model": "sonnet",
   "skills": [
-    "gm-evaluate",
+    "gm-engineering-evaluation",
     "gm-skill-authoring"
   ],
   "permissionIntent": "read-only",

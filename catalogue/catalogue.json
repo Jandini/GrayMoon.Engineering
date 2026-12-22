@@ -257,7 +257,7 @@
         ],
         "plugins/ue-workflows/README.md": [
           "gm-execution-recovery",
-          "gm-evaluate"
+          "gm-engineering-evaluation"
         ],
         "plugins/ue-specs/README.md": [
           "gm-context",

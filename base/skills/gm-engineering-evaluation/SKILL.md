@@ -1,5 +1,5 @@
 ---
-name: gm-evaluate
+name: gm-engineering-evaluation
 description: "Measure agent, skill, CodeGraph and MCP effectiveness using comparable evidence."
 user-invocable: false
 ---

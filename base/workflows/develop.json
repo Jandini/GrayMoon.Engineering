@@ -126,7 +126,7 @@
     {
       "id": "evaluate",
       "role": "evaluator",
-      "skill": "gm-evaluate",
+      "skill": "gm-engineering-evaluation",
       "requiresHuman": false
     }
   ],
