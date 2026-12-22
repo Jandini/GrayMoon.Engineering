@@ -17,3 +17,8 @@ Run `python tools/engineering.py validate-foundation` and `python -m unittest di
 - Upgrade from a previous installed foundation; verify unchanged-managed updates, local-conflict refusal and review exact removals. Validate actual native configuration and permissions again.
 
 Capture client/runtime/model versions, commit IDs, test/build/CI receipts, tool schemas and evidence, token/elapsed metrics and failures. Passing fixture tests is not proof of autonomous real-client delivery.
+
+## Assessment and autonomy acceptance
+
+- Review all ten domains, including conflicting legacy Git rules, actual CI/build cost and missing MCP operations; distinguish findings from hypotheses and limited evidence. Confirm remediation is not applied during provisioning.
+- Verify interactive default and supervised ceiling; test unauthorized operation, stale scope/profile, reference repo, wrong feature root, expired/revoked grant and missing migration evidence. Approve one bounded autonomous-delivery feature, then independently verify actual runtime restrictions and revision-bound integration after changed commits; no repeated human consent within unchanged scope. Ensure required checks, protections and separate destructive cleanup remain. Test partial recovery without replay.

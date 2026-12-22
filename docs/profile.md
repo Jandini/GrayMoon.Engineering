@@ -13,3 +13,7 @@ tracker: provider local/github/jira/azure-devops/other; for external tracker sel
 instructionMigration: one disposition per discovered unmanaged instruction/capability file (owner, path, sha256, action retain/consolidate/project/retire/defer, reason; destinationOwner and destinationPath for consolidate/project). Reference files retain/defer only. analysis.instructionAudit must contain status reviewed and the matching audit digest; record unavailableDisposition for absent checkouts. Draft entries default to defer, not authorization or semantic resolution. Review actual files, conflicts, and migration order. Provision/update validates coverage and source hashes; it does not apply changes to existing instructions. Run audit-instructions locally. See docs/instruction-ownership.md.
 
 Canonical .engineering files and native projections have lock hashes. Preserve existing instructions and external user settings; compare managed files before adopting updates. The tool validates structural ownership and overlap, not semantic quality; review new skills against positive/negative activation scenarios.
+
+## Assessment and autonomy
+
+workspaceAssessment: required ten-area reviewed record bound to inventoryDigest; see assessment.schema.json and docs/workspace-assessment.md. autonomyPolicy: interactive by default; non-interactive requires completed migration and runtime evidence. See docs/git-autonomy.md. A reviewed profile is not an operational grant; record individual approved feature scopes separately.

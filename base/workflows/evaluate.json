@@ -1,0 +1,24 @@
+{
+  "id": "evaluate",
+  "description": "Evaluate engineering effectiveness and recommend improvements",
+  "kind": "agent-guided",
+  "steps": [
+    {
+      "id": "measure",
+      "role": "evaluator",
+      "skill": "gm-evaluate",
+      "requiresHuman": false
+    },
+    {
+      "id": "report",
+      "role": "lead",
+      "skill": "gm-workspace-assessment",
+      "requiresHuman": false
+    }
+  ],
+  "rules": [
+    "Read-only assessment; no product, Git, tracker or permission mutation",
+    "Reuse existing capability outputs; do not duplicate analysis",
+    "Present findings and prioritised improvements for review; not authority to remediate"
+  ]
+}

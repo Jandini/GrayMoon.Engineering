@@ -5,7 +5,9 @@
     "materialChange": "reapprove",
     "highRisk": "park",
     "destructiveCleanup": "separate",
-    "externalTrackerWrites": "explicit"
+    "externalTrackerWrites": "explicit",
+    "workflowAuthorization": "explicit bounded grant; mode is not authority",
+    "integration": "exact revisions, explicit approval or verified autonomous-delivery grant"
   },
   "execution": {
     "sourceMutation": "assigned feature only",
@@ -13,7 +15,8 @@
     "mcpUnavailable": "read-only or blocked",
     "parallelWriters": "disjoint paths or serialized",
     "maxAttempts": 3,
-    "maxParallelFeatures": 3
+    "maxParallelFeatures": 3,
+    "autonomyDefault": "interactive"
   },
   "documentation": {
     "ownership": "repository-local unless cross-repository",

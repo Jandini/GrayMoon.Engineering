@@ -16,7 +16,9 @@
     "domains",
     "specializations",
     "workflowExtensions",
-    "analysis"
+    "analysis",
+    "workspaceAssessment",
+    "autonomyPolicy"
   ],
   "properties": {
     "schemaVersion": {
@@ -111,6 +113,12 @@
           }
         }
       }
+    },
+    "workspaceAssessment": {
+      "$ref": "assessment.schema.json"
+    },
+    "autonomyPolicy": {
+      "$ref": "autonomy-policy.schema.json"
     }
   }
 }

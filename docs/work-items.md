@@ -47,3 +47,7 @@ Run validate-delivery --item <folder>. Gate records: status, scopeDigest, revisi
 Use authorized GrayMoon MCP, preserve protections/CI. Record integrated status, sourceRevision, mergedRevision and actual receipt for every required repository, including workspace documentation when it participates. Partial integration is not delivered. Record retentionEvidence and finalized dispositions; validate-delivery --closure; transition integrating -> delivered. Final delivery/closure records may need their own authorized workspace documentation commit after product integration: do not invent a circular self-referencing commit hash. Destructive worktree cleanup and tracker closure require separate policy/authority.
 
 See constitution and workflow JSON for all stages. The utility is not an authenticated workflow engine; all approval and receipt records require actual external verification.
+
+## Scoped autonomy
+
+Read docs/git-autonomy.md. Existing exact-revision integration approval remains supported. In approved autonomous-delivery work, record actual user-approved approvals.workflow grant and use check-operation for each mutation. After readiness, bind-integration binds exact verified revisions to original grant; no inferred new human approval. Recheck live GrayMoon context/permissions and expiry before each mutation. Changed scope, repository set or profile requires renewed grant. Separate cleanup/release/permission authority; no raw Git fallback.

@@ -343,6 +343,69 @@ def validate_foundation():
                 require(git_blob==h,f"upstream reference differs from pinned Git blob: {path}")
     return f
 
+ASSESSMENT_AREAS = ("architecture","instructions","documentation","build-ci","dependencies","testing","ai-readiness","parallel-delivery","governance","git-autonomy")
+DEVELOPMENT_OPS = {"sync","prepare-feature","stage","commit","push","create-pr","update-dependencies"}
+AUTONOMY_MODES = {"interactive":set(),"supervised-autonomous":DEVELOPMENT_OPS,
+                  "autonomous-delivery":DEVELOPMENT_OPS|{"merge-eligible-prs"}}
+
+def nonempty_text(value):
+    return isinstance(value,str) and bool(value.strip())
+
+def text_list(value):
+    return isinstance(value,list) and all(nonempty_text(x) for x in value)
+
+def assessment_draft(inv):
+    return {"status":"draft","inventoryDigest":digest(inv),
+            "areas":{a:{"status":"pending","evidence":[],"strengths":[],"limitations":[]} for a in ASSESSMENT_AREAS},
+            "findings":[],"gitPolicy":{"recommendedMode":"interactive","rationale":"Pending assessment",
+                                        "legacyRules":[],"capabilityGaps":[]}}
+
+def validate_autonomy_policy(policy):
+    mode=policy["mode"]
+    require(mode in AUTONOMY_MODES,"invalid autonomy mode")
+    ops=policy["allowedOperations"]
+    require(text_list(ops) and len(ops)==len(set(ops)) and set(ops)<=AUTONOMY_MODES[mode],"operation exceeds autonomy ceiling")
+    require(nonempty_text(policy["rationale"]) and policy["migrationStatus"] in {"pending","completed"},"policy rationale and migration status required")
+    for k in ("migrationEvidence","runtimeEvidence"):
+        require(text_list(policy[k]),f"invalid {k}")
+    if mode!="interactive":
+        require(policy["migrationStatus"]=="completed" and policy["migrationEvidence"] and policy["runtimeEvidence"] and ops,
+                "autonomy requires completed approved rule migration and verified runtime evidence")
+    return policy
+
+def validate_assessment(p):
+    a=p["workspaceAssessment"];policy=validate_autonomy_policy(p["autonomyPolicy"])
+    require(a["inventoryDigest"]==p["inventoryDigest"],"assessment baseline stale")
+    require(a["status"] in {"draft","reviewed"} and set(a["areas"])==set(ASSESSMENT_AREAS),"assessment domain coverage incomplete")
+    reviewed=p["analysis"]["status"]=="reviewed"
+    require(not reviewed or a["status"]=="reviewed","workspace assessment review required")
+    for name,area in a["areas"].items():
+        require(area["status"] in {"pending","assessed","limited"} and all(text_list(area[k]) for k in ("evidence","strengths","limitations")),f"invalid assessment area: {name}")
+        if reviewed or a["status"]=="reviewed":
+            require(area["status"]!="pending" and area["strengths"] and (area["evidence"] if area["status"]=="assessed" else area["limitations"]),f"assessment evidence/limitations missing: {name}")
+    repos={r["name"] for r in p["repositories"]}|{"$workspace"}
+    ids=set();graph=[]
+    for f in a["findings"]:
+        require(SLUG.fullmatch(f["id"]) and f["id"] not in ids,"duplicate or invalid finding id")
+        ids.add(f["id"])
+        require(f["area"] in ASSESSMENT_AREAS and f["classification"] in {"confirmed","recommendation","hypothesis"},"invalid finding classification")
+        require(text_list(f["repositories"]) and f["repositories"] and set(f["repositories"])<=repos,"finding repository scope required")
+        require(text_list(f["evidence"]) and f["evidence"] and all(nonempty_text(f[k]) for k in ("benefit","effort","risk","approach")),"finding evidence and implementation recommendation required")
+        require(f["priority"] in {"high","medium","low","investigate"} and f["disposition"] in {"propose","defer","retain"} and text_list(f["dependsOn"]),"invalid finding priority/disposition/dependencies")
+        graph.append({"id":f["id"],"dependsOn":f["dependsOn"],"status":"pending"})
+    validate_tasks(graph)
+    g=a["gitPolicy"]
+    require(g["recommendedMode"] in AUTONOMY_MODES and nonempty_text(g["rationale"]) and text_list(g["capabilityGaps"]) and isinstance(g["legacyRules"],list),"Git policy recommendation required")
+    for rule in g["legacyRules"]:
+        require(all(nonempty_text(rule[k]) for k in ("source","reason")) and rule["action"] in {"preserve","migrate","reconcile","defer"},"invalid legacy Git rule disposition")
+        if rule["action"] in {"migrate","reconcile"}:
+            require(nonempty_text(rule.get("destination")),"Git migration destination required")
+    if policy["mode"]!="interactive":
+        require(reviewed and a["status"]=="reviewed" and a["areas"]["git-autonomy"]["status"]=="assessed",
+                "non-interactive mode requires reviewed Git assessment")
+        require(not any(rule["action"]=="defer" for rule in g["legacyRules"]),"unresolved Git rule prevents autonomous mode")
+    return a
+
 def draft(inv):
     f=validate_foundation()
     # Static findings only suggest optional skills. Explicit confirmation needed.
@@ -365,6 +428,7 @@ def draft(inv):
         specializations.append({"id":"net11-reviewer","extends":"technical-reviewer","skills":["gm-dotnet11"],"activation":"Confirmed affected .NET 11 target","instructions":"Review .NET 11 APIs and compatibility of downstream lower-TFM consumers.","evidence":[r["name"]+"/"+p["path"] for r in inv["repositories"] for p in r["projects"] if any("net11" in v for v in p["properties"].get("TargetFramework",[])+p["properties"].get("TargetFrameworks",[]))],"gates":["framework-compatibility"]})
     return {"schemaVersion":1,"foundationVersion":f["version"],"foundationDigest":digest(managed_source()),
             "inventoryDigest":digest(inv),"manifestSha":inv["manifestSha"],
+            "workspaceAssessment":assessment_draft(inv),"autonomyPolicy":read(ROOT/"templates/autonomy-policy.json"),
             "instructionMigration":[{"owner":r["owner"],"path":r["path"],"sha256":r["sha256"],"action":"defer","reason":"Pending semantic review; preserve original"} for r in inv["instructionAudit"]["files"]],
             "repositories":[{"name":r["name"],"reference":r["reference"],"revision":r["revision"]} for r in inv["repositories"]],
             "providers":["claude","cursor"],"optionalSkills":suggested,
@@ -434,6 +498,7 @@ def validate_profile(p):
         require(e["after"] not in {"integrate","verify-receipts","close","evaluate"} or e.get("postDelivery") is True,"specialist gates must run before integration")
         inserts.add((e["workflow"],e["id"]))
     require(p["analysis"]["status"] in {"draft","reviewed"},"invalid analysis state")
+    validate_assessment(p)
     if p["analysis"]["status"]=="reviewed":
         used=set().union(*role_skills.values())
         require(set(p["optionalSkills"])-{"gm-tracker"}<=used,"selected optional capabilities require assigned specialist roles")
@@ -471,7 +536,7 @@ def provision_files(p):
         put(dest,safe(ROOT,source).read_bytes())
     for name in ("constitution.md","policies/policies.json","skill-ownership.json"):
         copy("base/"+name,".engineering/"+name)
-    for name in ("REFRESH.md","UPDATE.md","foundation.json","catalogue/catalogue.json","tools/engineering.py","NOTICE.md","docs/work-items.md","docs/skill-catalogue.md","docs/acceptance.md","docs/profile.md","docs/instruction-ownership.md","providers/README.md"):
+    for name in ("REFRESH.md","UPDATE.md","foundation.json","catalogue/catalogue.json","tools/engineering.py","NOTICE.md","docs/work-items.md","docs/skill-catalogue.md","docs/acceptance.md","docs/profile.md","docs/instruction-ownership.md","docs/workspace-assessment.md","docs/git-autonomy.md","providers/README.md"):
         copy(name,".engineering/"+name)
     for folder in ("templates","schemas"):
         for path in sorted((ROOT/folder).rglob("*")):
@@ -553,6 +618,7 @@ def provision_files(p):
         put(".cursor/rules/gm-engineering.mdc",b"---\ndescription: Workspace engineering governance\nalwaysApply: true\n---\nRead .engineering/constitution.md, profile.json and applicable repository instructions. Use feature-scoped workflows; no unauthorized mutations.\n")
     put(".engineering/.gitignore",b"/local/\n/.update.lock\n/.provision.lock\n__pycache__/\n*.pyc\n")
     put(".engineering/profile.json",encoded(p))
+    put(".engineering/workspace-assessment.json",encoded(p["workspaceAssessment"]))
     put(".engineering/documentation-map.json",encoded({"domains":p["domains"]}))
     put(".engineering/INSTRUCTIONS.md",b"Read constitution.md and profile.json. Follow the applicable workflow and repository instructions. Use only authorized tools. This file is a reference, not a replacement for AGENTS.md or CLAUDE.md.\n")
     put(".engineering/foundation.lock.json",encoded({"version":f["version"],"profileDigest":digest(p),"foundationDigest":p["foundationDigest"],
@@ -655,6 +721,71 @@ def readiness(folder,r):
     delivery=safe(folder,"delivery.md")
     require(delivery.is_file() and delivery.read_text(encoding="utf-8").strip() and delivery.read_bytes()!=(ROOT/"templates/work-item/delivery.md").read_bytes(),"delivery record missing or unfilled template")
 
+def feature_root(folder):
+    folder=Path(folder).resolve()
+    require(len(folder.parents)>=4 and folder.parent.name=="work-items" and folder.parent.parent.name=="engineering" and folder.parent.parent.parent.name=="docs","expected feature-owned work item path")
+    return folder.parents[3]
+
+def workflow_grant(folder,r,operation,repository,binding=False):
+    root=feature_root(folder)
+    approval_check(folder,r)
+    require(r["status"] not in {"draft","awaiting-approval","abandoned","delivered"},"work item not eligible for mutations")
+    require(operation in AUTONOMY_MODES["autonomous-delivery"],"operation outside ordinary development authorization")
+    # Validate actual installed policy bytes against its lock, not a draft or caller-supplied policy.
+    lock_=read(safe(root,".engineering/foundation.lock.json"))
+    profile_path=safe(root,".engineering/profile.json")
+    p=read(profile_path)
+    require(file_hash(profile_path)==lock_["managed"].get(".engineering/profile.json") and digest(p)==lock_["profileDigest"],"installed profile drift")
+    policy=validate_autonomy_policy(p["autonomyPolicy"])
+    require(operation in policy["allowedOperations"],"operation not covered by workspace autonomy policy")
+    grant=r.get("approvals",{}).get("workflow",{})
+    require(grant.get("featureId")==r["id"] and grant.get("scopeDigest")==scope_digest(folder) and grant.get("profileDigest")==lock_["profileDigest"],"workflow grant missing or stale")
+    require(nonempty_text(grant.get("featureRoot")) and Path(grant["featureRoot"]).is_absolute() and Path(grant["featureRoot"]).resolve()==root,"workflow grant feature context mismatch")
+    require(grant.get("revoked") is False and nonempty_text(grant.get("approvedBy")) and nonempty_text(grant.get("evidence")),"workflow grant revoked or approval evidence missing")
+    expiry=datetime.fromisoformat(grant["expiresAt"].replace("Z","+00:00"))
+    require(expiry.tzinfo is not None and expiry>datetime.now(timezone.utc),"workflow grant expired or missing timezone")
+    repos=grant["repositories"];ops=grant["operations"]
+    require(text_list(repos) and repos and len(repos)==len(set(repos)) and set(repos)==set(r["repositories"]) and repository in repos,"workflow grant repository scope mismatch")
+    require(text_list(ops) and len(ops)==len(set(ops)) and set(ops)<=set(policy["allowedOperations"]) and operation in ops,"operation not authorized by grant")
+    manifest=read(safe(root,"graymoon.json"))
+    declared={x["name"]:x for x in manifest["repositories"]}
+    approved={x["name"]:x for x in p["repositories"]}
+    for name in repos:
+        if name=="$workspace": continue
+        require(name in declared and name in approved and not declared[name].get("reference") and not approved[name].get("reference"),"repository absent or reference-only")
+        url=str(declared[name].get("repositoryUrl","")).lower().rstrip("/")
+        require(name.casefold()!="graymoon.engineering" and not url.endswith(("/graymoon.engineering","/graymoon.engineering.git")),"foundation is reference-only")
+        require(not any(declared[name].get(k) for k in ("readOnly","readonly","isReadOnly")),"repository is read-only")
+    if operation=="merge-eligible-prs":
+        require(r["status"] in {"ready-for-integration","integrating","partially-integrated"},"integration state not eligible")
+        if not binding:
+            integration_check(r)
+            require(r["approvals"]["integration"].get("workflowGrantDigest")==digest(grant),"integration binding missing or superseded")
+            require(r.get("integration",{}).get(repository,{}).get("status")!="integrated","repository already integrated; do not replay")
+    return grant
+
+def check_operation(folder,operation,repository):
+    folder,r=require_item(folder)
+    grant=workflow_grant(folder,r,operation,repository)
+    return {"recordValidation":"passed","operation":operation,"repository":repository,"grantDigest":digest(grant),
+            "note":"Local recorded scope only; independently confirm actual user consent, live GrayMoon context/branch/permissions and applicable gates before mutation."}
+
+def bind_integration(folder):
+    folder,_=require_item(folder)
+    with lock(safe(folder,".state.lock")):
+        r=read(folder/"work-item.json")
+        require(r["status"]=="ready-for-integration","bind integration only when ready")
+        readiness(folder,r)
+        grant=None
+        for repo in r["repositories"]:
+            grant=workflow_grant(folder,r,"merge-eligible-prs",repo,binding=True)
+        snap=context_snapshot(feature_root(folder),r["repositories"])
+        require({k:v["head"] for k,v in snap["repositories"].items()}==r["revisions"] and not any(v["dirty"] for v in snap["repositories"].values()),"source revision changed or dirty; reverify")
+        r["approvals"]["integration"]={"revisions":dict(r["revisions"]),"scopeDigest":grant["scopeDigest"],"approvedBy":grant["approvedBy"],
+                                      "evidence":grant["evidence"],"workflowGrantDigest":digest(grant),"boundAt":now()}
+        atomic(folder/"work-item.json",encoded(r))
+    return {"integration":r["approvals"]["integration"],"note":"Binding of existing recorded authorization; no new consent or runtime permission granted."}
+
 def integration_check(r):
     a=r.get("approvals",{}).get("integration",{})
     require(a.get("revisions")==r["revisions"] and a.get("scopeDigest")==r.get("approvals",{}).get("scope",{}).get("digest") and a.get("approvedBy") and a.get("evidence"),"integration authorization missing/stale")
@@ -684,8 +815,11 @@ def transition(folder,expected,target):
         if target in {"integrating","delivered"}:
             integration_check(r)
         if target=="integrating":
-            require(len(folder.parents)>=4 and folder.parent.name=="work-items" and folder.parent.parent.name=="engineering" and folder.parent.parent.parent.name=="docs","expected feature-owned work item path")
-            snap=context_snapshot(folder.parents[3],r["repositories"])
+            if r["approvals"]["integration"].get("workflowGrantDigest"):
+                for repo in r["repositories"]:
+                    if r.get("integration",{}).get(repo,{}).get("status")!="integrated":
+                        workflow_grant(folder,r,"merge-eligible-prs",repo)
+            snap=context_snapshot(feature_root(folder),r["repositories"])
             require({k:v["head"] for k,v in snap["repositories"].items()}==r["revisions"] and not any(v["dirty"] for v in snap["repositories"].values()),"integration source revisions changed or source is dirty")
         if target=="delivered":
             closure(r)
@@ -1031,6 +1165,8 @@ def main(argv=None):
     a=sub.add_parser("transition");a.add_argument("--item",required=True);a.add_argument("--from",dest="expected",required=True);a.add_argument("--to",required=True)
     a=sub.add_parser("scope-digest");a.add_argument("--item",required=True)
     a=sub.add_parser("validate-delivery");a.add_argument("--item",required=True);a.add_argument("--closure",action="store_true")
+    a=sub.add_parser("check-operation");a.add_argument("--item",required=True);a.add_argument("--operation",required=True);a.add_argument("--repository",required=True)
+    a=sub.add_parser("bind-integration");a.add_argument("--item",required=True)
     a=sub.add_parser("validate-installed");a.add_argument("--workspace",required=True)
     a=sub.add_parser("ready-tasks");a.add_argument("--item",required=True)
     a=sub.add_parser("task-transition");a.add_argument("--item",required=True);a.add_argument("--id",required=True);a.add_argument("--from",dest="expected",required=True);a.add_argument("--to",required=True);a.add_argument("--evidence")
@@ -1068,6 +1204,10 @@ def main(argv=None):
             result={"digest":scope_digest(Path(args.item))}
         elif args.cmd=="transition":
             result=transition(args.item,args.expected,args.to)
+        elif args.cmd=="check-operation":
+            result=check_operation(args.item,args.operation,args.repository)
+        elif args.cmd=="bind-integration":
+            result=bind_integration(args.item)
         elif args.cmd=="validate-installed":
             result=validate_installed(args.workspace)
         elif args.cmd=="ready-tasks":

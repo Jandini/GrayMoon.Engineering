@@ -31,7 +31,8 @@
     "gm-dotnet",
     "gm-knowledge-refresh",
     "gm-evaluate",
-    "gm-skill-authoring"
+    "gm-skill-authoring",
+    "gm-workspace-assessment"
   ],
   "optionalSkills": [
     "gm-native-aot",
@@ -67,7 +68,9 @@
     "batch",
     "resume",
     "decision-review",
-    "status"
+    "status",
+    "assess",
+    "evaluate"
   ],
   "providers": [
     "claude",

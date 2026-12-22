@@ -1,0 +1,36 @@
+{
+  "id": "assess",
+  "description": "Assess workspace engineering organization and Git autonomy",
+  "kind": "agent-guided",
+  "steps": [
+    {
+      "id": "inventory",
+      "role": "explorer",
+      "skill": "gm-workspace-discovery",
+      "requiresHuman": false
+    },
+    {
+      "id": "architecture",
+      "role": "architect",
+      "skill": "gm-architecture",
+      "requiresHuman": false
+    },
+    {
+      "id": "impact",
+      "role": "technical-reviewer",
+      "skill": "gm-impact",
+      "requiresHuman": false
+    },
+    {
+      "id": "assessment",
+      "role": "lead",
+      "skill": "gm-workspace-assessment",
+      "requiresHuman": false
+    }
+  ],
+  "rules": [
+    "Read-only assessment; no product, Git, tracker or permission mutation",
+    "Reuse existing capability outputs; do not duplicate analysis",
+    "Present findings and prioritised improvements for review; not authority to remediate"
+  ]
+}

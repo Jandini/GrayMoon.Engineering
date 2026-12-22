@@ -21,15 +21,22 @@ class FoundationTests(unittest.TestCase):
         (self.root/"GrayMoon.Engineering").mkdir()
         (self.root/"Product/app.csproj").write_text("<Project><PropertyGroup><TargetFramework>net10.0</TargetFramework><PublishAot>true</PublishAot></PropertyGroup></Project>",encoding="utf-8")
         (self.root/"graymoon.json").write_text(json.dumps({"repositories":[{"name":"Product"},{"name":"GrayMoon.Engineering","reference":True}]}),encoding="utf-8")
+    def review_assessment(self,p):
+        a=p["workspaceAssessment"]
+        a["status"]="reviewed"
+        for area in a["areas"].values():
+            area.update(status="assessed",evidence=["fixture"],strengths=["fixture"],limitations=[])
+        a["gitPolicy"]["rationale"]="Fixture reviewed"
+        return p
     def reviewed(self):
         p=e.draft(e.inventory(self.root))
         p["analysis"].update(status="reviewed",coverage=["Product"],documentationAudit="reviewed")
         p["analysis"]["instructionAudit"]["status"]="reviewed"
-        return p
+        return self.review_assessment(p)
     def test_foundation(self):
         f=e.validate_foundation()
         self.assertEqual(len(f["agents"]),14)
-        self.assertEqual(len(f["coreSkills"]+f["optionalSkills"]),27)
+        self.assertEqual(len(f["coreSkills"]+f["optionalSkills"]),28)
         self.assertFalse(set(f["coreSkills"]+f["optionalSkills"])&{"gm-"+w for w in f["workflows"]})
     def test_inventory_excludes_foundation(self):
         i=e.inventory(self.root)
@@ -63,6 +70,7 @@ class FoundationTests(unittest.TestCase):
         p=e.draft(i)
         p["analysis"].update(status="reviewed",coverage=["Product","FeatureCheckout"],documentationAudit="reviewed")
         p["analysis"]["instructionAudit"]["status"]="reviewed"
+        self.review_assessment(p)
         e.provision(self.root,p,e.digest(p))
         self.assertFalse((self.root/".gitmodules").exists())
         self.assertFalse(any(line.startswith("160000 ") for line in git(self.root,"ls-files","--stage").splitlines()))
@@ -233,6 +241,80 @@ class FoundationTests(unittest.TestCase):
         self.assertTrue(e.validate_instruction_migration(p,inv["instructionAudit"]))
         p["instructionMigration"][0]["action"]="retire"
         with self.assertRaises(e.Invalid): e.validate_instruction_migration(p,inv["instructionAudit"])
+
+    def test_assessment_required_and_legacy_policy_safe(self):
+        p=self.reviewed()
+        self.assertEqual(set(p["workspaceAssessment"]["areas"]),set(e.ASSESSMENT_AREAS))
+        self.assertEqual(p["autonomyPolicy"]["mode"],"interactive")
+        self.assertEqual(p["autonomyPolicy"]["allowedOperations"],[])
+        bad=copy.deepcopy(p);bad["workspaceAssessment"]["areas"].pop("git-autonomy")
+        with self.assertRaises(e.Invalid):e.validate_profile(bad)
+        bad=copy.deepcopy(p);bad["workspaceAssessment"]["areas"]["build-ci"]["evidence"]=[]
+        with self.assertRaises(e.Invalid):e.validate_profile(bad)
+        bad=copy.deepcopy(p);bad["workspaceAssessment"]["inventoryDigest"]="wrong"
+        with self.assertRaises(e.Invalid):e.validate_profile(bad)
+        bad=copy.deepcopy(p);bad["autonomyPolicy"]["mode"]="autonomous-delivery"
+        bad["autonomyPolicy"]["allowedOperations"]=["commit"]
+        with self.assertRaises(e.Invalid):e.validate_profile(bad)
+        p["autonomyPolicy"].update(mode="supervised-autonomous",allowedOperations=["commit"],migrationStatus="completed",migrationEvidence=["fixture"],runtimeEvidence=["fixture"])
+        e.validate_profile(p)
+        bad=copy.deepcopy(p);bad["autonomyPolicy"]["allowedOperations"].append("merge-eligible-prs")
+        with self.assertRaises(e.Invalid):e.validate_profile(bad)
+        bad=copy.deepcopy(p);bad["autonomyPolicy"]["allowedOperations"].append("force-push")
+        with self.assertRaises(e.Invalid):e.validate_profile(bad)
+        bad=copy.deepcopy(p);bad["workspaceAssessment"]["gitPolicy"]["legacyRules"]=[{"source":"AGENTS.md","action":"defer","reason":"unresolved"}]
+        with self.assertRaises(e.Invalid):e.validate_profile(bad)
+    def autonomy_fixture(self,mode="autonomous-delivery"):
+        product=self.root/"Product"
+        def git(*args):
+            return subprocess.run(["git","-C",str(product),*args],check=True,capture_output=True,text=True).stdout.strip()
+        git("init","-q");git("add","app.csproj")
+        git("-c","user.name=Fixture","-c","user.email=fixture@example.invalid","commit","-qm","source")
+        p=self.reviewed()
+        ops=["commit","push"]+(["merge-eligible-prs"] if mode=="autonomous-delivery" else [])
+        p["autonomyPolicy"].update(mode=mode,allowedOperations=ops,migrationStatus="completed",migrationEvidence=["fixture"],runtimeEvidence=["fixture"])
+        e.provision(self.root,p,e.digest(p))
+        f=self.make_item("autonomy-feature")
+        r=e.read(f/"work-item.json");r["repositories"]=["Product"];r["revisions"]={"Product":git("rev-parse","HEAD")}
+        r["approvals"]["workflow"]={"featureId":r["id"],"scopeDigest":e.scope_digest(f),"profileDigest":e.digest(p),"featureRoot":str(self.root),"repositories":["Product"],"operations":ops,"approvedBy":"owner","evidence":"fixture explicit workflow consent","expiresAt":"2099-01-01T00:00:00Z","revoked":False}
+        e.atomic(f/"work-item.json",e.encoded(r))
+        return f,r
+    def test_workflow_grant_scope_expiry_reference_and_drift(self):
+        f,r=self.autonomy_fixture()
+        self.assertEqual(e.check_operation(f,"commit","Product")["recordValidation"],"passed")
+        for op,repo in [("force-push","Product"),("commit","Other"),("merge-eligible-prs","Product")]:
+            with self.assertRaises(e.Invalid):e.check_operation(f,op,repo)
+        for key,value in [("expiresAt","2000-01-01T00:00:00Z"),("revoked",True),("featureRoot",str(self.root/"Other")),("profileDigest","wrong"),("scopeDigest","wrong")]:
+            bad=copy.deepcopy(r);bad["approvals"]["workflow"][key]=value;e.atomic(f/"work-item.json",e.encoded(bad))
+            with self.assertRaises(e.Invalid):e.check_operation(f,"commit","Product")
+        e.atomic(f/"work-item.json",e.encoded(r))
+        manifest=e.read(self.root/"graymoon.json");manifest["repositories"][0]["reference"]=True
+        e.atomic(self.root/"graymoon.json",e.encoded(manifest))
+        with self.assertRaises(e.Invalid):e.check_operation(f,"commit","Product")
+        manifest["repositories"][0]["reference"]=False;e.atomic(self.root/"graymoon.json",e.encoded(manifest))
+        (f/"spec.md").write_text("material change",encoding="utf-8")
+        with self.assertRaises(e.Invalid):e.check_operation(f,"commit","Product")
+    def test_autonomous_binding_requires_verified_revisions(self):
+        f,r=self.autonomy_fixture()
+        scope=e.scope_digest(f)
+        r["tasks"]=[{"id":"one","status":"done","completionEvidence":"fixture","scopeDigest":scope}]
+        r["status"]="ready-for-integration"
+        r["gates"]={g:{"status":"pass","revisions":copy.deepcopy(r["revisions"]),"scopeDigest":scope,"evidence":"fixture","reviewedBy":"reviewer","implementedBy":"developer"} for g in e.GATES}
+        r["dispositions"]=[{"path":n,"action":"retain","evidence":"fixture","completed":True} for n in ("spec.md","design.md","plan.md")]
+        (f/"delivery.md").write_text("# Verified delivery",encoding="utf-8")
+        e.atomic(f/"work-item.json",e.encoded(r))
+        with self.assertRaises(e.Invalid):e.check_operation(f,"merge-eligible-prs","Product")
+        b=e.bind_integration(f)["integration"]
+        self.assertEqual(b["evidence"],r["approvals"]["workflow"]["evidence"])
+        self.assertEqual(b["revisions"],r["revisions"])
+        e.check_operation(f,"merge-eligible-prs","Product")
+        e.transition(f,"ready-for-integration","integrating")
+        r=e.read(f/"work-item.json");r["approvals"]["workflow"]["revoked"]=True;e.atomic(f/"work-item.json",e.encoded(r))
+        with self.assertRaises(e.Invalid):e.check_operation(f,"merge-eligible-prs","Product")
+    def test_supervised_cannot_bind_merge(self):
+        f,r=self.autonomy_fixture("supervised-autonomous")
+        e.check_operation(f,"push","Product")
+        with self.assertRaises(e.Invalid):e.workflow_grant(f,r,"merge-eligible-prs","Product",binding=True)
 
     def test_path_escape(self):
         with self.assertRaises(e.Invalid):e.safe(self.root,"../escape")

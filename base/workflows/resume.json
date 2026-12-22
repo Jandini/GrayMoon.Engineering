@@ -36,9 +36,10 @@
   ],
   "rules": [
     "Use the approved constitution, actual feature context and scoped permissions",
-    "Entry point is not authorization; require exact approved scope before product changes and separately authorized integration",
+    "Entry point and mode are not authorization; exact approved scope, per-operation consent or bounded workflow grant, and exact revision-bound integration approval are required. Autonomous delivery may bind verified revisions under an existing valid merge grant.",
     "Follow step skill and role; do not invent completion evidence",
     "Park blocked dependent work; preserve checkpoints; continue unrelated approved work",
-    "All integration uses authorized GrayMoon MCP; destructive cleanup separately authorized"
+    "All integration uses authorized GrayMoon MCP; destructive cleanup separately authorized",
+    "Validate per-feature grants, expiry, profile/context and actual runtime authority before dispatch/resume; missing grants park affected mutations, not unrelated work."
   ]
 }

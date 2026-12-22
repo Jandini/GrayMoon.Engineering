@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "mode",
+    "allowedOperations",
+    "rationale",
+    "migrationStatus",
+    "migrationEvidence",
+    "runtimeEvidence"
+  ],
+  "properties": {
+    "mode": {
+      "enum": [
+        "interactive",
+        "supervised-autonomous",
+        "autonomous-delivery"
+      ]
+    },
+    "allowedOperations": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "sync",
+          "prepare-feature",
+          "stage",
+          "commit",
+          "push",
+          "create-pr",
+          "update-dependencies",
+          "merge-eligible-prs"
+        ]
+      }
+    },
+    "rationale": {
+      "type": "string"
+    },
+    "migrationStatus": {
+      "enum": [
+        "pending",
+        "completed"
+      ]
+    },
+    "migrationEvidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "runtimeEvidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

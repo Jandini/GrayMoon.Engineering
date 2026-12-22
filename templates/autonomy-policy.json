@@ -1,0 +1,8 @@
+{
+  "mode": "interactive",
+  "allowedOperations": [],
+  "rationale": "Default until explicit policy migration and runtime validation",
+  "migrationStatus": "pending",
+  "migrationEvidence": [],
+  "runtimeEvidence": []
+}

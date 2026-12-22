@@ -135,6 +135,11 @@
       "responsibility": "external-work-item-sync",
       "output": "tracker reference/receipt",
       "optional": true
+    },
+    "gm-workspace-assessment": {
+      "responsibility": "workspace-improvement-prioritization",
+      "output": "evidence-backed assessment and improvement backlog",
+      "optional": false
     }
   },
   "retired": {

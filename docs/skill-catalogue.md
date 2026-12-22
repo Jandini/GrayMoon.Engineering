@@ -1,6 +1,6 @@
 # Skill ownership and composition
 
-There are 27 capability skills (24 core and 3 conditional). Each owns one output, defined in base/skill-ownership.json; a workflow entrypoint is not a capability skill. Native command projections use the workflow names. The same capability may serve multiple roles, but only one skill owns that responsibility.
+There are 28 capability skills (25 core and 3 conditional). Each owns one output, defined in base/skill-ownership.json; a workflow entrypoint is not a capability skill. Native command projections use the workflow names. The same capability may serve multiple roles, but only one skill owns that responsibility.
 
 | Capability | Owns | Selection |
 |---|---|---|
@@ -27,6 +27,7 @@ There are 27 capability skills (24 core and 3 conditional). Each owns one output
 | gm-dotnet | technology guidance | Core |
 | gm-knowledge-refresh | refresh proposal | Core |
 | gm-evaluate | evaluation report | Core |
+| gm-workspace-assessment | evidence-backed assessment and improvement backlog | Core |
 | gm-skill-authoring | skill proposal | Core |
 | gm-native-aot | AOT evidence | Conditional |
 | gm-dotnet11 | version-specific compatibility guidance | Conditional |
@@ -43,3 +44,5 @@ There are 27 capability skills (24 core and 3 conditional). Each owns one output
 - Superpowers, Spec Kit, official .NET and Usualexpat snapshots are inert reference material, not competing installed skills.
 
 Add a custom workspace capability only if a distinct domain-specific output is justified; otherwise add context/specialization to an existing owner. Evaluate semantic overlap using positive/negative activation tests, not just name uniqueness.
+
+Workspace Assessment consumes existing specialist outputs and owns only prioritization and consolidated recommendations. It does not perform Git operations, grant authority or replace architecture/verification/evaluation.

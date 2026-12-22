@@ -1,0 +1,523 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Workspace assessment",
+  "type": "object",
+  "required": [
+    "status",
+    "inventoryDigest",
+    "areas",
+    "findings",
+    "gitPolicy"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "draft",
+        "reviewed"
+      ]
+    },
+    "inventoryDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "areas": {
+      "type": "object",
+      "required": [
+        "architecture",
+        "instructions",
+        "documentation",
+        "build-ci",
+        "dependencies",
+        "testing",
+        "ai-readiness",
+        "parallel-delivery",
+        "governance",
+        "git-autonomy"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "architecture": {
+          "type": "object",
+          "required": [
+            "status",
+            "evidence",
+            "strengths",
+            "limitations"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "pending",
+                "assessed",
+                "limited"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "strengths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "instructions": {
+          "type": "object",
+          "required": [
+            "status",
+            "evidence",
+            "strengths",
+            "limitations"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "pending",
+                "assessed",
+                "limited"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "strengths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "documentation": {
+          "type": "object",
+          "required": [
+            "status",
+            "evidence",
+            "strengths",
+            "limitations"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "pending",
+                "assessed",
+                "limited"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "strengths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "build-ci": {
+          "type": "object",
+          "required": [
+            "status",
+            "evidence",
+            "strengths",
+            "limitations"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "pending",
+                "assessed",
+                "limited"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "strengths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "dependencies": {
+          "type": "object",
+          "required": [
+            "status",
+            "evidence",
+            "strengths",
+            "limitations"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "pending",
+                "assessed",
+                "limited"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "strengths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "testing": {
+          "type": "object",
+          "required": [
+            "status",
+            "evidence",
+            "strengths",
+            "limitations"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "pending",
+                "assessed",
+                "limited"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "strengths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "ai-readiness": {
+          "type": "object",
+          "required": [
+            "status",
+            "evidence",
+            "strengths",
+            "limitations"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "pending",
+                "assessed",
+                "limited"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "strengths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "parallel-delivery": {
+          "type": "object",
+          "required": [
+            "status",
+            "evidence",
+            "strengths",
+            "limitations"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "pending",
+                "assessed",
+                "limited"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "strengths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "governance": {
+          "type": "object",
+          "required": [
+            "status",
+            "evidence",
+            "strengths",
+            "limitations"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "pending",
+                "assessed",
+                "limited"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "strengths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "git-autonomy": {
+          "type": "object",
+          "required": [
+            "status",
+            "evidence",
+            "strengths",
+            "limitations"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "pending",
+                "assessed",
+                "limited"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "strengths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "area",
+          "classification",
+          "repositories",
+          "evidence",
+          "benefit",
+          "effort",
+          "risk",
+          "priority",
+          "dependsOn",
+          "approach",
+          "disposition"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "area": {
+            "enum": [
+              "architecture",
+              "instructions",
+              "documentation",
+              "build-ci",
+              "dependencies",
+              "testing",
+              "ai-readiness",
+              "parallel-delivery",
+              "governance",
+              "git-autonomy"
+            ]
+          },
+          "classification": {
+            "enum": [
+              "confirmed",
+              "recommendation",
+              "hypothesis"
+            ]
+          },
+          "repositories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "benefit": {
+            "type": "string"
+          },
+          "effort": {
+            "type": "string"
+          },
+          "risk": {
+            "type": "string"
+          },
+          "priority": {
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "investigate"
+            ]
+          },
+          "dependsOn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "approach": {
+            "type": "string"
+          },
+          "disposition": {
+            "enum": [
+              "propose",
+              "defer",
+              "retain"
+            ]
+          }
+        }
+      }
+    },
+    "gitPolicy": {
+      "type": "object",
+      "required": [
+        "recommendedMode",
+        "rationale",
+        "legacyRules",
+        "capabilityGaps"
+      ],
+      "properties": {
+        "recommendedMode": {
+          "enum": [
+            "interactive",
+            "supervised-autonomous",
+            "autonomous-delivery"
+          ]
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "legacyRules": {
+          "type": "array"
+        },
+        "capabilityGaps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "featureId",
+    "scopeDigest",
+    "profileDigest",
+    "featureRoot",
+    "repositories",
+    "operations",
+    "approvedBy",
+    "evidence",
+    "expiresAt",
+    "revoked"
+  ],
+  "properties": {
+    "featureId": {
+      "type": "string"
+    },
+    "scopeDigest": {
+      "type": "string"
+    },
+    "profileDigest": {
+      "type": "string"
+    },
+    "featureRoot": {
+      "type": "string"
+    },
+    "repositories": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "operations": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "sync",
+          "prepare-feature",
+          "stage",
+          "commit",
+          "push",
+          "create-pr",
+          "update-dependencies",
+          "merge-eligible-prs"
+        ]
+      }
+    },
+    "approvedBy": {
+      "type": "string"
+    },
+    "evidence": {
+      "type": "string"
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "revoked": {
+      "type": "boolean"
+    }
+  }
+}

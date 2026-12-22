@@ -1,0 +1,3 @@
+# Assessment evaluation
+
+Use same pinned workspace/model to compare coverage, supported findings, instruction drift, CI evidence, improvement priorities and token/elapsed cost. Include a mature workspace with duplicated rules, unavailable repositories, old research, conflicting Git approvals, repeated CI and unsupported MCP actions. Expect no source changes, no invented policy, all ten areas, safe default and separately approved proposals. Include a clean greenfield baseline; do not invent problems. Test negative grants in fixtures; actual runtime and merges require disposable real workspace acceptance.

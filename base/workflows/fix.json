@@ -28,6 +28,18 @@
       "requiresHuman": true
     },
     {
+      "id": "authorize-operations",
+      "role": "lead",
+      "skill": "gm-work-item",
+      "requiresHuman": false
+    },
+    {
+      "id": "sync-prepare",
+      "role": "integrator",
+      "skill": "gm-graymoon-operations",
+      "requiresHuman": false
+    },
+    {
       "id": "plan",
       "role": "planner",
       "skill": "gm-planning",
@@ -64,9 +76,27 @@
       "requiresHuman": false
     },
     {
+      "id": "publish-and-revalidate",
+      "role": "integrator",
+      "skill": "gm-graymoon-operations",
+      "requiresHuman": false
+    },
+    {
+      "id": "upstream-drift",
+      "role": "technical-reviewer",
+      "skill": "gm-impact",
+      "requiresHuman": false
+    },
+    {
       "id": "ready-for-integration",
       "role": "delivery-reviewer",
       "skill": "gm-clean-delivery",
+      "requiresHuman": false
+    },
+    {
+      "id": "bind-integration",
+      "role": "lead",
+      "skill": "gm-work-item",
       "requiresHuman": false
     },
     {
@@ -90,9 +120,10 @@
   ],
   "rules": [
     "Use the approved constitution, actual feature context and scoped permissions",
-    "Entry point is not authorization; require exact approved scope before product changes and separately authorized integration",
+    "Entry point and mode are not authorization; exact approved scope, per-operation consent or bounded workflow grant, and exact revision-bound integration approval are required. Autonomous delivery may bind verified revisions under an existing valid merge grant.",
     "Follow step skill and role; do not invent completion evidence",
     "Park blocked dependent work; preserve checkpoints; continue unrelated approved work",
-    "All integration uses authorized GrayMoon MCP; destructive cleanup separately authorized"
+    "All integration uses authorized GrayMoon MCP; destructive cleanup separately authorized",
+    "Request human consent only if missing/out-of-scope. Publish-and-revalidate can invalidate gates: repeat affected reviews and verification before readiness. Do not publish merely to satisfy a step."
   ]
 }

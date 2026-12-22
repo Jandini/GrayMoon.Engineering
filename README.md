@@ -51,12 +51,27 @@ documents. Propose reconciliation into the owning repositories,
 with cross-repository architecture in the workspace repository.
 Do not delete or rewrite existing instructions without a reviewed
 migration plan and separate approval.
+Perform a comprehensive workspace engineering assessment: architecture,
+repository boundaries, instructions, documentation, build/CI,
+dependencies, testing, AI readiness, parallel delivery and governance.
+Preserve what works. Produce evidence-backed, prioritized improvement
+proposals with benefits, effort, risk, dependencies and coverage gaps.
+
+Review existing Git, branching, worktree, commit, push, publishing, PR,
+integration and cleanup rules. Recommend scoped workflow authorization
+instead of repeated approvals where appropriate. Assess redundant Git/CI
+activity and missing GrayMoon MCP capabilities. Preserve protections,
+configured authorship, independent histories, CI and separate destructive
+cleanup approval. Do not silently weaken existing rules. Default to
+interactive until migration and runtime enforcement are reviewed.
+
 Support parallel feature worktrees, isolated working documents,
 independent verification and Clean Delivery.
 
 Prepare a self-contained engineering profile for Claude Code
 and Cursor that continues to work after the foundation is removed.
-Present repository coverage, proposed files, permissions,
+Present the assessment and improvement backlog, proposed autonomy policy,
+legacy Git rule migration, repository coverage, proposed files, permissions,
 documentation dispositions, unresolved decisions and the exact
 profile approval digest.
 
@@ -87,9 +102,13 @@ The installed profile operates without this checkout. GrayMoon MCP, optional Cod
 
 For established workspaces with years of duplicated agent files, client-specific rule drift and old working documents, bootstrap performs a read-only instruction and documentation audit. Shared policy lives once in the workspace; local architecture and concise repository-specific guidance stay with the owning repository. Client-specific instruction files become verified lightweight entrypoints, not independently maintained copies. Standalone repository use, existing permissions, reference repositories and active feature worktrees must remain safe. Review the proposed migration separately before changing existing files. See [Instruction ownership and migration](docs/instruction-ownership.md).
 
+## Workspace assessment and controlled autonomy
+
+Bootstrap includes a ten-area [engineering assessment](docs/workspace-assessment.md), including [Git autonomy and delivery policy](docs/git-autonomy.md). Existing interactive Git restrictions are reviewed, not silently removed. Default is interactive; supervised-autonomous and autonomous-delivery are explicit policy ceilings with per-feature bounded grants and revision-bound integration evidence. Improvements are separately approved work items; no product changes during assessment. Run `/gm-assess` to reassess and `/gm-evaluate` to review effectiveness. Missing GrayMoon MCP operations block affected work rather than justify bypass.
+
 ## One responsibility, one capability
 
-27 capabilities (24 core, 3 conditional), 14 engineering roles and 13 agent-guided workflow entrypoints. The [skill ownership registry](base/skill-ownership.json) and [catalogue guide](docs/skill-catalogue.md) separate reusable knowledge from workflow commands. Parallel impact and upstream drift share one owner; verification is independent of implementation; permanent architecture belongs to each owning repository. Optional .NET 11, Native AOT and issue-tracker skills activate only when applicable. Workspace-specific skills must provide a distinct, source-backed domain responsibility.
+28 capabilities (25 core, 3 conditional), 14 engineering roles and 15 agent-guided workflow entrypoints. The [skill ownership registry](base/skill-ownership.json) and [catalogue guide](docs/skill-catalogue.md) separate reusable knowledge from workflow commands. Parallel impact and upstream drift share one owner; verification is independent of implementation; permanent architecture belongs to each owning repository. Optional .NET 11, Native AOT and issue-tracker skills activate only when applicable. Workspace-specific skills must provide a distinct, source-backed domain responsibility.
 
 ## Credits and upstream engineering foundations
 
