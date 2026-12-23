@@ -13,10 +13,10 @@ GrayMoon.Engineering is a temporary reference repository, not a runtime product 
 1. In GrayMoon, add [GrayMoon.Engineering](https://github.com/Jandini/GrayMoon.Engineering) to your existing workspace as a reference repository and restore the checkout. The workspace repository and each managed repository remain independent Git repositories.
 2. Open Claude Code or Cursor at the **workspace root** (the directory containing `graymoon.json`), not inside an individual product repository or the foundation. Make GrayMoon MCP available; use the existing workspace CodeGraph when available.
 3. Paste the bootstrap prompt below into the client. No prior engineering configuration is required.
-4. Review the proposed profile, documentation audit, permissions, managed paths and exact approval digest. Explicitly approve provisioning when satisfied.
+4. Review the proposed profile, documentation audit, permissions and the paths that will be created. Explicitly approve the copy when satisfied.
 5. Restart the client; validate the actual integrations using [acceptance scenarios](docs/acceptance.md). Use `/gm-develop`, `/gm-batch`, `/gm-status`, `/gm-resume`, `/gm-refresh` or `/gm-deliver` where supported.
 
-### Bootstrap prompt — copy and paste
+### Bootstrap prompt - copy and paste
 
 ```text
 Execute GrayMoon.Engineering/BOOTSTRAP.md from the current
@@ -58,7 +58,7 @@ Preserve what works. Produce evidence-backed, prioritized improvement
 proposals with benefits, effort, risk, dependencies and coverage gaps.
 
 Review existing Git, branching, worktree, commit, push, publishing, PR,
-integration and cleanup rules. Recommend scoped workflow authorization
+integration and cleanup rules. Recommend GrayMoon work authorizations
 instead of repeated approvals where appropriate. Assess redundant Git/CI
 activity and missing GrayMoon MCP capabilities. Preserve protections,
 configured authorship, independent histories, CI and separate destructive
@@ -72,15 +72,15 @@ Prepare a self-contained engineering profile for Claude Code
 and Cursor that continues to work after the foundation is removed.
 Present the assessment and improvement backlog, proposed autonomy policy,
 legacy Git rule migration, repository coverage, proposed files, permissions,
-documentation dispositions, unresolved decisions and the exact
-profile approval digest.
+documentation dispositions, unresolved decisions and the exact profile
+with its hash.
 
-Stop for my explicit approval before provisioning. Do not
+Stop for my explicit approval before copying anything. Do not
 modify product source, remove documents, commit, push or merge
 during bootstrap discovery.
 ```
 
-### Workspace layout — no Git submodules
+### Workspace layout - no Git submodules
 
 ```text
 My.Workspace/                     # Independent workspace Git repository
@@ -96,7 +96,7 @@ My.Workspace/                     # Independent workspace Git repository
 
 GrayMoon manages repository restoration, dependency ordering and feature worktrees through its own manifest and MCP. There is **no requirement for Git submodules, `.gitmodules`, gitlinks, recursive submodule checkout or a monorepo**. Do not convert independent repositories to submodules. Existing unrelated submodules in a product repository, if any, are outside foundation management. Third-party reference snapshots are ordinary files, not submodules.
 
-The installed profile operates without this checkout. GrayMoon MCP, optional CodeGraph, native client and Python 3.10+ remain external prerequisites. No tool permissions are silently granted.
+The installed profile operates without this checkout. Installation is a file copy that Git verifies; nothing from the foundation runs in the workspace. Git, GrayMoon MCP, optional CodeGraph and the native client remain external prerequisites. No tool permissions are silently granted.
 
 ## Existing workspaces: consolidate instructions, not repositories
 
@@ -104,7 +104,7 @@ For established workspaces with years of duplicated agent files, client-specific
 
 ## Workspace assessment and controlled autonomy
 
-Bootstrap includes a ten-area [engineering assessment](docs/workspace-assessment.md), including [Git autonomy and delivery policy](docs/git-autonomy.md). Existing interactive Git restrictions are reviewed, not silently removed. Default is interactive; supervised-autonomous and autonomous-delivery are explicit policy ceilings with per-feature bounded grants and revision-bound integration evidence. Improvements are separately approved work items; no product changes during assessment. Run `/gm-assess` to reassess and `/gm-evaluate` to review effectiveness. Missing GrayMoon MCP operations block affected work rather than justify bypass.
+Bootstrap includes a ten-area [engineering assessment](docs/workspace-assessment.md), including [Git autonomy and delivery policy](docs/git-autonomy.md). Existing interactive Git restrictions are reviewed, not silently removed. Default is interactive. Where GrayMoon offers it, a person can approve a work authorization on its Agents page: commit and push in one Feature for a limited time. GrayMoon also decides whether a merge waits for the person there or runs under a standing approval the person switched on. Improvements are separately approved work items; no product changes during assessment. Run `/gm-assess` to reassess and `/gm-evaluate` to review effectiveness. Missing GrayMoon MCP operations block affected work rather than justify bypass.
 
 ## One responsibility, one capability
 
@@ -120,7 +120,7 @@ GrayMoon.Engineering adapts established practices rather than installing competi
 | [GitHub Spec Kit](https://github.com/github/spec-kit) | Specification and requirement consistency analysis | Requirements, Specification Review |
 | [Microsoft .NET Skills](https://github.com/dotnet/skills) | Version-aware C#, MSBuild, test runner/evidence, Blazor, Web API, AOT compatibility and .NET 11 process/JSON guidance | .NET, Verification, Native AOT, .NET 11 |
 | [Aaronontheweb/dotnet-skills](https://github.com/Aaronontheweb/dotnet-skills) | C# concurrency supplement; no second general .NET/AOT skill | .NET |
-| [Usualexpat Claude Plugins](https://github.com/mgpeter/usualexpat-claude-plugins) — **Piotr Wieszyński (mgpeter)** | Risk-aware batch development, context and research, deterministic state, independent test execution and progress monitoring | Detailed mapping below |
+| [Usualexpat Claude Plugins](https://github.com/mgpeter/usualexpat-claude-plugins) - **Piotr Wieszyński (mgpeter)** | Risk-aware batch development, context and research, deterministic state, independent test execution and progress monitoring | Detailed mapping below |
 | [GrayMoon.Skills](https://github.com/Jandini/GrayMoon.Skills) | Installed GrayMoon operations and recovery | GrayMoon Operations bridge; no duplicated operational skills |
 | CodeGraph | Existing workspace symbol/relationship intelligence | Code Intelligence, graph-first source verification |
 
@@ -131,13 +131,13 @@ Special thanks to Piotr Wieszyński for the practical Claude engineering plugins
 | Upstream reference | How the idea is adapted |
 |---|---|
 | [ue-specs batch runner](https://github.com/mgpeter/usualexpat-claude-plugins/blob/6365e0ce1050c9df8b523ecdcfa07144e1eac3a9/plugins/ue-specs/agents/batch-runner.md) | Assumption log, risk classification, dependent-task parking, review and rework; high-risk assumptions cannot authorize implementation |
-| [Batch workflow guide](https://github.com/mgpeter/usualexpat-claude-plugins/blob/6365e0ce1050c9df8b523ecdcfa07144e1eac3a9/plugins/ue-specs/skills/batch/references/batch-workflow.md) | Persistent batch queue, dependency-aware scheduling, bounded concurrency, checkpoints and per-feature gates |
-| [spec-status](https://github.com/mgpeter/usualexpat-claude-plugins/blob/6365e0ce1050c9df8b523ecdcfa07144e1eac3a9/plugins/ue-specs/skills/spec-status/scripts/spec-status.sh) | Deterministic legal transitions, derived status, stale-evidence detection and approval checks, extended to multi-repo clean delivery |
-| [Context Manager](https://github.com/mgpeter/usualexpat-claude-plugins/blob/6365e0ce1050c9df8b523ecdcfa07144e1eac3a9/plugins/ue-agents/agents/context-manager.md) and [Context Fetcher](https://github.com/mgpeter/usualexpat-claude-plugins/blob/6365e0ce1050c9df8b523ecdcfa07144e1eac3a9/plugins/ue-specs/agents/context-fetcher.md) | One Context Manager role, selective retrieval, source-linked handoffs and digest-bound lightweight specification projections |
+| [Batch workflow guide](https://github.com/mgpeter/usualexpat-claude-plugins/blob/6365e0ce1050c9df8b523ecdcfa07144e1eac3a9/plugins/ue-specs/skills/batch/references/batch-workflow.md) | Written batch queue, dependency-aware scheduling, bounded concurrency, handoff notes and per-feature gates |
+| [spec-status](https://github.com/mgpeter/usualexpat-claude-plugins/blob/6365e0ce1050c9df8b523ecdcfa07144e1eac3a9/plugins/ue-specs/skills/spec-status/scripts/spec-status.sh) | Defined state order, stale-evidence and approval checks by reviewers, extended to multi-repo clean delivery |
+| [Context Manager](https://github.com/mgpeter/usualexpat-claude-plugins/blob/6365e0ce1050c9df8b523ecdcfa07144e1eac3a9/plugins/ue-agents/agents/context-manager.md) and [Context Fetcher](https://github.com/mgpeter/usualexpat-claude-plugins/blob/6365e0ce1050c9df8b523ecdcfa07144e1eac3a9/plugins/ue-specs/agents/context-fetcher.md) | One Context Manager role, selective retrieval and source-linked handoffs |
 | [Research](https://github.com/mgpeter/usualexpat-claude-plugins/blob/6365e0ce1050c9df8b523ecdcfa07144e1eac3a9/plugins/ue-agents/agents/research.md) | Version-specific SDK Research Specialist with official-source evidence |
 | [Test Runner](https://github.com/mgpeter/usualexpat-claude-plugins/blob/6365e0ce1050c9df8b523ecdcfa07144e1eac3a9/plugins/ue-specs/agents/test-runner.md) | Independent verification role that reports failures without editing the implementation |
-| [ue-workflows](https://github.com/mgpeter/usualexpat-claude-plugins/tree/6365e0ce1050c9df8b523ecdcfa07144e1eac3a9/plugins/ue-workflows) | Provider-independent execution events and progress reporting; live Claude-specific UI mod remains optional |
-| [ue-specs](https://github.com/mgpeter/usualexpat-claude-plugins/tree/6365e0ce1050c9df8b523ecdcfa07144e1eac3a9/plugins/ue-specs) | Lightweight spec projection, deterministic lifecycle and persistent execution context |
+| [ue-workflows](https://github.com/mgpeter/usualexpat-claude-plugins/tree/6365e0ce1050c9df8b523ecdcfa07144e1eac3a9/plugins/ue-workflows) | Progress reporting from the work-item record; live Claude-specific UI mod remains optional |
+| [ue-specs](https://github.com/mgpeter/usualexpat-claude-plugins/tree/6365e0ce1050c9df8b523ecdcfa07144e1eac3a9/plugins/ue-specs) | Defined lifecycle and persistent execution context |
 
 See [pinned Usualexpat snapshots and provenance](catalogue/upstream/usualexpat/PROVENANCE.md) and [original MIT licence](catalogue/upstream/usualexpat/LICENSE), copyright (c) 2026 Piotr Wieszyński. Generic architect/reviewer/debugger prompts, direct Git orchestration, unconditional high-risk assumptions, Herdr dependence and competing spec lifecycle are deliberately not adopted.
 
@@ -148,10 +148,12 @@ See [pinned Usualexpat snapshots and provenance](catalogue/upstream/usualexpat/P
 - `catalogue/`: pinned upstream provenance and non-active reference snapshots.
 - `providers/`: native projection and actual permission verification.
 - `schemas/`, `templates/`, `evaluations/`: data contracts, work documents and evaluation scenarios.
-- `tools/`: deterministic provisioning, work-item validation, state transitions and execution records.
+- `scripts/`: the build that checks the sources and renders the delivered tree.
+- `dist/`: exactly what a workspace receives, with `manifest.json` holding the Git blob hash of every file.
+- `tools/`, `tests/`: the earlier Python implementation, reference only.
 
-The work item is independent of Jira/GitHub or any ID naming convention. Each feature has independent working documents and checkpoints. Permanent knowledge is reconciled in the owning repository; no work is marked delivered until all required integration receipts and documentation retention are verified.
+The work item is independent of Jira/GitHub or any ID naming convention. Each feature has independent working documents and a handoff note. Permanent knowledge is reconciled in the owning repository; no work is reported as delivered until all required integration receipts and documentation retention are verified.
 
-Run `python tools/engineering.py validate-foundation` and `python -m unittest discover -s tests -v`.
+For work on the foundation itself, with the .NET 10 SDK or later: `dotnet run scripts/build.cs` checks everything, `dotnet run scripts/build.cs -- --write` renders `dist/` again, and `dotnet run scripts/build.cs -- --negative` proves that broken sources fail.
 
-The utility validates structure, digests, state and recorded evidence. It is not a custom agent scheduler, CI oracle or authentication system. Approval authenticity, actual permission enforcement, client discovery, real native publish and GrayMoon/CodeGraph integration must be verified using the [acceptance scenarios](docs/acceptance.md). Use [REFRESH.md](REFRESH.md) to evolve a workspace and [UPDATE.md](UPDATE.md) to adopt upstream changes safely. See [NOTICE.md](NOTICE.md) for attribution and licensing.
+The build checks the foundation, not a workspace. It is not an agent scheduler, CI oracle or authentication system. Approval authenticity, actual permission enforcement, client discovery, real native publish and GrayMoon/CodeGraph integration must be verified using the [acceptance scenarios](docs/acceptance.md). Use [REFRESH.md](REFRESH.md) to evolve a workspace and [UPDATE.md](UPDATE.md) to adopt upstream changes safely. See [NOTICE.md](NOTICE.md) for attribution and licensing.

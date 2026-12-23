@@ -1,12 +1,12 @@
 {
   "name": "GrayMoon.Engineering",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "workspace-validation-preview",
   "author": {
     "name": "Matt Janda",
     "email": "Matt.janda.Kingston@gmail.com"
   },
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "coreSkills": [
     "gm-workspace-discovery",
     "gm-code-intelligence",
@@ -76,5 +76,11 @@
     "claude",
     "cursor"
   ],
-  "runtime": "Python 3.10+ standard library; native AI client; GrayMoon MCP for mutations"
+  "runtime": "native AI client; Git; GrayMoon MCP for mutations",
+  "mcp": {
+    "contract": 1,
+    "optional": [
+      "gm_authorization"
+    ]
+  }
 }

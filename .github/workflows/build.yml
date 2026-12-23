@@ -1,0 +1,28 @@
+name: Build
+
+on:
+  push:
+    branches: [engineering, main]
+  pull_request:
+    branches: [engineering, main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        # Both, because the delivered hashes must be the same with either checkout.
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Check the sources and dist
+        run: dotnet run scripts/build.cs
+      - name: Check that broken sources fail
+        run: dotnet run scripts/build.cs -- --negative

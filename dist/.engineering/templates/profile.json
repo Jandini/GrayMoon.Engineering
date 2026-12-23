@@ -1,0 +1,37 @@
+{
+  "profileVersion": 2,
+  "foundation": {
+    "version": "0.2.0",
+    "revision": "0000000000000000000000000000000000000000"
+  },
+  "repositories": [],
+  "providers": [
+    "claude",
+    "cursor"
+  ],
+  "optionalSkills": [],
+  "tracker": {
+    "provider": "local"
+  },
+  "domains": [],
+  "customSkills": [],
+  "specializations": [],
+  "agentOverrides": [],
+  "workflowExtensions": [],
+  "instructionMigration": [],
+  "analysis": {
+    "status": "draft",
+    "coverage": [],
+    "gaps": [],
+    "graph": "unverified",
+    "documentationAudit": "pending",
+    "instructionAudit": "pending"
+  },
+  "autonomyPolicy": {
+    "mode": "interactive",
+    "rationale": "Default until the workspace has reviewed its Git rules and evaluated a supervised trial",
+    "migrationStatus": "pending",
+    "migrationEvidence": [],
+    "runtimeEvidence": []
+  }
+}

@@ -1,19 +1,45 @@
-# Profile specialization
+# Workspace profile
 
-Use inventory/draft/validate-profile to generate and review an exact configuration. The draft is intentionally not approved. Mark analysis.status reviewed only after actual repository/architecture analysis and review; populate coverage with every repository, and document missing/unavailable evidence in gaps. Set documentationAudit reviewed or not-applicable with a reason.
+`.engineering/profile.json` holds the choices of one workspace. It is workspace-owned and written by hand from `.engineering/templates/profile.json`, against `.engineering/schemas/profile.schema.json`. The reviewer checks it; no code does. A person approves it. It grants no permission.
 
-Domains: id, owner (repository name or $workspace), architecture (owner-relative path), evidence (source path/revision/symbol).
-Custom skills: id (workspace-*), responsibility (unique slug), domain, activation, output, instructions, evidence. Prefer existing capability + domain-specific role instructions; do not duplicate a base responsibility. Native AOT and .NET 11 are optional; choose only where actual targets require them.
-Specialization: id, extends (base role), skills (selected additional capability names), model (optional Claude alias), activation, instructions, evidence, gates. Role inherits base permission intent. Cursor model mapping is explicit; confirm real provider ID.
-Workflow extension: workflow, id, after (existing step), role, skill (assigned to role), reason, requiresHuman (optional). Extensions never replace mandatory gates; use a pre-integration anchor for verification. Post-delivery steps must be explicitly marked postDelivery and cannot be required gates.
-readOnlyMcpTools: map base read-only role IDs to exact discovered tool names. Validate the server/tool is actually read-only with runtime restrictions. A string match is not a permission boundary.
-technologySelections: optional blazor or aspnetcore with source evidence; only matching specialist reference files are delivered. Verify static suggestions against actual project configuration.
-tracker: provider local/github/jira/azure-devops/other; for external tracker select gm-tracker and actual integration permissions.
+Managed files (listed in `.engineering/manifest.json`) are the same in every workspace and never edited there. Everything specific is in the profile and in workspace-owned files.
 
-instructionMigration: one disposition per discovered unmanaged instruction/capability file (owner, path, sha256, action retain/consolidate/project/retire/defer, reason; destinationOwner and destinationPath for consolidate/project). Reference files retain/defer only. analysis.instructionAudit must contain status reviewed and the matching audit digest; record unavailableDisposition for absent checkouts. Draft entries default to defer, not authorization or semantic resolution. Review actual files, conflicts, and migration order. Provision/update validates coverage and source hashes; it does not apply changes to existing instructions. Run audit-instructions locally. See docs/instruction-ownership.md.
+| Field | Content |
+|---|---|
+| foundation | Version and Git revision of the foundation that was installed |
+| repositories | Name, reference flag and revision of every repository at the time of the analysis, for information |
+| providers | The clients this workspace uses. Both provider trees are always installed |
+| optionalSkills | The conditional skills in use: gm-native-aot, gm-dotnet11, gm-tracker. All are installed; one that is not listed is not used |
+| tracker | local, github, jira, azure-devops or other. An external tracker needs gm-tracker in optionalSkills and actual permissions |
+| domains | The documentation map: id, owner (a repository or `$workspace`), architecture document (path in the owner), evidence |
+| customSkills | Workspace skills: id (`workspace-*`), responsibility, domain, output, evidence |
+| specializations | Specialist agents: id, base role, additional skills, activation, gates, evidence |
+| agentOverrides | Base agent files the workspace has taken over, each with a reason |
+| workflowExtensions | Additional workflow steps |
+| instructionMigration | One disposition per existing instruction file |
+| analysis | What was covered, what is missing, whether the audits were reviewed |
+| autonomyPolicy | See git-autonomy.md |
 
-Canonical .engineering files and native projections have lock hashes. Preserve existing instructions and external user settings; compare managed files before adopting updates. The tool validates structural ownership and overlap, not semantic quality; review new skills against positive/negative activation scenarios.
+The assessment is its own file, `.engineering/workspace-assessment.json`: see workspace-assessment.md.
 
-## Assessment and autonomy
+Set analysis.status to reviewed only after the repositories were analysed and the result was reviewed. List every repository in coverage, and what could not be seen in gaps.
 
-workspaceAssessment: required ten-area reviewed record bound to inventoryDigest; see assessment.schema.json and docs/workspace-assessment.md. autonomyPolicy: interactive by default; non-interactive requires completed migration and runtime evidence. See docs/git-autonomy.md. A reviewed profile is not an operational grant; record individual approved feature scopes separately.
+## Specialist agents
+
+A specialist is a base role with more knowledge, never with more permission. Write `.claude/agents/gm-<id>.md` and `.cursor/agents/gm-<id>.md` from the templates in `.engineering/templates/agents/`, copying the instructions, tools line and permission intent of the base role. The id is not the id of a base role. Record it in specializations; the file holds the instructions, the profile holds why it exists and which gates it owns. Every skill in optionalSkills except gm-tracker needs a specialist that has it.
+
+## Agent overrides
+
+To give a base agent another model, further exact read-only MCP tool names or an additional skill (gm-tracker for the integrator), edit its installed file and name the path in agentOverrides with the reason. The workspace then owns the file: verification and updates skip it and report it. Check that a tool is really read-only before giving it to a read-only role; a name is not a permission boundary. Verify a Cursor model id with the client first.
+
+## Workflow extensions
+
+An extension names workflow, id, after (an existing step), role, skill (one the role has), reason and, where needed, requiresHuman. The workflow files stay unchanged: the entrypoint inserts the steps when a workflow is read. An extension adds a step and never replaces a mandatory gate. Place a verification before integration; a step after integrate, verify-receipts, close or evaluate is marked postDelivery and cannot be a required gate.
+
+## Workspace skills
+
+Prefer an existing skill plus a specialist. A workspace skill needs a responsibility that no entry in skill-ownership.json has. Write `.claude/skills/workspace-<name>/SKILL.md` and the same for Cursor, with name, a quoted description of when to use it and `user-invocable: false` in the front matter, then what it owns, its domain, its evidence and the instructions.
+
+## Existing instruction files
+
+One disposition per file: owner, path, action (retain, consolidate, project, retire, defer) and reason, with destinationOwner and destinationPath for consolidate and project. Files of reference repositories are retained or deferred. Defer is the default and decides nothing. The profile records the plan; carrying it out is separate approved work. See instruction-ownership.md.

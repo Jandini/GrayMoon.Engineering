@@ -10,6 +10,12 @@
       "requiresHuman": false
     },
     {
+      "id": "sync-prepare",
+      "role": "integrator",
+      "skill": "gm-graymoon-operations",
+      "requiresHuman": false
+    },
+    {
       "id": "baseline",
       "role": "test-engineer",
       "skill": "gm-verification",
@@ -30,14 +36,8 @@
     {
       "id": "authorize-operations",
       "role": "lead",
-      "skill": "gm-work-item",
-      "requiresHuman": false
-    },
-    {
-      "id": "sync-prepare",
-      "role": "integrator",
       "skill": "gm-graymoon-operations",
-      "requiresHuman": false
+      "authority": "graymoon"
     },
     {
       "id": "plan",
@@ -49,6 +49,24 @@
       "id": "implement",
       "role": "developer",
       "skill": "gm-tdd",
+      "requiresHuman": false
+    },
+    {
+      "id": "reconcile",
+      "role": "documentation-steward",
+      "skill": "gm-documentation",
+      "requiresHuman": false
+    },
+    {
+      "id": "commit",
+      "role": "integrator",
+      "skill": "gm-graymoon-operations",
+      "requiresHuman": false
+    },
+    {
+      "id": "scope-hashes",
+      "role": "test-engineer",
+      "skill": "gm-verification",
       "requiresHuman": false
     },
     {
@@ -70,12 +88,6 @@
       "requiresHuman": false
     },
     {
-      "id": "reconcile",
-      "role": "documentation-steward",
-      "skill": "gm-documentation",
-      "requiresHuman": false
-    },
-    {
       "id": "publish-and-revalidate",
       "role": "integrator",
       "skill": "gm-graymoon-operations",
@@ -94,16 +106,10 @@
       "requiresHuman": false
     },
     {
-      "id": "bind-integration",
-      "role": "lead",
-      "skill": "gm-work-item",
-      "requiresHuman": false
-    },
-    {
       "id": "integrate",
       "role": "integrator",
       "skill": "gm-graymoon-operations",
-      "requiresHuman": false
+      "authority": "graymoon"
     },
     {
       "id": "verify-receipts",
@@ -120,10 +126,14 @@
   ],
   "rules": [
     "Use the approved constitution, actual feature context and scoped permissions",
-    "Entry point and mode are not authorization; exact approved scope, per-operation consent or bounded workflow grant, and exact revision-bound integration approval are required. Autonomous delivery may bind verified revisions under an existing valid merge grant.",
+    "Entry point and mode are not authorization. A person approves the specification; commit and push need an approved work authorization or, without that capability, the person's explicit request; GrayMoon decides about every merge. See docs/git-autonomy.md.",
     "Follow step skill and role; do not invent completion evidence",
-    "Park blocked dependent work; preserve checkpoints; continue unrelated approved work",
-    "All integration uses authorized GrayMoon MCP; destructive cleanup separately authorized",
-    "Request human consent only if missing/out-of-scope. Publish-and-revalidate can invalidate gates: repeat affected reviews and verification before readiness. Do not publish merely to satisfy a step."
+    "Park blocked dependent work; keep the handoff note current; continue unrelated approved work",
+    "Commit, push, pull requests and merges go through gm_ tools only; when no gm_ tool can do it, stop and say so. Destructive cleanup is separately authorized.",
+    "The gates run against committed revisions: every change is committed in the Feature before scope-hashes. A finding leads to a new commit, and scope-hashes and the affected gates run again for that revision.",
+    "After verify the lead sets gates-passed with the last gate entries, and the integrator commits the record. That commit goes out with the one push of publish-and-revalidate. ready-for-integration is a check the delivery reviewer performs and reports; it writes nothing.",
+    "publish-and-revalidate is the push, the pull request and CI. When it creates a commit (a dependency version), or an update from upstream does, the affected gates run again before readiness. Do not publish merely to satisfy a step.",
+    "verify-receipts and close write nothing into a repository. Their result goes to the person and, where the profile asks for it, to the tracker.",
+    "Release the work authorization when an assumption is answered differently, the scope changes, or the work is done or abandoned."
   ]
 }

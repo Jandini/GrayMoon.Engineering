@@ -1,0 +1,73 @@
+{
+  "status": "draft",
+  "revisions": {},
+  "areas": {
+    "architecture": {
+      "status": "pending",
+      "evidence": [],
+      "strengths": [],
+      "limitations": []
+    },
+    "instructions": {
+      "status": "pending",
+      "evidence": [],
+      "strengths": [],
+      "limitations": []
+    },
+    "documentation": {
+      "status": "pending",
+      "evidence": [],
+      "strengths": [],
+      "limitations": []
+    },
+    "build-ci": {
+      "status": "pending",
+      "evidence": [],
+      "strengths": [],
+      "limitations": []
+    },
+    "dependencies": {
+      "status": "pending",
+      "evidence": [],
+      "strengths": [],
+      "limitations": []
+    },
+    "testing": {
+      "status": "pending",
+      "evidence": [],
+      "strengths": [],
+      "limitations": []
+    },
+    "ai-readiness": {
+      "status": "pending",
+      "evidence": [],
+      "strengths": [],
+      "limitations": []
+    },
+    "parallel-delivery": {
+      "status": "pending",
+      "evidence": [],
+      "strengths": [],
+      "limitations": []
+    },
+    "governance": {
+      "status": "pending",
+      "evidence": [],
+      "strengths": [],
+      "limitations": []
+    },
+    "git-autonomy": {
+      "status": "pending",
+      "evidence": [],
+      "strengths": [],
+      "limitations": []
+    }
+  },
+  "findings": [],
+  "gitPolicy": {
+    "recommendedMode": "interactive",
+    "rationale": "Pending assessment",
+    "legacyRules": [],
+    "capabilityGaps": []
+  }
+}

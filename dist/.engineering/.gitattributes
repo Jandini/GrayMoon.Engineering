@@ -1,0 +1,2 @@
+# Managed files are compared by Git blob hash; keep their bytes exactly as delivered.
+* -text

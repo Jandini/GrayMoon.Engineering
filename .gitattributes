@@ -1,1 +1,3 @@
 * text=auto eol=lf
+# Delivered byte for byte and verified by Git blob hash.
+/dist/** -text

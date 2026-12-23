@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# REFERENCE ONLY. The earlier implementation, kept until it is retired. Nothing in dist/ uses it; do not extend it. It describes a retired model, a merge grant recorded in a file, that contradicts the current rules (docs/git-autonomy.md).
 """Deterministic, local engineering records and provisioning. No Git mutations or AI calls."""
 import argparse
 import hashlib

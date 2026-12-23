@@ -1,0 +1,98 @@
+{
+  "recordVersion": 2,
+  "id": "42-sample-change",
+  "title": "Sample change",
+  "status": "implementing",
+  "created": "2026-01-02",
+  "links": [
+    "https://example.invalid/items/42"
+  ],
+  "repositories": [
+    "$workspace",
+    "Product.A"
+  ],
+  "scope": {
+    "files": [
+      {
+        "path": "docs/engineering/work-items/42-sample-change/spec.md",
+        "blob": "1111111111111111111111111111111111111111"
+      }
+    ],
+    "approvedBy": "A person",
+    "approvedAt": "2026-01-03",
+    "evidence": "Answer in the session of that day"
+  },
+  "tasks": [
+    {
+      "id": "contract",
+      "title": "Change the contract",
+      "status": "done",
+      "dependsOn": [],
+      "repository": "Product.A",
+      "evidence": "Contract tests pass"
+    },
+    {
+      "id": "consumer",
+      "title": "Use the contract",
+      "status": "parked",
+      "dependsOn": [
+        "contract"
+      ],
+      "repository": "Product.A"
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "keep-name",
+      "question": "Does the public name stay?",
+      "proposedAnswer": "Yes",
+      "rationale": "Compatibility",
+      "risk": "medium",
+      "reversibility": "Easy before release",
+      "evidence": "Two consumers use it",
+      "affectedTasks": [
+        "consumer"
+      ],
+      "affectedCriteria": [
+        "AC1"
+      ],
+      "delegatedAuthority": "The person, for names",
+      "status": "approved",
+      "decision": "Accepted by the person"
+    }
+  ],
+  "gates": [
+    {
+      "id": "scope-hashes",
+      "status": "pass",
+      "revisions": {
+        "$workspace": "3333333333333333333333333333333333333333",
+        "Product.A": "2222222222222222222222222222222222222222"
+      },
+      "by": "test-engineer",
+      "implementedBy": "developer",
+      "on": "2026-01-04",
+      "evidence": "evidence/scope-hashes.txt"
+    },
+    {
+      "id": "native-aot",
+      "status": "not-applicable",
+      "revisions": {
+        "Product.A": "2222222222222222222222222222222222222222"
+      },
+      "by": "test-engineer",
+      "implementedBy": "developer",
+      "on": "2026-01-04",
+      "evidence": "No native target",
+      "reason": "Nothing is published natively"
+    }
+  ],
+  "dispositions": [
+    {
+      "path": "design.md",
+      "action": "promote",
+      "destination": "docs/architecture/contract.md",
+      "evidence": "Merged with the change"
+    }
+  ]
+}

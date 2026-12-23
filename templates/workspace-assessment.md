@@ -1,6 +1,6 @@
 # Workspace engineering assessment
 
-Inventory digest, coverage, actual client/MCP/CodeGraph versions and limitations.
+Repository revisions, coverage, actual client/MCP/CodeGraph versions and limitations.
 
 ## Strengths and evidence
 
@@ -14,7 +14,7 @@ Stable ID, area, classification, repositories, evidence, benefit, effort, risk, 
 
 ## Git policy recommendation
 
-Current rules/conflicts, preserved protections, proposed mode/operations, migration evidence, missing capabilities, efficiency, decisions.
+Current rules/conflicts, preserved protections, proposed mode, migration evidence, missing capabilities, efficiency, decisions.
 
 ## Decisions and work items
 

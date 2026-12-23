@@ -1,6 +1,14 @@
 # Foundation architecture
 
-Temporary reference checkout provisions independent workspace configuration. Canonical profile JSON and selected content under .engineering; native files are projections. The profile pins sources and managed hashes. Feature-owned manifests track approvals, tasks, evidence and decisions. Architecture belongs to owning repositories; workspace owns system relationships and governance. Git is durable authority, trackers optional. Utility checks structure and records, not external truth. Native client and MCP enforce actual permissions. CodeGraph local/context-specific. Python standard library tooling, no custom service; workflows agent-guided.
+The foundation is declarative. A temporary reference checkout provides independent workspace configuration by file copy; nothing from it runs in a workspace.
+
+Sources are in `base/`, `docs/`, `providers/`, `schemas/`, `templates/` and `catalogue/`. `scripts/build.cs` checks them, renders `dist/` and writes `dist/manifest.json` with the Git blob hash of every delivered file. `dist/` is committed and holds exactly what a workspace receives: `.engineering/**`, `.claude/**`, `.cursor/**`. Skills exist once per provider. Every managed tree carries a `.gitattributes`, so the bytes and hashes are the same in every checkout: `* -text` in `.engineering/`, and one `-text` line per managed file in `.claude/` and `.cursor/`, where the workspace has files of its own. A wildcard would also cover its specialists, which are named `gm-<id>.md` too.
+
+In a workspace the managed files are never edited. The profile, the assessment, specialist agents, workspace skills and named agent overrides belong to the workspace and are not in the manifest. Workflow extensions are applied when a workflow is read.
+
+Work-item records are files the lead writes by hand in the Feature. They are evidence and grant nothing. They end with gates-passed; publication and merge are read from GrayMoon and the remote. GrayMoon authorizes and runs Git operations, a person approves them there, and Git and GitHub hold what happened. Architecture belongs to the owning repositories; the workspace owns system relationships and governance. The native client and GrayMoon enforce permissions. CodeGraph is local to its context.
+
+`tools/engineering.py` and `tests/` are the earlier implementation, kept for reference only until it is retired. Nothing delivered uses them.
 
 ## Independent repository topology
 

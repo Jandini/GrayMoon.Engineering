@@ -1,0 +1,514 @@
+[
+  {
+    "name": "registry lists a skill without a file",
+    "file": "base/skills/gm-debug/SKILL.md",
+    "change": "remove",
+    "expect": "base/skills and foundation.json list different skills"
+  },
+  {
+    "name": "ownership lists other skills than the registry",
+    "file": "base/skill-ownership.json",
+    "change": "replace",
+    "old": "\"gm-debug\": {",
+    "text": "\"gm-other\": {",
+    "expect": "skill-ownership.json and foundation.json list different skills"
+  },
+  {
+    "name": "registry lists a skill twice",
+    "file": "foundation.json",
+    "change": "replace",
+    "old": "\"gm-context\",",
+    "text": "\"gm-context\",\n    \"gm-context\",",
+    "expect": "a skill is listed twice"
+  },
+  {
+    "name": "registry has a provider that leads elsewhere",
+    "file": "foundation.json",
+    "change": "replace",
+    "old": "\"cursor\"\n",
+    "text": "\"cursor\",\n    \"/../../outside\"\n",
+    "expect": "providers must be exactly"
+  },
+  {
+    "name": "workflow lets an agent answer a human review",
+    "file": "base/workflows/decision-review.json",
+    "change": "replace",
+    "old": "\"requiresHuman\": true",
+    "text": "\"requiresHuman\": false",
+    "expect": "step human-review is decided by a person"
+  },
+  {
+    "name": "read-only agent gets a tool that writes",
+    "file": "base/agents/spec-reviewer.json",
+    "change": "replace",
+    "old": "mcp__graymoon__gm_ci",
+    "text": "mcp__graymoon__gm_merge",
+    "expect": "agent spec-reviewer: readOnlyMcpTools may name only known read-only tools"
+  },
+  {
+    "name": "a Git submodule is declared",
+    "file": ".gitmodules",
+    "change": "add",
+    "text": "[submodule]\n",
+    "expect": "submodules: .gitmodules"
+  },
+  {
+    "name": "the index has a gitlink",
+    "file": "(git index)",
+    "change": "add",
+    "text": "160000 0000000000000000000000000000000000000000 0\tvendor\n",
+    "expect": "a gitlink in the index"
+  },
+  {
+    "name": "an upstream skill is active",
+    "file": "catalogue/upstream/spec-kit/SKILL.md",
+    "change": "add",
+    "text": "x\n",
+    "expect": "an active SKILL.md"
+  },
+  {
+    "name": "a nested items schema has an unknown keyword",
+    "file": "schemas/work-item.schema.json",
+    "change": "replace",
+    "old": "\"delegatedAuthority\": {",
+    "text": "\"delegatedAuthority\": {\n              \"maxLength\": 5,",
+    "expect": "properties/assumptions/items/properties/delegatedAuthority: this script does not check the keyword maxLength"
+  },
+  {
+    "name": "a filled example breaks its schema",
+    "file": "scripts/examples/work-item.json",
+    "change": "replace",
+    "old": "\"implementedBy\": \"developer\",",
+    "text": "",
+    "expect": "scripts/examples/work-item.json.gates[0]: has no implementedBy"
+  },
+  {
+    "name": "a schema has no example",
+    "file": "schemas/extra.schema.json",
+    "change": "add",
+    "text": "{\"type\":\"object\"}\n",
+    "expect": "no filled example"
+  },
+  {
+    "name": "the procedures have different helpers",
+    "file": "REFRESH.md",
+    "change": "replace",
+    "old": "[ \"$n\" -eq 0 ]",
+    "text": "[ \"$n\" -eq 1 ]",
+    "expect": "the manifest helpers differ"
+  },
+  {
+    "name": "a delivered path has a space",
+    "file": "docs/bad name.md",
+    "change": "add",
+    "text": "x\n",
+    "expect": "not a safe path"
+  },
+  {
+    "name": "a delivered path has two dots",
+    "file": "docs/a..b.md",
+    "change": "add",
+    "text": "x\n",
+    "expect": "not a safe path"
+  },
+  {
+    "name": "two delivered paths differ in case",
+    "file": "docs/Profile.md",
+    "change": "add",
+    "text": "x\n",
+    "expect": "only in case"
+  },
+  {
+    "name": "a delivered file has a byte order mark",
+    "file": "docs/mark.md",
+    "change": "add",
+    "text": "﻿x\n",
+    "expect": "byte order mark"
+  },
+  {
+    "name": "a delivered file is not UTF-8",
+    "file": "docs/latin.md",
+    "change": "add",
+    "base64": "6Q==",
+    "expect": "is not valid UTF-8"
+  },
+  {
+    "name": "registry has two owners of one responsibility",
+    "file": "base/skill-ownership.json",
+    "change": "replace",
+    "old": "\"symbol-discovery\"",
+    "text": "\"workspace-inventory\"",
+    "expect": "same responsibility"
+  },
+  {
+    "name": "registry misses a skill folder",
+    "file": "base/skills/gm-extra/SKILL.md",
+    "change": "add",
+    "text": "---\nname: gm-extra\n---\n",
+    "expect": "base/skills and foundation.json"
+  },
+  {
+    "name": "skill has another name than its folder",
+    "file": "base/skills/gm-tdd/SKILL.md",
+    "change": "replace",
+    "old": "name: gm-tdd",
+    "text": "name: gm-other",
+    "expect": "gm-tdd: front matter"
+  },
+  {
+    "name": "agent has an unknown skill",
+    "file": "base/agents/planner.json",
+    "change": "replace",
+    "old": "\"gm-planning\"",
+    "text": "\"gm-nothing\"",
+    "expect": "agent planner: skills"
+  },
+  {
+    "name": "agent has an unknown permission intent",
+    "file": "base/agents/architect.json",
+    "change": "replace",
+    "old": "\"read-only\"",
+    "text": "\"anything\"",
+    "expect": "agent architect: unknown permissionIntent"
+  },
+  {
+    "name": "agent file is missing",
+    "file": "base/agents/lead.json",
+    "change": "remove",
+    "expect": "different agents"
+  },
+  {
+    "name": "workflow names a skill its role does not have",
+    "file": "base/workflows/develop.json",
+    "change": "replace",
+    "old": "\"skill\": \"gm-tdd\"",
+    "text": "\"skill\": \"gm-planning\"",
+    "expect": "workflow develop: step implement"
+  },
+  {
+    "name": "workflow misses a mandatory step",
+    "file": "base/workflows/fix.json",
+    "change": "replace",
+    "old": "\"id\": \"spec-review\"",
+    "text": "\"id\": \"look\"",
+    "expect": "workflow fix: a mandatory step"
+  },
+  {
+    "name": "workflow lets an agent decide the merge",
+    "file": "base/workflows/deliver.json",
+    "change": "replace",
+    "old": "\"authority\": \"graymoon\"",
+    "text": "\"authority\": \"agent\"",
+    "expect": "step integrate is decided in GrayMoon"
+  },
+  {
+    "name": "workflow says a merge needs no person",
+    "file": "base/workflows/deliver.json",
+    "change": "replace",
+    "old": "\"authority\": \"graymoon\"",
+    "text": "\"requiresHuman\": false",
+    "expect": "step integrate is decided in GrayMoon"
+  },
+  {
+    "name": "workflow takes the work authorization from the conversation",
+    "file": "base/workflows/fix.json",
+    "change": "replace",
+    "old": "\"authority\": \"graymoon\"",
+    "text": "\"requiresHuman\": true",
+    "expect": "step authorize-operations is decided in GrayMoon"
+  },
+  {
+    "name": "workflow gives another step the authority of the merge",
+    "file": "base/workflows/deliver.json",
+    "change": "replace",
+    "old": "\"requiresHuman\": false",
+    "text": "\"authority\": \"graymoon\"",
+    "expect": "must have requiresHuman, true or false, and no authority"
+  },
+  {
+    "name": "catalogue pins another file content",
+    "file": "catalogue/upstream/spec-kit/templates/commands/analyze.md",
+    "change": "replace",
+    "old": "a",
+    "text": "b",
+    "expect": "differs from the pinned blob"
+  },
+  {
+    "name": "catalogue names an unknown skill",
+    "file": "catalogue/catalogue.json",
+    "change": "replace",
+    "old": "\"gm-spec-review\"",
+    "text": "\"gm-nothing\"",
+    "expect": "known skill that uses it"
+  },
+  {
+    "name": "catalogue misses a licence",
+    "file": "catalogue/upstream/aaron/LICENSE",
+    "change": "remove",
+    "expect": "LICENSE or PROVENANCE.md is missing"
+  },
+  {
+    "name": "template has a field the record no longer has",
+    "file": "templates/work-item/work-item.json",
+    "change": "replace",
+    "old": "\"links\": []",
+    "text": "\"links\": [],\n  \"history\": []",
+    "expect": "unknown member history"
+  },
+  {
+    "name": "template has another record version",
+    "file": "templates/work-item/work-item.json",
+    "change": "replace",
+    "old": "\"recordVersion\": 2",
+    "text": "\"recordVersion\": 1",
+    "expect": "recordVersion: is not 2"
+  },
+  {
+    "name": "schema uses a keyword the script does not check",
+    "file": "schemas/work-item.schema.json",
+    "change": "replace",
+    "old": "\"title\": \"Work item record, version 2\"",
+    "text": "\"maxProperties\": 1",
+    "expect": "does not check the keyword"
+  },
+  {
+    "name": "lifecycle leads to an unknown state",
+    "file": "base/policies/policies.json",
+    "change": "replace",
+    "old": "\"abandoned\": []",
+    "text": "\"abandoned\": [\"gone\"]",
+    "expect": "a next state is not a state"
+  },
+  {
+    "name": "delivered text names a utility command",
+    "file": "docs/work-items.md",
+    "change": "replace",
+    "old": "## Start\n",
+    "text": "## Start\n\nRun ready-tasks.\n",
+    "expect": "names the retired utility: ready-tasks"
+  },
+  {
+    "name": "delivered text names a file that is not delivered",
+    "file": "base/constitution.md",
+    "change": "replace",
+    "old": "# Engineering constitution",
+    "text": "# Engineering constitution\n\nSee .engineering/docs/nowhere.md.",
+    "expect": "which is not delivered"
+  },
+  {
+    "name": "one byte of dist changed",
+    "file": "dist/.claude/skills/gm-tdd/SKILL.md",
+    "change": "replace",
+    "old": "a",
+    "text": "b",
+    "expect": "dist/.claude/skills/gm-tdd/SKILL.md differs"
+  },
+  {
+    "name": "a hash in the manifest changed",
+    "file": "dist/manifest.json",
+    "change": "replace",
+    "old": ".md\": \"",
+    "text": ".md\": \"0",
+    "expect": "dist/manifest.json differs"
+  },
+  {
+    "name": "the count in the manifest changed",
+    "file": "dist/manifest.json",
+    "change": "replace",
+    "old": "\"count\": ",
+    "text": "\"count\": 1",
+    "expect": "dist/manifest.json differs"
+  },
+  {
+    "name": "the manifest has a stale entry",
+    "file": "dist/manifest.json",
+    "change": "replace",
+    "old": "\"files\": {\n",
+    "text": "\"files\": {\n    \".claude/old.md\": \"0000000000000000000000000000000000000000\",\n",
+    "expect": "dist/manifest.json differs"
+  },
+  {
+    "name": "a file of dist is missing",
+    "file": "dist/.cursor/rules/gm-engineering.mdc",
+    "change": "remove",
+    "expect": "is missing; run with --write"
+  },
+  {
+    "name": "dist has a file nothing renders",
+    "file": "dist/.engineering/skills/gm-tdd/SKILL.md",
+    "change": "add",
+    "text": "x",
+    "expect": "is not rendered"
+  },
+  {
+    "name": "line-ending rule misses a managed file",
+    "file": ".claude/.gitattributes",
+    "change": "replace-rendered",
+    "old": "/agents/gm-lead.md -text\n",
+    "text": "",
+    "expect": "does not cover a managed file, expected /agents/gm-lead.md"
+  },
+  {
+    "name": "line-ending rule covers the workspace's own files",
+    "file": ".cursor/.gitattributes",
+    "change": "replace-rendered",
+    "old": "/rules/gm-engineering.mdc -text\n",
+    "text": "/rules/gm-engineering.mdc -text\n* -text\n",
+    "expect": "covers more than managed files: * -text"
+  },
+  {
+    "name": "registry names a folder that is no client",
+    "file": "foundation.json",
+    "change": "replace",
+    "old": "\"cursor\"\n",
+    "text": "\"cursor\",\n    \"engineering\"\n",
+    "expect": "providers must be exactly"
+  },
+  {
+    "name": "registry misses a client",
+    "file": "foundation.json",
+    "change": "replace",
+    "old": "\"claude\",\n",
+    "text": "",
+    "expect": "providers must be exactly"
+  },
+  {
+    "name": "requiresHuman is a word",
+    "file": "base/workflows/deliver.json",
+    "change": "replace",
+    "old": "\"requiresHuman\": false",
+    "text": "\"requiresHuman\": \"false\"",
+    "expect": "must have requiresHuman, true or false"
+  },
+  {
+    "name": "workflow approves without a person",
+    "file": "base/workflows/specify.json",
+    "change": "replace",
+    "old": "\"requiresHuman\": true",
+    "text": "\"requiresHuman\": false",
+    "expect": "step approve is decided by a person"
+  },
+  {
+    "name": "workflow has no commit before the gates",
+    "file": "base/workflows/develop.json",
+    "change": "replace",
+    "old": "\"id\": \"commit\"",
+    "text": "\"id\": \"commit-later\"",
+    "expect": "workflow develop: a mandatory step is missing or out of order"
+  },
+  {
+    "name": "review runs without scope-hashes",
+    "file": "base/workflows/review.json",
+    "change": "replace",
+    "old": "\"id\": \"scope-hashes\"",
+    "text": "\"id\": \"hashes\"",
+    "expect": "workflow review: a review without scope-hashes before it"
+  },
+  {
+    "name": "delivery runs without scope-hashes",
+    "file": "base/workflows/deliver.json",
+    "change": "replace",
+    "old": "\"id\": \"scope-hashes\"",
+    "text": "\"id\": \"hashes\"",
+    "expect": "workflow deliver: a review without scope-hashes before it"
+  },
+  {
+    "name": "scope-hashes is not mandatory",
+    "file": "base/policies/policies.json",
+    "change": "replace",
+    "old": "\"mandatory\": [\n      \"scope-hashes\",",
+    "text": "\"mandatory\": [",
+    "expect": "mandatory must have scope-hashes"
+  },
+  {
+    "name": "the rule for asking again differs",
+    "file": "base/workflows/resume.json",
+    "change": "replace",
+    "old": "never a second request for the same expiry",
+    "text": "never a third request for the same expiry",
+    "expect": "does not have the exact rule"
+  },
+  {
+    "name": "a role that writes gets a read-only tool",
+    "file": "base/agents/developer.json",
+    "change": "replace",
+    "old": "\"permissionIntent\": \"scoped\",",
+    "text": "\"permissionIntent\": \"scoped\",\n  \"readOnlyMcpTools\": [\"mcp__graymoon__gm_ci\"],",
+    "expect": "agent developer: this role may not have"
+  },
+  {
+    "name": "test engineer gets the code graph",
+    "file": "base/agents/test-engineer.json",
+    "change": "replace",
+    "old": "mcp__graymoon__gm_ci",
+    "text": "mcp__codegraph__codegraph_explore",
+    "expect": "agent test-engineer: this role may not have"
+  },
+  {
+    "name": "the profile template has another version",
+    "file": "templates/profile.json",
+    "change": "replace",
+    "old": "\"version\": \"",
+    "text": "\"version\": \"9",
+    "expect": "foundation.version differs"
+  },
+  {
+    "name": "the record schema misses a state",
+    "file": "schemas/work-item.schema.json",
+    "change": "replace",
+    "old": "\"reconciling\",",
+    "text": "",
+    "expect": "list different states"
+  },
+  {
+    "name": "the record schema has a state after the merge",
+    "file": "schemas/work-item.schema.json",
+    "change": "replace",
+    "old": "\"blocked\",\n        \"abandoned\"",
+    "text": "\"blocked\",\n        \"delivered\",\n        \"abandoned\"",
+    "expect": "list different states"
+  },
+  {
+    "name": "a catalogue file nobody listed",
+    "file": "catalogue/upstream/stray.md",
+    "change": "add",
+    "text": "x\n",
+    "expect": "not in the catalogue"
+  },
+  {
+    "name": "a delivered path has an empty segment",
+    "file": "templates//x.md",
+    "change": "add",
+    "text": "x\n",
+    "expect": "not a safe path"
+  },
+  {
+    "name": "a delivered path has a dot segment",
+    "file": "templates/./x.md",
+    "change": "add",
+    "text": "x\n",
+    "expect": "not a safe path"
+  },
+  {
+    "name": "a delivered path ends with a line break",
+    "file": "templates/x\n",
+    "change": "add",
+    "text": "x\n",
+    "expect": "not a safe path"
+  },
+  {
+    "name": "a skill is not UTF-8",
+    "file": "base/skills/gm-tdd/SKILL.md",
+    "change": "add",
+    "base64": "6Q==",
+    "expect": "base/skills/gm-tdd/SKILL.md is not valid UTF-8"
+  },
+  {
+    "name": "the write helpers differ",
+    "file": "UPDATE.md",
+    "change": "replace",
+    "old": "set -C;",
+    "text": "set +C;",
+    "expect": "the write helpers differ"
+  }
+]

@@ -2,9 +2,9 @@
 
 ## Approved requirements and revision
 
-## Delivered behavior
+## Behavior after this change
 
-## Repository integration receipts
+## Integration order
 
 ## Verification and independent reviews
 
