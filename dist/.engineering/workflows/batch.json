@@ -1,0 +1,45 @@
+{
+  "id": "batch",
+  "description": "Schedule approved independent features with bounded concurrency",
+  "kind": "agent-guided",
+  "steps": [
+    {
+      "id": "queue-approved",
+      "role": "lead",
+      "skill": "gm-batch-scheduling",
+      "requiresHuman": false
+    },
+    {
+      "id": "dependency-graph",
+      "role": "planner",
+      "skill": "gm-planning",
+      "requiresHuman": false
+    },
+    {
+      "id": "dispatch-bounded",
+      "role": "lead",
+      "skill": "gm-batch-scheduling",
+      "requiresHuman": false
+    },
+    {
+      "id": "handoff",
+      "role": "lead",
+      "skill": "gm-execution-recovery",
+      "requiresHuman": false
+    },
+    {
+      "id": "decision-report",
+      "role": "lead",
+      "skill": "gm-assumptions",
+      "requiresHuman": false
+    }
+  ],
+  "rules": [
+    "Use the approved constitution, actual feature context and scoped permissions",
+    "Entry point and mode are not authorization. A person approves the specification; commit and push need an approved work authorization or, without that capability, the person's explicit request; GrayMoon decides about every merge. See docs/git-autonomy.md.",
+    "Follow step skill and role; do not invent completion evidence",
+    "Park blocked dependent work; keep the handoff note current; continue unrelated approved work",
+    "Commit, push, pull requests and merges go through gm_ tools only; when no gm_ tool can do it, stop and say so. Destructive cleanup is separately authorized.",
+    "Before dispatch or resume, read each Feature's work authorization with gm_workspace_status. Read the handoff note before asking for an expired one: one new request for each expiry of an authorization that had been approved; never a second request for the same expiry; a request that expires undecided is never repeated by the agent. Without an approved one that Feature's commits and pushes are parked, not its other work and not unrelated work."
+  ]
+}

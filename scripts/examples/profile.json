@@ -1,0 +1,119 @@
+{
+  "profileVersion": 2,
+  "foundation": {
+    "version": "0.0.0",
+    "revision": "1111111111111111111111111111111111111111"
+  },
+  "repositories": [
+    {
+      "name": "Product.A",
+      "reference": false,
+      "revision": "2222222222222222222222222222222222222222"
+    },
+    {
+      "name": "Vendor",
+      "reference": true,
+      "revision": null
+    }
+  ],
+  "providers": [
+    "claude"
+  ],
+  "optionalSkills": [
+    "gm-tracker"
+  ],
+  "tracker": {
+    "provider": "github",
+    "repository": "example/product",
+    "note": "Writes on request"
+  },
+  "domains": [
+    {
+      "id": "contracts",
+      "owner": "Product.A",
+      "architecture": "docs/architecture/contracts.md",
+      "evidence": [
+        "src/Contracts"
+      ]
+    }
+  ],
+  "customSkills": [
+    {
+      "id": "workspace-wire-format",
+      "responsibility": "wire-format",
+      "domain": "contracts",
+      "output": "wire format evidence",
+      "evidence": [
+        "src/Contracts/Wire"
+      ]
+    }
+  ],
+  "specializations": [
+    {
+      "id": "contract-reviewer",
+      "extends": "technical-reviewer",
+      "skills": [
+        "workspace-wire-format"
+      ],
+      "activation": "A contract changes",
+      "gates": [
+        "contract-review"
+      ],
+      "evidence": [
+        "src/Contracts"
+      ]
+    }
+  ],
+  "agentOverrides": [
+    {
+      "path": ".claude/agents/gm-lead.md",
+      "reason": "Another model"
+    }
+  ],
+  "workflowExtensions": [
+    {
+      "workflow": "develop",
+      "id": "contract-review",
+      "after": "review",
+      "role": "contract-reviewer",
+      "skill": "workspace-wire-format",
+      "reason": "Consumers depend on it",
+      "requiresHuman": false,
+      "postDelivery": false
+    }
+  ],
+  "instructionMigration": [
+    {
+      "owner": "Product.A",
+      "path": "CLAUDE.md",
+      "action": "consolidate",
+      "reason": "Copy of AGENTS.md",
+      "destinationOwner": "Product.A",
+      "destinationPath": "AGENTS.md"
+    }
+  ],
+  "analysis": {
+    "status": "reviewed",
+    "coverage": [
+      "Product.A"
+    ],
+    "gaps": [
+      "Vendor not read"
+    ],
+    "graph": "fresh",
+    "documentationAudit": "reviewed",
+    "instructionAudit": "reviewed"
+  },
+  "autonomyPolicy": {
+    "mode": "autonomous-delivery",
+    "rationale": "Trial evaluated",
+    "migrationStatus": "completed",
+    "migrationEvidence": [
+      "Rules moved to AGENTS.md"
+    ],
+    "runtimeEvidence": [
+      "Refusal seen without an authorization",
+      "A merge ran under the standing approval the person switched on in GrayMoon"
+    ]
+  }
+}

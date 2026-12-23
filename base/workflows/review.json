@@ -10,6 +10,12 @@
       "requiresHuman": false
     },
     {
+      "id": "scope-hashes",
+      "role": "test-engineer",
+      "skill": "gm-verification",
+      "requiresHuman": false
+    },
+    {
       "id": "spec-review",
       "role": "spec-reviewer",
       "skill": "gm-spec-review",
@@ -30,9 +36,10 @@
   ],
   "rules": [
     "Use the approved constitution, actual feature context and scoped permissions",
-    "Entry point and mode are not authorization; exact approved scope, per-operation consent or bounded workflow grant, and exact revision-bound integration approval are required. Autonomous delivery may bind verified revisions under an existing valid merge grant.",
+    "Entry point and mode are not authorization. A person approves the specification; commit and push need an approved work authorization or, without that capability, the person's explicit request; GrayMoon decides about every merge. See docs/git-autonomy.md.",
     "Follow step skill and role; do not invent completion evidence",
-    "Park blocked dependent work; preserve checkpoints; continue unrelated approved work",
-    "All integration uses authorized GrayMoon MCP; destructive cleanup separately authorized"
+    "Park blocked dependent work; keep the handoff note current; continue unrelated approved work",
+    "Commit, push, pull requests and merges go through gm_ tools only; when no gm_ tool can do it, stop and say so. Destructive cleanup is separately authorized.",
+    "A review is of committed revisions. Report uncommitted changes; they are not part of it."
   ]
 }

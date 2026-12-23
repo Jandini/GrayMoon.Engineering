@@ -22,7 +22,7 @@
       "requiresHuman": false
     },
     {
-      "id": "checkpoint",
+      "id": "handoff",
       "role": "lead",
       "skill": "gm-execution-recovery",
       "requiresHuman": false
@@ -36,10 +36,10 @@
   ],
   "rules": [
     "Use the approved constitution, actual feature context and scoped permissions",
-    "Entry point and mode are not authorization; exact approved scope, per-operation consent or bounded workflow grant, and exact revision-bound integration approval are required. Autonomous delivery may bind verified revisions under an existing valid merge grant.",
+    "Entry point and mode are not authorization. A person approves the specification; commit and push need an approved work authorization or, without that capability, the person's explicit request; GrayMoon decides about every merge. See docs/git-autonomy.md.",
     "Follow step skill and role; do not invent completion evidence",
-    "Park blocked dependent work; preserve checkpoints; continue unrelated approved work",
-    "All integration uses authorized GrayMoon MCP; destructive cleanup separately authorized",
-    "Validate per-feature grants, expiry, profile/context and actual runtime authority before dispatch/resume; missing grants park affected mutations, not unrelated work."
+    "Park blocked dependent work; keep the handoff note current; continue unrelated approved work",
+    "Commit, push, pull requests and merges go through gm_ tools only; when no gm_ tool can do it, stop and say so. Destructive cleanup is separately authorized.",
+    "Before dispatch or resume, read each Feature's work authorization with gm_workspace_status. Read the handoff note before asking for an expired one: one new request for each expiry of an authorization that had been approved; never a second request for the same expiry; a request that expires undecided is never repeated by the agent. Without an approved one that Feature's commits and pushes are parked, not its other work and not unrelated work."
   ]
 }

@@ -12,4 +12,4 @@ Use stable IDs and verifiable outcomes.
 
 ## Approval
 
-Record exact digest separately.
+Recorded in work-item.json: the approved files with their hashes, who approved them and when.

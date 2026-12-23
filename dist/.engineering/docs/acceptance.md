@@ -1,0 +1,25 @@
+# Workspace acceptance
+
+The foundation's own repository checks that its registry, agents, workflows, catalogue, templates and delivered tree agree. That says nothing about a workspace. The scenarios below do.
+
+## Real workspace acceptance (required before unattended delivery)
+
+- Bootstrap a representative GrayMoon workspace whose root is a Git repository with independent nested repositories and no .gitmodules. Include a linked feature worktree and a renamed reference checkout; verify no gitlinks, .gitmodules or submodule commands are introduced.
+- Bootstrap a representative multi-repository workspace with reference-only foundation. Confirm repository and graph coverage, exact feature root, actual evaluated framework/AOT targets, evidence-backed domains, no unauthorized source changes. Repeat with incomplete/no CodeGraph.
+- Bootstrap a legacy fixture with repeated AGENTS/CLAUDE/GEMINI bodies, contradictory same-heading rules, nested Cursor/client rules and existing overlapping skills. Audit every owner including reference/unavailable scopes; review per-file migration, reject incomplete dispositions, ensure original files survive bootstrap, and test standalone repo/client instruction discovery and active feature baseline compatibility.
+- Audit existing prompts/specs and docs, propose classifications and owners, review and approve the exact profile. Copy and verify; confirm that an existing path stops the copy with nothing written, that one changed byte is reported, and that existing local instructions are preserved. Remove the foundation and restart Claude and Cursor. Validate installed hashes against .engineering/manifest.json and actual agent/skill/entrypoint discovery, read-only tool restrictions, model mapping and correct MCP/CodeGraph context.
+- Run independent features with overlapping contracts; verify task ownership, affected-symbol analysis, reapproval after semantic drift. Test .NET 10 project with .NET 11 suggestions excluded; AOT native publish only when applicable.
+- Run an approved batch with a high-risk assumption and independent feature. Confirm dependent tasks park, independent approved tasks continue, a new session resumes from the handoff note and no uncertain mutation is repeated.
+- Change scope after approval; require a stale-approval finding, release of the work authorization, reapproval and revised evidence. Exercise independent test, specification, technical and documentation review. Reconcile outdated documents into owning repositories with evidence and preserve retention.
+- Fail one repository integration and recover from receipts without reporting delivery; confirm that the record stays at gates-passed and that closing writes nothing into a repository. Finish all required integration and document closure. Separate authorization for destructive cleanup and tracker writes.
+- Upgrade from a previous installed foundation; verify that a changed managed file stops the update before anything is written, that agent overrides are kept and reported, and review exact removals. Validate actual native configuration and permissions again.
+
+Capture client/runtime/model versions, commit IDs, test/build/CI receipts, tool schemas and evidence, token/elapsed metrics and failures. Passing fixture tests is not proof of autonomous real-client delivery.
+
+## Assessment and autonomy acceptance
+
+- Review all ten domains, including conflicting legacy Git rules, actual CI/build cost and missing MCP operations; distinguish findings from hypotheses and limited evidence. Confirm remediation is not applied during provisioning.
+- With a GrayMoon client that has no `elevatable` in gm_workspace_status: verify that agents stay interactive and commit or push only on the person's explicit request, through gm_ tools.
+- With `elevatable`: verify one request after the specification is approved, that a chat message is not taken as the approval, that commits and pushes run without further requests while it is approved, and that it is released after a changed assumption, a changed scope and at the end.
+- Let an authorization expire, revoke one, deny one, and try one in another Feature and in the main checkouts: each is refused and nothing continues with raw Git. After the expiry of an approved one, with the scope unchanged and the work unfinished, the agent sends exactly one new request, also when a session ends and another resumes in between; after a denial, a revocation or an undecided expiry it sends none. Leave a first request undecided: planning and implementation go on, and only commit, push and the gates that need the commit wait.
+- With standing merge approval switched off in GrayMoon, verify that a merge waits for a person on the Agents page, also while a work authorization is approved and whatever mode the profile names. Before the mode autonomous-delivery is recorded, switch it on and verify that a merge starts only after the readiness gate and runs under it, and that the agent never asks for a merge in the chat. Required checks, protections and separate destructive cleanup remain. Test partial recovery without replay.

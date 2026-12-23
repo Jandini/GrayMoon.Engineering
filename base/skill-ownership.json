@@ -23,7 +23,7 @@
     },
     "gm-work-item": {
       "responsibility": "feature-record",
-      "output": "work-item manifest",
+      "output": "work-item record",
       "optional": false
     },
     "gm-planning": {
@@ -78,7 +78,7 @@
     },
     "gm-context": {
       "responsibility": "context-packaging",
-      "output": "context package / digest-bound projections",
+      "output": "context package",
       "optional": false
     },
     "gm-assumptions": {
@@ -87,8 +87,8 @@
       "optional": false
     },
     "gm-execution-recovery": {
-      "responsibility": "checkpoint-recovery",
-      "output": "checkpoints and event stream",
+      "responsibility": "work-resumption",
+      "output": "handoff notes",
       "optional": false
     },
     "gm-batch-scheduling": {

@@ -1,0 +1,5 @@
+---
+description: Workspace engineering governance
+alwaysApply: true
+---
+Read .engineering/constitution.md, .engineering/profile.json and applicable repository instructions. Use feature-scoped workflows; no unauthorized mutations.

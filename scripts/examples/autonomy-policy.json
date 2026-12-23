@@ -1,0 +1,12 @@
+{
+  "mode": "autonomous-delivery",
+  "rationale": "Trial evaluated",
+  "migrationStatus": "completed",
+  "migrationEvidence": [
+    "Rules moved to AGENTS.md"
+  ],
+  "runtimeEvidence": [
+    "Refusal seen without an authorization",
+    "A merge ran under the standing approval the person switched on in GrayMoon"
+  ]
+}

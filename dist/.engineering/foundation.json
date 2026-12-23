@@ -1,0 +1,86 @@
+{
+  "name": "GrayMoon.Engineering",
+  "version": "0.2.0",
+  "status": "workspace-validation-preview",
+  "author": {
+    "name": "Matt Janda",
+    "email": "Matt.janda.Kingston@gmail.com"
+  },
+  "schemaVersion": 2,
+  "coreSkills": [
+    "gm-workspace-discovery",
+    "gm-code-intelligence",
+    "gm-architecture",
+    "gm-requirements",
+    "gm-work-item",
+    "gm-planning",
+    "gm-impact",
+    "gm-tdd",
+    "gm-debug",
+    "gm-verification",
+    "gm-spec-review",
+    "gm-code-review",
+    "gm-documentation",
+    "gm-clean-delivery",
+    "gm-graymoon-operations",
+    "gm-context",
+    "gm-assumptions",
+    "gm-execution-recovery",
+    "gm-batch-scheduling",
+    "gm-sdk-research",
+    "gm-dotnet",
+    "gm-knowledge-refresh",
+    "gm-engineering-evaluation",
+    "gm-skill-authoring",
+    "gm-workspace-assessment"
+  ],
+  "optionalSkills": [
+    "gm-native-aot",
+    "gm-dotnet11",
+    "gm-tracker"
+  ],
+  "agents": [
+    "lead",
+    "explorer",
+    "architect",
+    "planner",
+    "developer",
+    "spec-reviewer",
+    "technical-reviewer",
+    "test-engineer",
+    "documentation-steward",
+    "delivery-reviewer",
+    "integrator",
+    "evaluator",
+    "context-manager",
+    "research-specialist"
+  ],
+  "workflows": [
+    "develop",
+    "discuss",
+    "specify",
+    "fix",
+    "refactor",
+    "review",
+    "verify",
+    "deliver",
+    "refresh",
+    "batch",
+    "resume",
+    "decision-review",
+    "status",
+    "assess",
+    "evaluate"
+  ],
+  "providers": [
+    "claude",
+    "cursor"
+  ],
+  "runtime": "native AI client; Git; GrayMoon MCP for mutations",
+  "mcp": {
+    "contract": 1,
+    "optional": [
+      "gm_authorization"
+    ]
+  }
+}

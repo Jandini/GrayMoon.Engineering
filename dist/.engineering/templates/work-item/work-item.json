@@ -1,0 +1,19 @@
+{
+  "recordVersion": 2,
+  "id": "replace-me",
+  "title": "Replace me",
+  "status": "draft",
+  "created": "2000-01-01",
+  "links": [],
+  "repositories": [],
+  "scope": {
+    "files": [],
+    "approvedBy": null,
+    "approvedAt": null,
+    "evidence": null
+  },
+  "tasks": [],
+  "assumptions": [],
+  "gates": [],
+  "dispositions": []
+}

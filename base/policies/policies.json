@@ -1,13 +1,14 @@
 {
-  "version": 1,
+  "version": 2,
   "approval": {
     "scope": "explicit",
     "materialChange": "reapprove",
     "highRisk": "park",
     "destructiveCleanup": "separate",
     "externalTrackerWrites": "explicit",
-    "workflowAuthorization": "explicit bounded grant; mode is not authority",
-    "integration": "exact revisions, explicit approval or verified autonomous-delivery grant"
+    "workflowAuthorization": "a person's approval on the Agents page in GrayMoon, asked with gm_authorization; one Feature, commit and push only; after that one new request for each expiry of an authorization that had been approved; never a second request for the same expiry; a request that expires undecided is never repeated by the agent",
+    "integration": "after the readiness gate passed for the current revisions, started with gm_merge; GrayMoon decides whether the run waits for a person or runs under a standing approval the person switched on there",
+    "chatMessage": "approves a specification or a decision; never replaces an approval GrayMoon asks for"
   },
   "execution": {
     "sourceMutation": "assigned feature only",
@@ -20,7 +21,7 @@
   },
   "documentation": {
     "ownership": "repository-local unless cross-repository",
-    "retire": "after evidence retained and delivery confirmed",
+    "retire": "after evidence retained and delivery confirmed, as its own work item",
     "archivalContext": "opt-in"
   },
   "verification": {
@@ -28,6 +29,86 @@
     "codeGraph": "preferred, source verified",
     "nativeAot": "effective publish target and affected dependencies",
     "revisionBoundEvidence": true,
-    "partialIntegration": "not delivered"
+    "partialIntegration": "not delivered; read from GrayMoon, not kept in the record"
+  },
+  "lifecycle": {
+    "states": {
+      "draft": [
+        "awaiting-approval",
+        "abandoned"
+      ],
+      "awaiting-approval": [
+        "approved",
+        "draft",
+        "abandoned"
+      ],
+      "approved": [
+        "implementing",
+        "awaiting-approval",
+        "abandoned"
+      ],
+      "implementing": [
+        "reconciling",
+        "awaiting-approval",
+        "blocked"
+      ],
+      "reconciling": [
+        "implementing",
+        "reviewing",
+        "awaiting-approval",
+        "blocked"
+      ],
+      "reviewing": [
+        "implementing",
+        "verifying",
+        "awaiting-approval",
+        "blocked"
+      ],
+      "verifying": [
+        "implementing",
+        "gates-passed",
+        "awaiting-approval",
+        "blocked"
+      ],
+      "gates-passed": [
+        "implementing",
+        "awaiting-approval",
+        "blocked"
+      ],
+      "blocked": [
+        "implementing",
+        "reconciling",
+        "reviewing",
+        "verifying",
+        "awaiting-approval"
+      ],
+      "abandoned": []
+    },
+    "note": "Allowed next states. The lead sets the state in work-item.json; the workflow files order the steps. gates-passed is the last state: every gate of the record passed for the committed revisions. The lead writes it with the last gate entries, and it is committed before publish-and-revalidate. Whether the item is published, ready to merge, merging or delivered is read from GrayMoon and the remote."
+  },
+  "gates": {
+    "mandatory": [
+      "scope-hashes",
+      "spec-review",
+      "technical-review",
+      "tests",
+      "build",
+      "architecture",
+      "document-disposition"
+    ],
+    "mayBeNotApplicable": [
+      "native-aot",
+      "decisions"
+    ],
+    "checkedAfterPublish": [
+      "ci",
+      "upstream"
+    ],
+    "independentReviewer": [
+      "scope-hashes",
+      "spec-review",
+      "technical-review",
+      "architecture"
+    ]
   }
 }

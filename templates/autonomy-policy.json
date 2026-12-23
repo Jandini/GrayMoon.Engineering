@@ -1,4 +1,5 @@
 {
+  "$comment": "Reference only: read by tools/engineering.py, a retired model that contradicts the current rules (docs/git-autonomy.md). Not delivered to a workspace.",
   "mode": "interactive",
   "allowedOperations": [],
   "rationale": "Default until explicit policy migration and runtime validation",

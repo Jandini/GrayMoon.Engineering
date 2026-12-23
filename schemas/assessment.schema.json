@@ -4,7 +4,7 @@
   "type": "object",
   "required": [
     "status",
-    "inventoryDigest",
+    "revisions",
     "areas",
     "findings",
     "gitPolicy"
@@ -16,9 +16,12 @@
         "reviewed"
       ]
     },
-    "inventoryDigest": {
-      "type": "string",
-      "pattern": "^[0-9a-f]{64}$"
+    "revisions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{40}(?:[0-9a-f]{24})?$"
+      }
     },
     "areas": {
       "type": "object",
@@ -37,364 +40,34 @@
       "additionalProperties": false,
       "properties": {
         "architecture": {
-          "type": "object",
-          "required": [
-            "status",
-            "evidence",
-            "strengths",
-            "limitations"
-          ],
-          "properties": {
-            "status": {
-              "enum": [
-                "pending",
-                "assessed",
-                "limited"
-              ]
-            },
-            "evidence": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "strengths": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "limitations": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
+          "$ref": "#/$defs/area"
         },
         "instructions": {
-          "type": "object",
-          "required": [
-            "status",
-            "evidence",
-            "strengths",
-            "limitations"
-          ],
-          "properties": {
-            "status": {
-              "enum": [
-                "pending",
-                "assessed",
-                "limited"
-              ]
-            },
-            "evidence": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "strengths": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "limitations": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
+          "$ref": "#/$defs/area"
         },
         "documentation": {
-          "type": "object",
-          "required": [
-            "status",
-            "evidence",
-            "strengths",
-            "limitations"
-          ],
-          "properties": {
-            "status": {
-              "enum": [
-                "pending",
-                "assessed",
-                "limited"
-              ]
-            },
-            "evidence": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "strengths": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "limitations": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
+          "$ref": "#/$defs/area"
         },
         "build-ci": {
-          "type": "object",
-          "required": [
-            "status",
-            "evidence",
-            "strengths",
-            "limitations"
-          ],
-          "properties": {
-            "status": {
-              "enum": [
-                "pending",
-                "assessed",
-                "limited"
-              ]
-            },
-            "evidence": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "strengths": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "limitations": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
+          "$ref": "#/$defs/area"
         },
         "dependencies": {
-          "type": "object",
-          "required": [
-            "status",
-            "evidence",
-            "strengths",
-            "limitations"
-          ],
-          "properties": {
-            "status": {
-              "enum": [
-                "pending",
-                "assessed",
-                "limited"
-              ]
-            },
-            "evidence": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "strengths": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "limitations": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
+          "$ref": "#/$defs/area"
         },
         "testing": {
-          "type": "object",
-          "required": [
-            "status",
-            "evidence",
-            "strengths",
-            "limitations"
-          ],
-          "properties": {
-            "status": {
-              "enum": [
-                "pending",
-                "assessed",
-                "limited"
-              ]
-            },
-            "evidence": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "strengths": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "limitations": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
+          "$ref": "#/$defs/area"
         },
         "ai-readiness": {
-          "type": "object",
-          "required": [
-            "status",
-            "evidence",
-            "strengths",
-            "limitations"
-          ],
-          "properties": {
-            "status": {
-              "enum": [
-                "pending",
-                "assessed",
-                "limited"
-              ]
-            },
-            "evidence": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "strengths": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "limitations": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
+          "$ref": "#/$defs/area"
         },
         "parallel-delivery": {
-          "type": "object",
-          "required": [
-            "status",
-            "evidence",
-            "strengths",
-            "limitations"
-          ],
-          "properties": {
-            "status": {
-              "enum": [
-                "pending",
-                "assessed",
-                "limited"
-              ]
-            },
-            "evidence": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "strengths": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "limitations": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
+          "$ref": "#/$defs/area"
         },
         "governance": {
-          "type": "object",
-          "required": [
-            "status",
-            "evidence",
-            "strengths",
-            "limitations"
-          ],
-          "properties": {
-            "status": {
-              "enum": [
-                "pending",
-                "assessed",
-                "limited"
-              ]
-            },
-            "evidence": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "strengths": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "limitations": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
+          "$ref": "#/$defs/area"
         },
         "git-autonomy": {
-          "type": "object",
-          "required": [
-            "status",
-            "evidence",
-            "strengths",
-            "limitations"
-          ],
-          "properties": {
-            "status": {
-              "enum": [
-                "pending",
-                "assessed",
-                "limited"
-              ]
-            },
-            "evidence": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "strengths": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "limitations": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
+          "$ref": "#/$defs/area"
         }
       }
     },
@@ -486,7 +159,8 @@
               "retain"
             ]
           }
-        }
+        },
+        "additionalProperties": false
       }
     },
     "gitPolicy": {
@@ -509,12 +183,87 @@
           "type": "string"
         },
         "legacyRules": {
-          "type": "array"
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source",
+              "action",
+              "reason"
+            ],
+            "properties": {
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "action": {
+                "enum": [
+                  "preserve",
+                  "migrate",
+                  "reconcile",
+                  "defer"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "destination": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
         },
         "capabilityGaps": {
           "type": "array",
           "items": {
             "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "area": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "evidence",
+        "strengths",
+        "limitations"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pending",
+            "assessed",
+            "limited"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "strengths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }

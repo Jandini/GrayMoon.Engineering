@@ -1,9 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Autonomy policy",
+  "$comment": "A reviewed statement for readers. It grants nothing: see docs/git-autonomy.md.",
   "type": "object",
+  "additionalProperties": false,
   "required": [
     "mode",
-    "allowedOperations",
     "rationale",
     "migrationStatus",
     "migrationEvidence",
@@ -17,24 +19,9 @@
         "autonomous-delivery"
       ]
     },
-    "allowedOperations": {
-      "type": "array",
-      "uniqueItems": true,
-      "items": {
-        "enum": [
-          "sync",
-          "prepare-feature",
-          "stage",
-          "commit",
-          "push",
-          "create-pr",
-          "update-dependencies",
-          "merge-eligible-prs"
-        ]
-      }
-    },
     "rationale": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "migrationStatus": {
       "enum": [
@@ -45,13 +32,15 @@
     "migrationEvidence": {
       "type": "array",
       "items": {
-        "type": "string"
+        "type": "string",
+        "minLength": 1
       }
     },
     "runtimeEvidence": {
       "type": "array",
       "items": {
-        "type": "string"
+        "type": "string",
+        "minLength": 1
       }
     }
   }

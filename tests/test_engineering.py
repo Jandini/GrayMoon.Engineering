@@ -1,3 +1,4 @@
+# REFERENCE ONLY. Tests of tools/engineering.py, kept with it until it is retired.
 import copy
 import importlib.util
 import json

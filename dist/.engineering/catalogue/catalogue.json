@@ -1,0 +1,298 @@
+{
+  "sources": [
+    {
+      "repository": "obra/superpowers",
+      "revision": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "licenseReported": "MIT",
+      "candidates": [
+        "skills/brainstorming",
+        "skills/writing-plans",
+        "skills/test-driven-development",
+        "skills/systematic-debugging",
+        "skills/subagent-driven-development",
+        "skills/verification-before-completion",
+        "skills/writing-skills"
+      ],
+      "mode": "pinned-snapshot",
+      "redistribution": "original MIT licence and provenance included; non-active selected reference material",
+      "localPath": "catalogue/upstream/superpowers",
+      "files": [
+        "skills/brainstorming/REFERENCE.md",
+        "skills/writing-plans/REFERENCE.md",
+        "skills/test-driven-development/REFERENCE.md",
+        "skills/systematic-debugging/REFERENCE.md",
+        "skills/subagent-driven-development/REFERENCE.md",
+        "skills/verification-before-completion/REFERENCE.md",
+        "skills/writing-skills/REFERENCE.md"
+      ],
+      "selection": {
+        "skills/brainstorming/REFERENCE.md": [
+          "gm-requirements"
+        ],
+        "skills/writing-plans/REFERENCE.md": [
+          "gm-planning"
+        ],
+        "skills/test-driven-development/REFERENCE.md": [
+          "gm-tdd"
+        ],
+        "skills/systematic-debugging/REFERENCE.md": [
+          "gm-debug"
+        ],
+        "skills/subagent-driven-development/REFERENCE.md": [
+          "gm-planning",
+          "gm-code-review"
+        ],
+        "skills/verification-before-completion/REFERENCE.md": [
+          "gm-verification"
+        ],
+        "skills/writing-skills/REFERENCE.md": [
+          "gm-skill-authoring"
+        ]
+      },
+      "blobHashes": {
+        "LICENSE": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+        "skills/brainstorming/REFERENCE.md": "742286abdee17f63de7dde95b3e665ab0ebea124",
+        "skills/writing-plans/REFERENCE.md": "28c09bbf30026af83b23a6f51749f6cbbe65b7df",
+        "skills/test-driven-development/REFERENCE.md": "46838cc9e893c06259e3bdad0fc2425b36242f15",
+        "skills/systematic-debugging/REFERENCE.md": "49ac00f03e8d6cd4e5bcc231baab562530e0841d",
+        "skills/subagent-driven-development/REFERENCE.md": "a58a66434953139af6c04fde9afd69028f96eb80",
+        "skills/verification-before-completion/REFERENCE.md": "7d45333cc4a49c57a80df6c1fe2fa777a207afbc",
+        "skills/writing-skills/REFERENCE.md": "fc60efbf2fef0eef1a2380a003eaa690ae4d246e"
+      }
+    },
+    {
+      "repository": "github/spec-kit",
+      "revision": "de21c84401dca640007d5b741e054ae6fd210b4f",
+      "licenseReported": "MIT",
+      "candidates": [
+        "templates/commands/specify.md",
+        "templates/commands/analyze.md"
+      ],
+      "mode": "pinned-snapshot",
+      "redistribution": "original MIT licence and provenance included; non-active selected reference material",
+      "localPath": "catalogue/upstream/spec-kit",
+      "files": [
+        "templates/commands/specify.md",
+        "templates/commands/analyze.md"
+      ],
+      "selection": {
+        "templates/commands/specify.md": [
+          "gm-requirements"
+        ],
+        "templates/commands/analyze.md": [
+          "gm-spec-review"
+        ]
+      },
+      "blobHashes": {
+        "LICENSE": "28a50fa22639e32febe14e4ffc7a732b0ba8c90a",
+        "templates/commands/specify.md": "2dbad6d63db45d073c55b4831b7ebfb87c786697",
+        "templates/commands/analyze.md": "2f4a943992d32f6005a403280102c49987198080"
+      }
+    },
+    {
+      "repository": "dotnet/skills",
+      "revision": "33c0c744b09ba5c8c0f73b0ec12cbedbc8806412",
+      "licenseReported": "MIT",
+      "candidates": [
+        "plugins/dotnet/skills/csharp-expert",
+        "plugins/dotnet/skills/msbuild",
+        "plugins/dotnet-test/skills/dotnet-test-runner",
+        "plugins/dotnet-test/skills/test-evidence",
+        "plugins/dotnet-upgrade/skills/dotnet-aot-compat",
+        "plugins/dotnet11/skills/system-text-json-net11",
+        "plugins/dotnet11/skills/process-api-net11",
+        "plugins/dotnet-blazor/skills/plan-ui-change",
+        "plugins/dotnet-blazor/skills/author-component",
+        "plugins/dotnet-aspnetcore/skills/dotnet-webapi"
+      ],
+      "mode": "pinned-snapshot",
+      "redistribution": "original MIT licence and provenance included; non-active selected reference material",
+      "localPath": "catalogue/upstream/dotnet",
+      "files": [
+        "plugins/dotnet/skills/csharp-expert/REFERENCE.md",
+        "plugins/dotnet/skills/msbuild/REFERENCE.md",
+        "plugins/dotnet-test/skills/dotnet-test-runner/REFERENCE.md",
+        "plugins/dotnet-test/skills/test-evidence/REFERENCE.md",
+        "plugins/dotnet-upgrade/skills/dotnet-aot-compat/REFERENCE.md",
+        "plugins/dotnet11/skills/system-text-json-net11/REFERENCE.md",
+        "plugins/dotnet11/skills/process-api-net11/REFERENCE.md",
+        "plugins/dotnet-blazor/skills/plan-ui-change/REFERENCE.md",
+        "plugins/dotnet-blazor/skills/author-component/REFERENCE.md",
+        "plugins/dotnet-aspnetcore/skills/dotnet-webapi/REFERENCE.md"
+      ],
+      "selection": {
+        "plugins/dotnet/skills/csharp-expert/REFERENCE.md": [
+          "gm-dotnet"
+        ],
+        "plugins/dotnet/skills/msbuild/REFERENCE.md": [
+          "gm-dotnet"
+        ],
+        "plugins/dotnet-test/skills/dotnet-test-runner/REFERENCE.md": [
+          "gm-verification"
+        ],
+        "plugins/dotnet-test/skills/test-evidence/REFERENCE.md": [
+          "gm-verification"
+        ],
+        "plugins/dotnet-upgrade/skills/dotnet-aot-compat/REFERENCE.md": [
+          "gm-native-aot"
+        ],
+        "plugins/dotnet11/skills/system-text-json-net11/REFERENCE.md": [
+          "gm-dotnet11"
+        ],
+        "plugins/dotnet11/skills/process-api-net11/REFERENCE.md": [
+          "gm-dotnet11"
+        ],
+        "plugins/dotnet-blazor/skills/plan-ui-change/REFERENCE.md": [
+          "gm-dotnet"
+        ],
+        "plugins/dotnet-blazor/skills/author-component/REFERENCE.md": [
+          "gm-dotnet"
+        ],
+        "plugins/dotnet-aspnetcore/skills/dotnet-webapi/REFERENCE.md": [
+          "gm-dotnet"
+        ]
+      },
+      "technologySelection": {
+        "plugins/dotnet-blazor/skills/plan-ui-change/REFERENCE.md": "blazor",
+        "plugins/dotnet-blazor/skills/author-component/REFERENCE.md": "blazor",
+        "plugins/dotnet-aspnetcore/skills/dotnet-webapi/REFERENCE.md": "aspnetcore"
+      },
+      "blobHashes": {
+        "LICENSE": "984713a49622a96da110443c15477613bc12656b",
+        "plugins/dotnet/skills/csharp-expert/REFERENCE.md": "4379eba2d06ef725617d35f79ea1da4cd54634e9",
+        "plugins/dotnet/skills/msbuild/REFERENCE.md": "d74a7de041ed11ef4e5452d011024a7ef6d07dbc",
+        "plugins/dotnet-test/skills/dotnet-test-runner/REFERENCE.md": "eaf571840579136a6895813fd42f80e0e1960896",
+        "plugins/dotnet-test/skills/test-evidence/REFERENCE.md": "01aa95df35f60a0fad0099cde119e27fa5a7440d",
+        "plugins/dotnet-upgrade/skills/dotnet-aot-compat/REFERENCE.md": "f9309aa40ad58a7ef8886b01448295f84d062c91",
+        "plugins/dotnet11/skills/system-text-json-net11/REFERENCE.md": "20a6daae4c5dd9f31d889512ca7f7de564827c5b",
+        "plugins/dotnet11/skills/process-api-net11/REFERENCE.md": "33ac6a9f7526aace6aca37694628428c838de76c",
+        "plugins/dotnet-blazor/skills/plan-ui-change/REFERENCE.md": "541736ae909a3659b1f83bb48e98bf790fd72b36",
+        "plugins/dotnet-blazor/skills/author-component/REFERENCE.md": "58343e51d0ef54ab7b971238e6a8b7ebf4b85e57",
+        "plugins/dotnet-aspnetcore/skills/dotnet-webapi/REFERENCE.md": "719ba77bb229d4b8d540a7ae519d2a709363e4ee"
+      }
+    },
+    {
+      "repository": "Aaronontheweb/dotnet-skills",
+      "revision": "7a5151614681a89dc2feb16132971a1ec9bf52f8",
+      "licenseReported": "MIT",
+      "candidates": [
+        "skills/csharp-concurrency-patterns"
+      ],
+      "mode": "pinned-snapshot",
+      "redistribution": "original MIT licence and provenance included; non-active selected reference material",
+      "localPath": "catalogue/upstream/aaron",
+      "files": [
+        "skills/csharp-concurrency-patterns/REFERENCE.md"
+      ],
+      "selection": {
+        "skills/csharp-concurrency-patterns/REFERENCE.md": [
+          "gm-dotnet"
+        ]
+      },
+      "blobHashes": {
+        "LICENSE": "fb5b8af1cc17ae9bd27e28eb03484aac44cb6d3d",
+        "skills/csharp-concurrency-patterns/REFERENCE.md": "ee0039842881d3e4a7c114fe101ac65dae2c67ab"
+      }
+    },
+    {
+      "repository": "Im5tu/dotnet-skills",
+      "revision": "cdf45d16c8c0543df59cdac28886ab9a3319c791",
+      "licenseReported": "unverified",
+      "candidates": [],
+      "mode": "reference-only",
+      "redistribution": "not bundled; licensing and distinct benefit not established; prefer selected official .NET AOT and C# guidance"
+    },
+    {
+      "repository": "mgpeter/usualexpat-claude-plugins",
+      "revision": "6365e0ce1050c9df8b523ecdcfa07144e1eac3a9",
+      "licenseReported": "MIT",
+      "candidates": [
+        "plugins/ue-agents/agents/context-manager.md",
+        "plugins/ue-agents/agents/research.md",
+        "plugins/ue-specs/agents/context-fetcher.md",
+        "plugins/ue-specs/agents/test-runner.md",
+        "plugins/ue-specs/agents/batch-runner.md",
+        "plugins/ue-specs/skills/batch/references/batch-workflow.md",
+        "plugins/ue-specs/skills/spec-status/scripts/spec-status.sh",
+        "plugins/ue-workflows/README.md",
+        "plugins/ue-specs/README.md"
+      ],
+      "mode": "pinned-snapshot",
+      "redistribution": "original MIT licence and provenance included; non-active selected reference material",
+      "localPath": "catalogue/upstream/usualexpat",
+      "files": [
+        "plugins/ue-agents/agents/context-manager.md",
+        "plugins/ue-agents/agents/research.md",
+        "plugins/ue-specs/agents/context-fetcher.md",
+        "plugins/ue-specs/agents/test-runner.md",
+        "plugins/ue-specs/agents/batch-runner.md",
+        "plugins/ue-specs/skills/batch/references/batch-workflow.md",
+        "plugins/ue-specs/skills/spec-status/scripts/spec-status.sh",
+        "plugins/ue-workflows/README.md",
+        "plugins/ue-specs/README.md"
+      ],
+      "selection": {
+        "plugins/ue-agents/agents/context-manager.md": [
+          "gm-context",
+          "gm-execution-recovery"
+        ],
+        "plugins/ue-agents/agents/research.md": [
+          "gm-sdk-research"
+        ],
+        "plugins/ue-specs/agents/context-fetcher.md": [
+          "gm-context"
+        ],
+        "plugins/ue-specs/agents/test-runner.md": [
+          "gm-verification"
+        ],
+        "plugins/ue-specs/agents/batch-runner.md": [
+          "gm-batch-scheduling",
+          "gm-assumptions"
+        ],
+        "plugins/ue-specs/skills/batch/references/batch-workflow.md": [
+          "gm-batch-scheduling"
+        ],
+        "plugins/ue-specs/skills/spec-status/scripts/spec-status.sh": [
+          "gm-work-item"
+        ],
+        "plugins/ue-workflows/README.md": [
+          "gm-execution-recovery",
+          "gm-engineering-evaluation"
+        ],
+        "plugins/ue-specs/README.md": [
+          "gm-context",
+          "gm-work-item",
+          "gm-batch-scheduling"
+        ]
+      },
+      "blobHashes": {
+        "LICENSE": "ee52ddf7d14603e0438a9980b2c8b4c9008dada9",
+        "plugins/ue-agents/agents/context-manager.md": "4b28d41aca9a6adc41c015e2e5bec0da1bb86ee7",
+        "plugins/ue-agents/agents/research.md": "4006d4623edd5ec4b812a293a77523fb633e9b86",
+        "plugins/ue-specs/agents/context-fetcher.md": "9ce7b94590d858524584e02656b68c7a2e84908f",
+        "plugins/ue-specs/agents/test-runner.md": "94826de381152b82b1addb16d678f70f1fa4be0e",
+        "plugins/ue-specs/agents/batch-runner.md": "4348d3b1e4e69acc3f8f6dce49724a921cb2c367",
+        "plugins/ue-specs/skills/batch/references/batch-workflow.md": "cdb79271206f97548409728cb976ec23ad09ff80",
+        "plugins/ue-specs/skills/spec-status/scripts/spec-status.sh": "cb75bf2fd9237e8d9708d4308bcf7703543cf0dd",
+        "plugins/ue-workflows/README.md": "3b80da226a89b0d7c84ae7f8f3b24e24deb1265a",
+        "plugins/ue-specs/README.md": "015bc93cb22ec172dd8f4e262ddfd7253676a647"
+      }
+    },
+    {
+      "repository": "Jandini/GrayMoon.Skills",
+      "revision": "a38935b083a762c131baf16c10866220dcb20b01",
+      "licenseReported": "unverified",
+      "candidates": [
+        "workspace",
+        "feature",
+        "changes",
+        "ci",
+        "publish",
+        "merge",
+        "operation-recovery"
+      ],
+      "mode": "external-runtime",
+      "redistribution": "installed and versioned by GrayMoon; do not duplicate operational skill bodies"
+    }
+  ]
+}
