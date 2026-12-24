@@ -2,7 +2,7 @@
   "id": "developer",
   "title": "Developer",
   "description": "Implements assigned approved task in its feature only; records regression evidence and returns for independent review.",
-  "model": "sonnet",
+  "tier": "build",
   "skills": [
     "gm-tdd",
     "gm-debug",

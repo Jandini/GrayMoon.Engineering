@@ -4,7 +4,7 @@
 //   dotnet run scripts/build.cs -- --write     check the sources, then render dist/ again
 //   dotnet run scripts/build.cs -- --negative  prove that every case in negative-cases.json makes the check fail
 //
-// A .NET file-based app: no project and no package. Workspaces never run it; they copy dist/ and verify it with Git.
+// A .NET file-based app: no project and no package. It runs the shell helpers of the procedures, so it needs Git and bash. Workspaces never run it; they copy dist/ and verify it with Git.
 // The manifest holds the path and the content hash of each file, not its file mode: nothing delivered is executable.
 #:property PublishAot=false
 using System.Diagnostics;
@@ -16,7 +16,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 string[] folders = ["base", "bootstrap", "catalogue", "dist", "docs", "providers", "schemas", "scripts/examples", "templates"];
-string[] rootFiles = ["foundation.json", "BOOTSTRAP.md", "REFRESH.md", "UPDATE.md", "NOTICE.md", ".gitmodules"];
+string[] rootFiles = ["foundation.json", "BOOTSTRAP.md", "REFRESH.md", "UPDATE.md", "REPLACE.md", "NOTICE.md", ".gitmodules"];
 
 // Kept for tools/engineering.py until it is retired; not delivered and not checked.
 string[] referenceOnly =
@@ -44,6 +44,14 @@ string[] trees = [".claude/", ".cursor/", ".engineering/"];
 string[] readOnlyTools = ["mcp__graymoon__gm_workspace_status", "mcp__graymoon__gm_ci", "mcp__codegraph__codegraph_explore"];
 // The clients the renderer knows.
 string[] clients = ["claude", "cursor"];
+// The order the owner approved: families from the highest down, who has them, and which roles follow which order. A change here is a decision, not a cleanup.
+(string Family, string[] Clients)[] approvedFamilies = [("fable", clients), ("opus", clients), ("sonnet", clients), ("haiku", clients), ("grok", ["cursor"])];
+(string Tier, string[] Order, string[] Roles)[] approvedTiers =
+[
+    ("judgement", ["fable", "opus", "sonnet", "haiku", "grok"], ["architect", "spec-reviewer", "technical-reviewer", "delivery-reviewer"]),
+    ("build", ["opus", "sonnet", "haiku", "grok"], ["developer", "lead", "research-specialist"]),
+    ("routine", ["sonnet", "haiku", "grok"], ["explorer", "planner", "test-engineer", "documentation-steward", "integrator", "evaluator", "context-manager"]),
+];
 // Said in six places, because each of them is read on its own.
 const string AskAgain = "one new request for each expiry of an authorization that had been approved; never a second request for the same expiry; a request that expires undecided is never repeated by the agent";
 // The output of "git ls-files --stage", kept with the files so that a negative case can change it.
@@ -57,7 +65,8 @@ var utility = new Regex(@"engineering\.py|\bENGINEERING [a-z]|foundation\.lock|\
 var python = new Regex(@"\bpython", RegexOptions.IgnoreCase);
 var slug = new Regex(@"^[a-z0-9]+(-[a-z0-9]+)*\z");
 var safePath = new Regex(@"^[A-Za-z0-9._/-]+\z");
-var plainModelId = new Regex(@"^[a-z0-9][a-z0-9.-]*\z");
+var agentFile = new Regex(@"^\.(claude|cursor)/agents/gm-[a-z0-9-]+\.md\z");
+var modelLine = new Regex(@"^model: [a-z0-9][a-z0-9.-]*\z");
 var strictUtf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 var profileReference = new Regex(@"\.engineering/[A-Za-z0-9_./-]+\.(json|md)\b");
 
@@ -80,6 +89,8 @@ try
     }
     if (problems.Count == 0)
         CompareDist(source, rendered, problems);
+    if (problems.Count == 0)
+        ShellCheck(source, rendered, problems);
     foreach (var problem in problems.Take(20))
         Console.Error.WriteLine("INVALID: " + problem);
     if (problems.Count > 20)
@@ -157,16 +168,18 @@ void Check(Dictionary<string, byte[]> source, List<string> problems)
         Require(catalogueText.Contains(row + "\n"), $"docs/skill-catalogue.md: missing row {row}");
     }
 
-    // Cursor model ids. Cursor runs another model without an error when it does not accept an id or one of its options, so an id has no options.
-    var cursorModels = Json(source, "base/models.json") is JsonObject { Count: 1 } table ? table["cursor"] as JsonObject : null;
-    Require(cursorModels is not null, "base/models.json: must have exactly one member, cursor, and it must be an object");
-    foreach (var (model, modelId) in cursorModels ?? [])
-    {
-        Require(model is "opus" or "sonnet" or "haiku", $"base/models.json: unknown model {model}");
-        Require(TypeOf(modelId) == "string" && plainModelId.IsMatch((string)modelId!), $"base/models.json: the Cursor id for {model} must be a plain id without options");
-        // In Cursor these select a model instead of naming one, so the agent would not be pinned.
-        Require(TypeOf(modelId) != "string" || (string)modelId! is not ("inherit" or "auto" or "fast"), $"base/models.json: the Cursor id for {model} is a keyword of Cursor, not a model id: {modelId}");
-    }
+    // Models: an order of families per tier, never an id. An id depends on the account, and Cursor runs another model without an error when it does not know one.
+    var models = Json(source, "base/models.json");
+    Require(models is JsonObject { Count: 2 } && models["tiers"] is JsonObject && models["families"] is JsonObject, "base/models.json: must have exactly the members tiers and families");
+    var families = Member(models, "families").AsObject();
+    Require(families.Select(f => f.Key).SequenceEqual(approvedFamilies.Select(f => f.Family)), $"base/models.json: families must be exactly {string.Join(", ", approvedFamilies.Select(f => f.Family))}");
+    foreach (var (name, users) in approvedFamilies)
+        Require(families[name] is not null && Strings(families, name).SequenceEqual(users), $"base/models.json: family {name} must be for exactly {string.Join(", ", users)}");
+    var tiers = Member(models, "tiers").AsObject();
+    Require(tiers.Select(t => t.Key).SequenceEqual(approvedTiers.Select(t => t.Tier)), $"base/models.json: tiers must be exactly {string.Join(", ", approvedTiers.Select(t => t.Tier))}");
+    foreach (var (tier, order, _) in approvedTiers)
+        Require(tiers[tier] is not null && Strings(tiers, tier).SequenceEqual(order), $"base/models.json: tier {tier} must be exactly {string.Join(", ", order)}");
+    Require(approvedTiers.SelectMany(t => t.Roles).ToHashSet().SetEquals(agentIds), "foundation.json: every agent needs an approved tier in scripts/build.cs");
 
     // Agents
     var roleSkills = new Dictionary<string, List<string>>();
@@ -176,8 +189,9 @@ void Check(Dictionary<string, byte[]> source, List<string> problems)
         var assigned = Strings(agent, "skills");
         roleSkills[id] = assigned;
         Require(slug.IsMatch(id) && Text(agent, "id") == id, $"agent {id}: the id differs from the file name");
-        Require(Text(agent, "model") is "opus" or "sonnet" or "haiku" or "inherit", $"agent {id}: unknown model");
-        Require(Text(agent, "model") == "inherit" || cursorModels?.ContainsKey(Text(agent, "model")) == true, $"agent {id}: base/models.json has no Cursor id for the model {Text(agent, "model")}");
+        Require(agent["model"] is null, $"agent {id}: names a model; the tier decides the order and the workspace the model");
+        var approved = approvedTiers.FirstOrDefault(t => t.Roles.Contains(id)).Tier;
+        Require(Text(agent, "tier") == approved, $"agent {id}: must be in the tier {approved}");
         Require(Text(agent, "permissionIntent") is "read-only" or "scoped" or "test-execution", $"agent {id}: unknown permissionIntent");
         Require(assigned.Count > 0 && assigned.Distinct().Count() == assigned.Count && assigned.All(core.Contains), $"agent {id}: skills must be distinct core skills");
         var tools = agent["readOnlyMcpTools"] is null ? [] : Strings(agent, "readOnlyMcpTools");
@@ -213,6 +227,7 @@ void Check(Dictionary<string, byte[]> source, List<string> problems)
                 "publish-and-revalidate", "upstream-drift", "ready-for-integration", "integrate", "verify-receipts", "close"],
             "deliver" => ["sync", "drift-review", "scope-hashes", "clean-delivery", "integrate", "verify-receipts", "close"],
             "review" => ["scope-hashes", "spec-review", "technical-review"],
+            "models" => ["availability", "propose", "approve", "apply", "verify", "human-review", "record"],
             "refresh" => ["sync-prepare", "approve", "authorize-operations", "apply", "commit", "scope-hashes", "validate"],
             _ => [],
         };
@@ -279,8 +294,8 @@ void Check(Dictionary<string, byte[]> source, List<string> problems)
         var blocks = files.Select(f => Regex.Replace(Regex.Match(Utf8(source, f), $"# {helpers}:.*?# end of {helpers}", RegexOptions.Singleline).Value, "(?m)^ +", "")).ToList();
         Require(blocks[0].Length > 0 && blocks.Distinct().Count() == 1, $"{string.Join(", ", files)}: the {helpers} differ");
     }
-    Same("manifest helpers", "BOOTSTRAP.md", "UPDATE.md", "REFRESH.md");
-    Same("write helpers", "BOOTSTRAP.md", "UPDATE.md");
+    Same("manifest helpers", "BOOTSTRAP.md", "UPDATE.md", "REFRESH.md", "REPLACE.md");
+    Same("write helpers", "BOOTSTRAP.md", "UPDATE.md", "REPLACE.md");
 }
 
 void Render(Dictionary<string, byte[]> source, SortedDictionary<string, byte[]> output)
@@ -321,12 +336,11 @@ void Render(Dictionary<string, byte[]> source, SortedDictionary<string, byte[]> 
         foreach (var provider in Strings(foundation, "providers"))
             PutText($".{provider}/skills/{skill}/SKILL.md", text);
     }
-    var cursorModels = Member(Json(source, "base/models.json"), "cursor");
     foreach (var id in Strings(foundation, "agents"))
     {
         Copy($"base/agents/{id}.json", $".engineering/agents/{id}.json");
         foreach (var provider in Strings(foundation, "providers"))
-            PutText($".{provider}/agents/gm-{id}.md", Agent(Json(source, $"base/agents/{id}.json"), provider, cursorModels));
+            PutText($".{provider}/agents/gm-{id}.md", Agent(Json(source, $"base/agents/{id}.json"), provider));
     }
     var entrypoint = Utf8(source, "base/workflow-entrypoint.md");
     foreach (var id in Strings(foundation, "workflows"))
@@ -347,14 +361,15 @@ void Render(Dictionary<string, byte[]> source, SortedDictionary<string, byte[]> 
             .Order(StringComparer.Ordinal).Select(k => $"/{k[tree.Length..]} -text\n")));
 }
 
-string Agent(JsonNode agent, string provider, JsonNode cursorModels)
+// Without a model: the workspace writes the one it chose into line 4, and the shell helpers compare the file without it.
+string Agent(JsonNode agent, string provider)
 {
     var id = Text(agent, "id");
     var intent = Text(agent, "permissionIntent");
     var lines = new List<string> { "---", $"name: gm-{id}", $"description: {Quote(Text(agent, "description"))}" };
     if (provider == "claude")
     {
-        lines.Add("model: " + Text(agent, "model"));
+        lines.Add("model: inherit");
         if (intent == "read-only")
             lines.Add("tools: " + string.Join(", ", (string[])["Read", "Grep", "Glob", .. id == "research-specialist" ? (string[])["WebSearch", "WebFetch"] : [],
                 .. agent["readOnlyMcpTools"] is null ? [] : Strings(agent, "readOnlyMcpTools")]));
@@ -365,9 +380,6 @@ string Agent(JsonNode agent, string provider, JsonNode cursorModels)
     }
     else
     {
-        // Without the line Cursor runs the agent on the main model, which is what inherit means.
-        if (Text(agent, "model") != "inherit")
-            lines.Add("model: " + Text(cursorModels, Text(agent, "model")));
         if (intent == "read-only")
             lines.Add("readonly: true");
     }
@@ -389,6 +401,20 @@ void CheckRendered(SortedDictionary<string, byte[]> output, List<string> problem
             problems.Add($"dist/{tree}.gitattributes: does not cover a managed file, expected {line}");
         foreach (var line in lines.Except(managed))
             problems.Add($"dist/{tree}.gitattributes: covers more than managed files: {line}");
+    }
+    foreach (var (path, bytes) in output.Where(f => agentFile.IsMatch(f.Key)))
+    {
+        var claude = path.StartsWith(".claude/", StringComparison.Ordinal);
+        var lines = strictUtf8.GetString(bytes).Split('\n').ToList();
+        if (lines.Count(l => l.StartsWith("model:", StringComparison.Ordinal)) != (claude ? 1 : 0) || claude && lines[3] != "model: inherit")
+            problems.Add($"dist/{path}: must be delivered without a model: {(claude ? "model: inherit as line 4 and no other model line" : "no model line")}");
+        // What a workspace does, and then what neutral() in the procedures does.
+        if (claude)
+            lines[3] = "model: some-model-1.2";
+        else
+            lines.Insert(3, "model: some-model-1.2");
+        if (Neutral(path, string.Join("\n", lines)) != strictUtf8.GetString(bytes))
+            problems.Add($"dist/{path}: does not compare equal after a workspace set its model");
     }
     foreach (var (path, bytes) in output)
     {
@@ -420,9 +446,21 @@ void CheckRendered(SortedDictionary<string, byte[]> output, List<string> problem
     }
 }
 
+// The same as neutral() in the manifest helpers.
+string Neutral(string path, string text)
+{
+    var lines = text.Split('\n').ToList();
+    if (lines.Count > 3 && modelLine.IsMatch(lines[3]))
+        if (path.StartsWith(".claude/", StringComparison.Ordinal))
+            lines[3] = "model: inherit";
+        else
+            lines.RemoveAt(3);
+    return string.Join("\n", lines);
+}
+
 byte[] Manifest(Dictionary<string, byte[]> source, SortedDictionary<string, byte[]> output)
 {
-    // One entry per line in this exact shape: BOOTSTRAP.md, UPDATE.md and REFRESH.md read it with sed.
+    // One entry per line in this exact shape: BOOTSTRAP.md, UPDATE.md, REFRESH.md and REPLACE.md read it with sed.
     var foundation = Json(source, "foundation.json");
     var text = "{\n  \"manifestVersion\": 1,\n"
         + $"  \"foundation\": {{ \"name\": {Quote(Text(foundation, "name"))}, \"version\": {Quote(Text(foundation, "version"))} }},\n"
@@ -440,6 +478,98 @@ void CompareDist(Dictionary<string, byte[]> source, SortedDictionary<string, byt
             problems.Add($"dist/{path} differs from what the sources render; run with --write");
     foreach (var path in source.Keys.Where(k => k.StartsWith("dist/", StringComparison.Ordinal) && !rendered.ContainsKey(k[5..])))
         problems.Add($"{path} is not rendered by the sources; run with --write");
+}
+
+// ---- The shell helpers of the procedures, run with bash and Git on a copy of dist in the temporary directory. No repository and no commit is needed. ----
+
+void ShellCheck(Dictionary<string, byte[]> source, SortedDictionary<string, byte[]> rendered, List<string> problems, string? only = null)
+{
+    var bash = Bash();
+    if (bash is null)
+    {
+        problems.Add("bash is missing: the shell helpers of the procedures cannot be checked. On Windows it comes with Git for Windows");
+        return;
+    }
+    // The block is the same in every procedure; Check compares them.
+    var helpers = Regex.Match(Utf8(source, "UPDATE.md"), "# manifest helpers:.*?# end of manifest helpers\n", RegexOptions.Singleline).Value;
+    var agents = rendered.Keys.Where(k => agentFile.IsMatch(k)).ToList();
+    var claude = agents.Where(a => a.StartsWith(".claude/", StringComparison.Ordinal)).ToList();
+    var cursor = agents.Except(claude).ToList();
+    var last = $"verified: {rendered.Count - 1} entries of manifest.json";
+
+    List<string> Expect(string name, string folder, IEnumerable<(string Path, Func<string, string> Edit)> edits, IEnumerable<string> expected)
+    {
+        var problems = new List<string>();
+        var temp = Directory.CreateTempSubdirectory("foundation-shell-").FullName;
+        try
+        {
+            foreach (var (path, bytes) in rendered)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(temp, path))!);
+                File.WriteAllBytes(Path.Combine(temp, path), bytes);
+            }
+            foreach (var (path, edit) in edits)
+                File.WriteAllText(Path.Combine(temp, path), edit(strictUtf8.GetString(rendered[path])), strictUtf8);
+            File.WriteAllText(Path.Combine(temp, "check.sh"), $"KEEP=\"\"\n{helpers}verify manifest.json {folder}\n");
+            var start = new ProcessStartInfo(bash, ["--noprofile", "--norc", "check.sh"]) { WorkingDirectory = temp, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+            using var run = Process.Start(start)!;
+            var errors = run.StandardError.ReadToEndAsync();
+            var said = run.StandardOutput.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.TrimEnd('\r')).Concat(errors.Result.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => "error: " + l)).ToHashSet();
+            run.WaitForExit();
+            var wanted = expected.ToHashSet();
+            foreach (var line in wanted.Except(said))
+                problems.Add($"shell helpers, {name}: did not print: {line}");
+            foreach (var line in said.Except(wanted))
+                problems.Add($"shell helpers, {name}: printed: {line}");
+            if ((run.ExitCode == 0) != wanted.Contains(last))
+                problems.Add($"shell helpers, {name}: ended with {run.ExitCode}");
+        }
+        finally { Directory.Delete(temp, recursive: true); }
+        return problems;
+    }
+    static string Insert(string text, int line, string added) { var lines = text.Split('\n').ToList(); lines.Insert(line - 1, added); return string.Join("\n", lines); }
+    static string Set(string text, int line, string value) { var lines = text.Split('\n'); lines[line - 1] = value; return string.Join("\n", lines); }
+
+    // A model on line 4 is accepted in a workspace and reported; nothing else changed.
+    var pinned = agents.ToDictionary(a => a, a => (Func<string, string>)(t => a.StartsWith(".claude/", StringComparison.Ordinal) ? Set(t, 4, "model: fable") : Insert(t, 4, "model: some-model-5-2-high")));
+    string[] chosen = [claude[0], claude[^1], cursor[0], cursor[^1]];
+    // One agent file for each kind of change, so that one run shows all of them. Each has a valid model, unless the model line is what is wrong.
+    (string Path, Func<string, string> Edit)[] broken =
+    [
+        (claude[0], t => pinned[claude[0]](t).Replace("\nPermission intent", "\nOther intent", StringComparison.Ordinal)), (cursor[0], t => pinned[cursor[0]](t).Replace("\nPermission intent", "\nOther intent", StringComparison.Ordinal)),
+        (claude[1], t => pinned[claude[1]](t) + "model: opus\n"), (cursor[1], t => Insert(pinned[cursor[1]](t), 5, "model: other")),
+        (claude[2], t => Set(t, 4, "model: \"opus\"")), (cursor[2], t => Insert(t, 4, "model: \"some-model\"")),
+        (claude[3], t => Set(t, 4, "model: opus[effort=high]")), (cursor[3], t => Insert(t, 4, "model: some-model[effort=high]")),
+        (claude[4], t => Insert(Set(t, 4, "x: y"), 5, "model: opus")), (cursor[4], t => Insert(t, 3, "model: some-model")),
+        (claude[5], t => pinned[claude[5]](t).Replace("\n", "\r\n", StringComparison.Ordinal)), (cursor[5], t => pinned[cursor[5]](t).Replace("\n", "\r\n", StringComparison.Ordinal)),
+        (claude[6], t => pinned[claude[6]](t)[..^1]), (cursor[6], t => pinned[cursor[6]](t)[..^1]),
+        (claude[7], t => Set(t, 4, "model: Opus")), (cursor[7], t => Insert(t, 4, "model: Some-Model")),
+        (".engineering/constitution.md", t => t + "x\n"),
+    ];
+    (string Name, Func<string, List<string>> Run)[] runs =
+    [
+        ("a clean tree", n => Expect(n, ".", [], [last])),
+        ("a chosen model", n => Expect(n, ".", chosen.Select(a => (a, pinned[a])), chosen.Select(a => $"model: {a} {(a.StartsWith(".claude/", StringComparison.Ordinal) ? "fable" : "some-model-5-2-high")}").Append(last))),
+        ("changed files", n => Expect(n, ".", broken, broken.Select(b => $"differs: {b.Path}"))),
+        // The foundation's own tree is compared as it is: a model there is a change.
+        ("a model in the foundation", n => Expect(n, "./", [(claude[0], pinned[claude[0]])], [$"differs: {claude[0]}"])),
+    ];
+    // Each has a folder of its own, so they run at the same time.
+    problems.AddRange(runs.Where(r => only is null || r.Name == only).AsParallel().AsOrdered().SelectMany(r => r.Run(r.Name)));
+}
+
+// On Windows the bash on the path can be the one of WSL, which has another Git and other paths: take the one next to Git.
+string? Bash()
+{
+    if (!OperatingSystem.IsWindows())
+        return (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator).Where(f => f.Length > 0).Select(f => Path.Combine(f, "bash")).FirstOrDefault(File.Exists);
+    using var git = Process.Start(new ProcessStartInfo("git", ["--exec-path"]) { RedirectStandardOutput = true, UseShellExecute = false })!;
+    var folder = new DirectoryInfo(git.StandardOutput.ReadToEnd().Trim());
+    git.WaitForExit();
+    for (var at = folder; at is not null; at = at.Parent)
+        if (File.Exists(Path.Combine(at.FullName, "bin", "bash.exe")) && File.Exists(Path.Combine(at.FullName, "cmd", "git.exe")))
+            return Path.Combine(at.FullName, "bin", "bash.exe");
+    return null;
 }
 
 // ---- Negative cases ----
@@ -498,7 +628,26 @@ int Negative(Dictionary<string, byte[]> source)
         Console.WriteLine(hit is not null ? $"fails as it should: {name}: {hit}"
             : $"NOT DETECTED: {name}: expected \"{expected}\", got {(problems.Count == 0 ? "no problem" : string.Join("; ", problems))}");
     }
-    var disk = DiskCases();
+    // Each mistake is made in the helper block of a copy and has to be seen by running it. The runs do not depend on each other.
+    (string Name, string Run, string Old, string New)[] helperMistakes =
+    [
+        ("the helpers accept any text as a model", "changed files", "s/^model: [a-z0-9][a-z0-9.-]*$/model: inherit/", "s/^model: .*$/model: inherit/"),
+        ("the helpers accept a model on any line", "changed files", "'4{/^model: [a-z0-9][a-z0-9.-]*$/d;}'", "'/^model: [a-z0-9][a-z0-9.-]*$/d'"),
+        ("the helpers do not know a chosen model", "a chosen model", "s/^model: [a-z0-9][a-z0-9.-]*$/model: inherit/", "s/^model: x$/model: inherit/"),
+        // Only there does sed drop carriage returns, so only there is the look for them needed.
+        .. OperatingSystem.IsWindows() ? [("the helpers do not look for carriage returns", "changed files", "-eq 0 ] && [ -z \"$(tail", "-ge 0 ] && [ -z \"$(tail")] : ((string, string, string, string)[])[],
+        ("the helpers never see a difference", "changed files", "else echo \"differs: $p\"", "else echo same"),
+    ];
+    var shell = helperMistakes.AsParallel().AsOrdered().Select(m =>
+    {
+        var text = Utf8(source, "UPDATE.md");
+        if (!text.Contains(m.Old, StringComparison.Ordinal))
+            throw new InvalidDataException($"{m.Name}: UPDATE.md no longer contains the text to replace");
+        var found = new List<string>();
+        ShellCheck(new Dictionary<string, byte[]>(source) { ["UPDATE.md"] = Encoding.UTF8.GetBytes(text.Replace(m.Old, m.New, StringComparison.Ordinal)) }, CheckAndRender(source, []), found, m.Run);
+        return (m.Name, Detected: found.Any(p => p.StartsWith("shell helpers", StringComparison.Ordinal)));
+    }).ToList();
+    var disk = DiskCases().Concat(shell).ToList();
     foreach (var (name, detected) in disk)
     {
         failed += detected ? 0 : 1;

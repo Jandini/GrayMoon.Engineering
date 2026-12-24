@@ -1,6 +1,6 @@
 {
   "name": "GrayMoon.Engineering",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "status": "workspace-validation-preview",
   "author": {
     "name": "Matt Janda",
@@ -32,7 +32,8 @@
     "gm-knowledge-refresh",
     "gm-engineering-evaluation",
     "gm-skill-authoring",
-    "gm-workspace-assessment"
+    "gm-workspace-assessment",
+    "gm-model-selection"
   ],
   "optionalSkills": [
     "gm-native-aot",
@@ -70,7 +71,8 @@
     "decision-review",
     "status",
     "assess",
-    "evaluate"
+    "evaluate",
+    "models"
   ],
   "providers": [
     "claude",

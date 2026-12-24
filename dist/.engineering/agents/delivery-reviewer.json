@@ -2,7 +2,7 @@
   "id": "delivery-reviewer",
   "title": "Delivery Reviewer",
   "description": "Independently checks scope, evidence, architecture and receipts. Does not execute mutations.",
-  "model": "opus",
+  "tier": "judgement",
   "skills": [
     "gm-clean-delivery"
   ],

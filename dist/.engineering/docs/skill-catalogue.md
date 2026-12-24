@@ -1,6 +1,6 @@
 # Skill ownership and composition
 
-There are 28 capability skills (25 core and 3 conditional). Each owns one output, defined in skill-ownership.json; a workflow entrypoint is not a capability skill. Conditional skills are installed everywhere and used only when the profile lists them. Workflow entrypoints use the workflow names. The same capability may serve multiple roles, but only one skill owns that responsibility.
+There are 29 capability skills (26 core and 3 conditional). Each owns one output, defined in skill-ownership.json; a workflow entrypoint is not a capability skill. Conditional skills are installed everywhere and used only when the profile lists them. Workflow entrypoints use the workflow names. The same capability may serve multiple roles, but only one skill owns that responsibility.
 
 | Capability | Owns | Selection |
 |---|---|---|
@@ -29,6 +29,7 @@ There are 28 capability skills (25 core and 3 conditional). Each owns one output
 | gm-engineering-evaluation | evaluation report | Core |
 | gm-workspace-assessment | evidence-backed assessment and improvement backlog | Core |
 | gm-skill-authoring | skill proposal | Core |
+| gm-model-selection | model choice and check | Core |
 | gm-native-aot | AOT evidence | Conditional |
 | gm-dotnet11 | version-specific compatibility guidance | Conditional |
 | gm-tracker | tracker reference/receipt | Conditional |

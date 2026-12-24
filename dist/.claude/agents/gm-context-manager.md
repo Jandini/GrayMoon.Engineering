@@ -1,7 +1,7 @@
 ---
 name: gm-context-manager
 description: "Retrieves missing context and produces compact handoff packets; no source edits."
-model: sonnet
+model: inherit
 tools: Read, Grep, Glob, mcp__graymoon__gm_workspace_status, mcp__codegraph__codegraph_explore
 skills:
   - gm-context

@@ -1,7 +1,6 @@
 ---
 name: gm-explorer
 description: "Returns source-linked inventory and architecture domains; reports graph coverage and gaps."
-model: claude-sonnet-5.6
 readonly: true
 ---
 

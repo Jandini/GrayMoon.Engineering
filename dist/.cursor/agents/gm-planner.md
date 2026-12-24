@@ -1,7 +1,6 @@
 ---
 name: gm-planner
 description: "Produces dependency DAG, ownership and cross-feature conflict disposition. Does not execute tasks."
-model: claude-sonnet-5.6
 readonly: true
 ---
 

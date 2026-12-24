@@ -1,7 +1,7 @@
 ---
 name: gm-{{specialist-id}}
 description: "{{when to use it}}"
-model: {{opus, sonnet, haiku, inherit or another model Claude accepts}}
+model: {{the model of this specialist under models.claude in .engineering/profile.json}}
 tools: {{the tools line of .claude/agents/gm-{{base-role}}.md, plus exact read-only MCP tool names; leave the line out when the base role has none}}
 skills:
   - {{each skill of the base role}}

@@ -1,7 +1,6 @@
 ---
 name: gm-research-specialist
 description: "Investigates exact external SDK/library versions, official sources and compatibility; no installs."
-model: claude-opus-5.6
 readonly: true
 ---
 

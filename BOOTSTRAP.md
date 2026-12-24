@@ -2,11 +2,11 @@
 
 Work from the root of the target GrayMoon workspace: the folder with graymoon.json, an independent Git repository. Do it in a GrayMoon Feature, so that the result is one reviewable change. This checkout is a temporary reference; when its folder has another name, find it by repository identity in graymoon.json or through GrayMoon MCP and use that name below.
 
-Nothing from the foundation runs in the workspace. Provisioning copies the tree in `dist/` and checks it with Git. Git is the only tool needed; the commands below are for its shell (on Windows, Git Bash).
+Nothing from the foundation runs in the workspace. Provisioning copies the tree in `dist/` and checks it with Git. Git is the only tool the commands below need; they are for its shell (on Windows, Git Bash). Choosing the models also asks each client which models it offers.
 
 Paths in this document that start with `base/`, `bootstrap/`, `docs/`, `templates/` or `dist/` are in the foundation folder. Paths that start with `.engineering/`, `.claude/`, `.cursor/` or `.graymoon/` are in the workspace.
 
-This procedure does not cover a workspace that the retired utility provisioned (it has `.engineering/` files but no `.engineering/manifest.json`): that one needs a one-off replacement of the old files on a Feature.
+This procedure is for a workspace without an installation. With `.engineering/manifest.json` use UPDATE.md. With `.engineering/` files but no manifest, from an earlier foundation, use REPLACE.md.
 
 Never create .gitmodules or gitlinks, and never turn repositories into submodules. During discovery change nothing: no product source, no commit, no permission change, no document removed.
 
@@ -22,7 +22,9 @@ Never create .gitmodules or gitlinks, and never turn repositories into submodule
 
 Copy templates/profile.json and templates/workspace-assessment.json to the ignored `.graymoon/` folder of the workspace and fill them in there, as docs/profile.md describes. Record the version and the Git revision of this foundation checkout in `foundation`.
 
-Show the person: the profile and the assessment with their `git hash-object` hashes, the paths that will be created (section 3, step 1), the specialist agents and agent overrides you intend to write, coverage gaps, the proposed disposition of documents and instruction files, open decisions, and the Git policy recommendation.
+Choose the models with base/skills/gm-model-selection/SKILL.md, up to its proposal: find out which models each client offers, and fill in `models` and `modelExclusions`. Its `.engineering/models.json` and `.engineering/agents/` are base/models.json and base/agents/ here.
+
+Show the person: the profile and the assessment with their `git hash-object` hashes, the paths that will be created (section 3, step 1), the proposed model of each agent and specialist with the reason where it is not the first choice, the specialist agents and agent overrides you intend to write, coverage gaps, the proposed disposition of documents and instruction files, open decisions, and the Git policy recommendation.
 
 Stop until the person approves. The approval covers the files in sections 3 and 4 and nothing else: no commit, no change to existing files.
 
@@ -35,7 +37,7 @@ F=GrayMoon.Engineering
 KEEP=""
 NEW="$F/dist/manifest.json"
 MADE=.graymoon/engineering-created.txt
-# manifest helpers: the same block in BOOTSTRAP.md, UPDATE.md and REFRESH.md
+# manifest helpers: the same block in BOOTSTRAP.md, UPDATE.md, REFRESH.md and REPLACE.md
 # usable entries as "hash path"; anything outside the three folders is refused
 list() { sed -n 's/^    "\([^"]*\)": "\([0-9a-f]\{40\}\)",\{0,1\}$/\2 \1/p' "$1" | while read -r h p; do
   case "$p" in
@@ -52,16 +54,35 @@ keepok() { bad=$(printf '%s\n' "$KEEP" | tr ' ' '\n' | grep -v '^$' | grep -vE '
 kept() { case " $KEEP " in *" $1 "*) return 0;; *) return 1;; esac; }
 # a folder on the way to $1 is a link
 linked() { d=$1; while [ "$d" != "${d%/*}" ]; do d=${d%/*}; if [ -L "$d" ]; then return 0; fi; done; return 1; }
-# verify MANIFEST FOLDER: succeeds only when every entry was checked and none differs
+# hashes FOLDER OPTION: for each "x path" read, print "x hash path" with the hash of FOLDER/path; one Git process for all of them
+hashes() { in=$(cat); if [ -z "$in" ]; then return 0; fi
+  { printf '%s\n' "$in" | while read -r h p; do case "$1" in .) echo "$p";; *) echo "$1/$p";; esac; done | git hash-object $2 --stdin-paths; echo; printf '%s\n' "$in"; } |
+    awk '!b && $0 == "" { b = 1; next } !b { a[++n] = $0; next } { i++; print $1, (i in a ? a[i] : "-"), substr($0, length($1) + 2) }'; }
+# neutral PATH: an agent file on standard input as it was delivered, without the model the workspace chose: line 4 only, and only a plain id
+neutral() { case "$1" in
+  .claude/agents/gm-*.md) sed '4s/^model: [a-z0-9][a-z0-9.-]*$/model: inherit/';;
+  .cursor/agents/gm-*.md) sed '4{/^model: [a-z0-9][a-z0-9.-]*$/d;}';;
+  *) return 1;; esac; }
+# pinned HASH PATH: the file is the delivered agent apart from its model; carriage returns and the last newline are looked at first, because some sed drop the one and add the other
+pinned() { case "$2" in .claude/agents/gm-*.md|.cursor/agents/gm-*.md) ;; *) return 1;; esac
+  [ "$(($(tr -cd '\r' < "$2" | wc -c)))" -eq 0 ] && [ -z "$(tail -c 1 "$2")" ] && [ "$(neutral "$2" < "$2" | git hash-object --stdin)" = "$1" ]; }
+# verify MANIFEST FOLDER: succeeds only when every entry was checked and none differs; in the workspace it prints the model an agent was given
 verify() { keepok && whole "$1" || return 1
-  list "$1" | { ok=0; while read -r h p; do
+  todo=$(list "$1" | while read -r h p; do
     if [ "$2" = . ] && kept "$p"; then echo "kept: $p"
-    elif [ -L "$2/$p" ] || linked "$2/$p"; then echo "link: $p"; ok=1
-    elif [ ! -f "$2/$p" ]; then echo "missing: $p"; ok=1
-    elif [ "$(git hash-object --no-filters "$2/$p")" != "$h" ]; then echo "differs: $p"; ok=1; fi; done
-    [ "$ok" = 0 ]; } && echo "verified: $c entries of $1"; }
+    elif [ -L "$2/$p" ] || linked "$2/$p"; then echo "link: $p"
+    elif [ ! -f "$2/$p" ]; then echo "missing: $p"
+    else echo "$h $p"; fi; done)
+  said=$(printf '%s\n' "$todo" | grep -E '^(kept|link|missing): '; printf '%s\n' "$todo" | grep -vE '^((kept|link|missing): |$)' | hashes "$2" --no-filters | while read -r h a p; do
+    if [ "$a" = "$h" ]; then echo same
+    elif [ "$2" = . ] && pinned "$h" "$p"; then echo "model: $p $(sed -n '4s/^model: //p' "$p")"
+    else echo "differs: $p"; fi; done)
+  printf '%s\n' "$said" | grep -vE '^(same)?$'
+  if printf '%s\n' "$said" | grep -qE '^(link|missing|differs): '; then return 1; fi
+  if [ "$(($(printf '%s\n' "$said" | wc -l)))" -ne "$c" ]; then echo "not every entry of $1 was checked"; return 1; fi
+  echo "verified: $c entries of $1"; }
 # end of manifest helpers
-# write helpers: the same block in BOOTSTRAP.md and UPDATE.md
+# write helpers: the same block in BOOTSTRAP.md, UPDATE.md and REPLACE.md
 # create FILE PATH: the shell creates the target itself and refuses an existing one
 create() { if linked "$2"; then return 1; fi
   mkdir -p "${2%/*}" && ( set -C; cat "$1" > "$2" ) 2>/dev/null; }
@@ -136,9 +157,10 @@ These are not in the manifest, and the workspace owns them:
 
 - `.engineering/profile.json` and `.engineering/workspace-assessment.json`, the approved files from `.graymoon/`. Hash both again with `git hash-object` and compare with the hashes the person approved; when one differs, stop and get the new content approved. Copy only when the target does not exist;
 - one file per provider for each specialist, from `.engineering/templates/agents/`;
-- a workspace skill where the profile lists one (docs/profile.md).
+- a workspace skill where the profile lists one (docs/profile.md);
+- the model line of each agent, from `models` in the approved profile, as gm-model-selection describes under Apply. It is line 4 of a delivered agent file and the only line a workspace may set there.
 
-A managed file is never edited. The one exception is an agent file the profile names in `agentOverrides`, for a model or a tool list: from then on the workspace owns it.
+A managed file is never edited. Apart from the model line, the one exception is an agent file the profile names in `agentOverrides`, for a tool list or a skill: from then on the workspace owns it.
 
 The reviewers are read-only and have no shell. They cannot compute hashes or diffs: the test engineer writes that evidence and must not be the implementer (docs/work-items.md). Ask the person, or read the client's MCP configuration, for two servers and their names:
 
@@ -148,9 +170,9 @@ The reviewers are read-only and have no shell. They cannot compute hashes or dif
 What a delivered agent file carries differs per client:
 
 - **Claude**: the `tools` line names these tools for servers registered as `graymoon` and `codegraph`. When the client uses other names, override the agent files with the right ones. A specialist reviewer needs the same tools as its base role.
-- **Cursor**: the file carries the instructions, the model id from `.engineering/models.json` for the model of the role, and `readonly: true` for a read-only role. It names no tool, and it does not limit the test engineer. In section 5 a person checks which model Cursor really runs. Which MCP tools an agent may call is set in Cursor: check there that the reviewers can call the two GrayMoon tools.
+- **Cursor**: the file carries the instructions and `readonly: true` for a read-only role. It names no tool, and it does not limit the test engineer. Which MCP tools an agent may call is set in Cursor: check there that the reviewers can call the two GrayMoon tools.
 
-Then set KEEP to the paths in `agentOverrides`, separated by spaces, and run the verification of step 4 again. Besides `verified` it prints only `kept:` lines, for exactly those paths.
+Then set KEEP to the paths in `agentOverrides`, separated by spaces, and run the verification of step 4 again. Besides `verified` it prints only `kept:` lines, for exactly those paths, and `model:` lines, which must agree with `models` in the profile.
 
 Existing AGENTS.md, CLAUDE.md, rules and skills stay as they are. Propose a short reference to .engineering/INSTRUCTIONS.md; adding it, and every migration of instructions or documents, is separate approved work.
 
@@ -158,16 +180,6 @@ Existing AGENTS.md, CLAUDE.md, rules and skills stay as they are. Propose a shor
 
 Review the result with the person. Every file is new, so `git diff` shows nothing: `git status --short` lists them, step 1 lists those that come from the foundation, and the rest are the workspace's own files, which the person reads in full. Commit through GrayMoon only when the person asks for it (docs/git-autonomy.md). Start the client in the root of the Feature, where the new files are, and go through docs/acceptance.md. In the workspace's main checkout they work only after the merge. The person removes the foundation checkout when the workspace has been shown to work without it.
 
-**Check the Cursor models**, when `providers` in the profile has cursor. Cursor may run an agent on another model without an error when it does not accept the id, so a person has to look. Ask the person to do the following in Cursor, and wait for the answer:
-
-- Start Cursor in the root of the Feature that holds the new, still uncommitted files. Started in the main checkout, Cursor reads the old agent files, or none.
-- Start one agent for each id in `.engineering/models.json`: a base agent that is not in `agentOverrides` and has that id in the `model:` line of its file in `.cursor/agents/`, for example gm-architect and gm-developer. Start also every specialist and every agent in `agentOverrides` whose Cursor file has a `model:` line, because those ids are written by hand.
-- For each of them, read in the Cursor interface which model ran, and compare it with the `model:` line of its file. What an agent says about its own model does not count as evidence.
-
-Record one outcome for each agent, and report all of them, agent by agent, to the person at hand-over, when you review the result together:
-
-- **The expected model ran.** Only the person's answer from the Cursor interface gives this outcome.
-- **Another model ran.** Report the agent, the id in its file and the model that ran, and do not continue as if the id worked.
-- **Not checked**, for example because this procedure runs in another client, the person did not look, or no agent uses an id of the table. Name the agents and ids that were not checked. Never skip this silently and never count it as passed.
+**Check the models** with the person, in every client of `providers`, as gm-model-selection describes under Check. Record one outcome for each agent in `modelCheck` and report all of them, agent by agent, at hand-over. An agent nobody checked is not checked; never count it as passed.
 
 Keep unresolved decisions visible. A check in the foundation's own repository says nothing about this workspace.

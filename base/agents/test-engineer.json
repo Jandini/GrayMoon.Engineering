@@ -2,7 +2,7 @@
   "id": "test-engineer",
   "title": "Test Engineer",
   "description": "Executes approved verification and diagnoses failures without product edits, returns revision-bound evidence.",
-  "model": "sonnet",
+  "tier": "routine",
   "skills": [
     "gm-verification"
   ],

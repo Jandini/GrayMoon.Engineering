@@ -2,7 +2,7 @@
 
 Add the foundation checkout again as a temporary reference and work in a GrayMoon Feature. Features that are already open keep the profile of the commit they branched from. The update compares with the installed manifest, copies, and leaves a diff to review. Git is the only tool; the commands are for its shell (on Windows, Git Bash), from the workspace root.
 
-This procedure does not cover a workspace that the retired utility provisioned (it has `.engineering/` files but no `.engineering/manifest.json`): that one needs a one-off replacement of the old files on a Feature.
+A workspace that has `.engineering/` files but no `.engineering/manifest.json` has an earlier installation that this procedure cannot compare. Follow REPLACE.md of the foundation checkout first.
 
 Set the foundation folder, put the paths of `agentOverrides` from .engineering/profile.json in KEEP, separated by spaces, and define the helpers. Repeat this block when a new shell starts.
 
@@ -12,7 +12,7 @@ KEEP=""
 NEW="$F/dist/manifest.json"
 OLD=.engineering/manifest.json
 MADE=.graymoon/engineering-created.txt
-# manifest helpers: the same block in BOOTSTRAP.md, UPDATE.md and REFRESH.md
+# manifest helpers: the same block in BOOTSTRAP.md, UPDATE.md, REFRESH.md and REPLACE.md
 # usable entries as "hash path"; anything outside the three folders is refused
 list() { sed -n 's/^    "\([^"]*\)": "\([0-9a-f]\{40\}\)",\{0,1\}$/\2 \1/p' "$1" | while read -r h p; do
   case "$p" in
@@ -29,16 +29,35 @@ keepok() { bad=$(printf '%s\n' "$KEEP" | tr ' ' '\n' | grep -v '^$' | grep -vE '
 kept() { case " $KEEP " in *" $1 "*) return 0;; *) return 1;; esac; }
 # a folder on the way to $1 is a link
 linked() { d=$1; while [ "$d" != "${d%/*}" ]; do d=${d%/*}; if [ -L "$d" ]; then return 0; fi; done; return 1; }
-# verify MANIFEST FOLDER: succeeds only when every entry was checked and none differs
+# hashes FOLDER OPTION: for each "x path" read, print "x hash path" with the hash of FOLDER/path; one Git process for all of them
+hashes() { in=$(cat); if [ -z "$in" ]; then return 0; fi
+  { printf '%s\n' "$in" | while read -r h p; do case "$1" in .) echo "$p";; *) echo "$1/$p";; esac; done | git hash-object $2 --stdin-paths; echo; printf '%s\n' "$in"; } |
+    awk '!b && $0 == "" { b = 1; next } !b { a[++n] = $0; next } { i++; print $1, (i in a ? a[i] : "-"), substr($0, length($1) + 2) }'; }
+# neutral PATH: an agent file on standard input as it was delivered, without the model the workspace chose: line 4 only, and only a plain id
+neutral() { case "$1" in
+  .claude/agents/gm-*.md) sed '4s/^model: [a-z0-9][a-z0-9.-]*$/model: inherit/';;
+  .cursor/agents/gm-*.md) sed '4{/^model: [a-z0-9][a-z0-9.-]*$/d;}';;
+  *) return 1;; esac; }
+# pinned HASH PATH: the file is the delivered agent apart from its model; carriage returns and the last newline are looked at first, because some sed drop the one and add the other
+pinned() { case "$2" in .claude/agents/gm-*.md|.cursor/agents/gm-*.md) ;; *) return 1;; esac
+  [ "$(($(tr -cd '\r' < "$2" | wc -c)))" -eq 0 ] && [ -z "$(tail -c 1 "$2")" ] && [ "$(neutral "$2" < "$2" | git hash-object --stdin)" = "$1" ]; }
+# verify MANIFEST FOLDER: succeeds only when every entry was checked and none differs; in the workspace it prints the model an agent was given
 verify() { keepok && whole "$1" || return 1
-  list "$1" | { ok=0; while read -r h p; do
+  todo=$(list "$1" | while read -r h p; do
     if [ "$2" = . ] && kept "$p"; then echo "kept: $p"
-    elif [ -L "$2/$p" ] || linked "$2/$p"; then echo "link: $p"; ok=1
-    elif [ ! -f "$2/$p" ]; then echo "missing: $p"; ok=1
-    elif [ "$(git hash-object --no-filters "$2/$p")" != "$h" ]; then echo "differs: $p"; ok=1; fi; done
-    [ "$ok" = 0 ]; } && echo "verified: $c entries of $1"; }
+    elif [ -L "$2/$p" ] || linked "$2/$p"; then echo "link: $p"
+    elif [ ! -f "$2/$p" ]; then echo "missing: $p"
+    else echo "$h $p"; fi; done)
+  said=$(printf '%s\n' "$todo" | grep -E '^(kept|link|missing): '; printf '%s\n' "$todo" | grep -vE '^((kept|link|missing): |$)' | hashes "$2" --no-filters | while read -r h a p; do
+    if [ "$a" = "$h" ]; then echo same
+    elif [ "$2" = . ] && pinned "$h" "$p"; then echo "model: $p $(sed -n '4s/^model: //p' "$p")"
+    else echo "differs: $p"; fi; done)
+  printf '%s\n' "$said" | grep -vE '^(same)?$'
+  if printf '%s\n' "$said" | grep -qE '^(link|missing|differs): '; then return 1; fi
+  if [ "$(($(printf '%s\n' "$said" | wc -l)))" -ne "$c" ]; then echo "not every entry of $1 was checked"; return 1; fi
+  echo "verified: $c entries of $1"; }
 # end of manifest helpers
-# write helpers: the same block in BOOTSTRAP.md and UPDATE.md
+# write helpers: the same block in BOOTSTRAP.md, UPDATE.md and REPLACE.md
 # create FILE PATH: the shell creates the target itself and refuses an existing one
 create() { if linked "$2"; then return 1; fi
   mkdir -p "${2%/*}" && ( set -C; cat "$1" > "$2" ) 2>/dev/null; }
@@ -48,32 +67,30 @@ undo() { if [ ! -e "$2" ] && [ ! -L "$2" ]; then return 0; fi
   rm "$2" && echo "removed: $2"; }
 # end of write helpers
 has() { grep -qF "    \"$2\": \"" "$1"; }
-# every installed file is committed as the manifest lists it, so Git can bring it back
-committed() { nl='
-'
+# every installed file is committed as it is now, with the model an agent was given, so Git can bring it back
+committed() { nl=$(printf '\n.'); nl=${nl%.}
   head="$nl$(git ls-tree -r HEAD -- .claude .cursor .engineering | cut -d' ' -f3- | tr '\t' ' ')$nl"
-  { list "$OLD"; echo "$(git hash-object --no-filters "$OLD") $OLD"; } | { ok=0; while read -r h p; do
-    if kept "$p"; then continue; fi
-    case "$head" in *"$nl$h $p$nl"*) ;; *) echo "not committed: $p"; ok=1;; esac; done; [ "$ok" = 0 ]; }; }
+  { list "$OLD"; echo "- $OLD"; } | while read -r h p; do if ! kept "$p"; then echo "$h $p"; fi; done | hashes . --no-filters | { ok=0; while read -r h a p; do
+    case "$head" in *"$nl$a $p$nl"*) ;; *) echo "not committed: $p"; ok=1;; esac; done; [ "$ok" = 0 ]; }; }
 # no path that is new in the foundation exists here
 free() { list "$NEW" | { ok=0; while read -r h p; do
     if ! has "$OLD" "$p" && { [ -e "$p" ] || [ -L "$p" ] || linked "$p"; }; then echo "exists: $p"; ok=1; fi; done; [ "$ok" = 0 ]; }; }
 ready() { verify "$OLD" . && verify "$NEW" "$F/dist" && committed && free; }
 ```
 
-1. **Check everything before writing.** It ends with `ready`; `kept:` lines and two `verified` lines may come before it. Without that word stop, write nothing and report what it printed.
+1. **Check everything before writing.** It ends with `ready`; `kept:` lines, `model:` lines (the model an agent was given) and two `verified` lines may come before it. Without that word stop, write nothing and report what it printed.
 
    ```sh
    ready && echo ready
    ```
 
    - `unusable manifest` or `refused path`: that manifest is damaged or was changed.
-   - `differs`, `missing` or `link` in the installed tree: someone changed a managed file. Show the person the difference and settle it first. In the new checkout: get a clean one.
+   - `differs`, `missing` or `link` in the installed tree: someone changed a managed file. The one change a workspace may make is a plain model id in line 4 of an agent file. Show the person the difference and settle it first. In the new checkout: get a clean one.
    - `not an agent override`: KEEP may name only the agent files of the profile's agentOverrides.
    - `not committed`: the installed state could not be brought back after an interruption. Get it committed first.
    - `exists`: a path that is new in the foundation belongs to the workspace here.
 
-2. **Show the plan and ask.** Read what changed in the formats and get the person's approval. Nothing has been written so far.
+2. **Show the plan and ask.** Get the person's approval. An agent file that is replaced loses its model line here and gets it back in step 6. Nothing has been written so far.
 
    ```sh
    if whole "$OLD" && whole "$NEW"; then
@@ -100,32 +117,24 @@ ready() { verify "$OLD" . && verify "$NEW" "$F/dist" && committed && free; }
      list "$OLD" | ( while read -r h p; do
        if has "$NEW" "$p"; then continue; fi
        if kept "$p"; then echo "kept: $p"; continue; fi
-       if [ "$(git hash-object --no-filters "$p")" != "$h" ]; then echo "stopped, changed: $p"; exit 1; fi
+       if [ "$(git hash-object --no-filters "$p")" != "$h" ] && ! pinned "$h" "$p"; then echo "stopped, changed: $p"; exit 1; fi
        echo "remove $p" >> "$MADE" && rm "$p" || { echo "stopped, failed: $p"; exit 1; }
      done ) &&
      echo "replace $OLD" >> "$MADE" && cp "$NEW" "$OLD" && rm "$MADE" && echo updated
    else echo "nothing written"; fi
    ```
 
-4. **Verify.** Only `kept:` lines and `verified` may appear.
+4. **Verify.** Only `kept:` lines, `model:` lines and `verified` may appear.
 
    ```sh
    verify "$OLD" .
    ```
 
-5. **Bring the workspace's own files along.** Record the new version and revision in `foundation` of profile.json. Compare each kept agent with the new one (`git diff --no-index "$F/dist/<path>" <path>`) and each specialist with its base role, and adjust them by hand. Then compare the `model:` line in the Cursor file of each specialist with the model its Claude file names. When `.engineering/models.json` has an id for that model, add the line where it is missing and correct it where the id differs. When the Claude file names inherit, remove the line. When the table has no entry for the model, keep the id the workspace chose; when the line is missing, ask the person which id to use and do not invent one. Check profile.json against its schema.
+5. **Bring the workspace's own files along.** Record the new version and revision in `foundation` of profile.json. Compare each kept agent with the new one (`git diff --no-index "$F/dist/<path>" <path>`) and each specialist with its base role, and adjust instructions, tools and skills by hand. Check profile.json against its schema.
 
-6. **Check the Cursor models**, when `providers` in the profile has cursor. Cursor may run an agent on another model without an error when it does not accept the id, so a person has to look. Ask the person to do the following in Cursor, and wait for the answer:
+   From profile version 2 (foundation 0.2.0) to 3: set `profileVersion` to 3 and add `models`, `modelExclusions` and `modelCheck`; step 6 fills them. A model is no longer a reason for an override: when a kept agent differs from the new file only in its model line, take the new file, remove the entry from agentOverrides and KEEP, and give the agent its model in step 6.
 
-   - Start Cursor in the root of the Feature that holds the new, still uncommitted files. Started in the main checkout, Cursor reads the old agent files, or none.
-   - Start one agent for each id in `.engineering/models.json`: a base agent that is not in `agentOverrides` and has that id in the `model:` line of its file in `.cursor/agents/`, for example gm-architect and gm-developer. Start also every specialist and every agent in `agentOverrides` whose Cursor file has a `model:` line, because those ids are written by hand.
-   - For each of them, read in the Cursor interface which model ran, and compare it with the `model:` line of its file. What an agent says about its own model does not count as evidence.
-
-   Record one outcome for each agent, and report all of them, agent by agent, to the person at hand-over, when you review the result together:
-
-   - **The expected model ran.** Only the person's answer from the Cursor interface gives this outcome.
-   - **Another model ran.** Report the agent, the id in its file and the model that ran, and do not continue as if the id worked.
-   - **Not checked**, for example because this procedure runs in another client, the person did not look, or no agent uses an id of the table. Name the agents and ids that were not checked. Never skip this silently and never count it as passed.
+6. **Choose and check the models.** Follow the installed skill gm-model-selection (`.claude/skills/gm-model-selection/SKILL.md` or `.cursor/skills/gm-model-selection/SKILL.md`). It finds out which models each client in `providers` offers now, proposes the highest available one of each role's order, waits for the person's approval, and writes `models` in profile.json and the model line of every agent and specialist, also of those step 3 replaced. When the approved choice is still available, propose it unchanged. Then run step 4 again: each `model:` line it prints must be the one in profile.json. The skill ends with a check by the person of the model that really ran; report one outcome for each agent.
 
 7. **Review the diff** with the person: `git diff` for the replaced and removed files, and the new files that `git status --short` lists. Test the clients (.engineering/docs/acceptance.md), and commit through GrayMoon when the person asks for it. The person removes the foundation checkout.
 

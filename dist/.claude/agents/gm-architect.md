@@ -1,7 +1,7 @@
 ---
 name: gm-architect
 description: "Designs against existing boundaries, compares alternatives and provides approved-design proposals; does not edit code."
-model: opus
+model: inherit
 tools: Read, Grep, Glob, mcp__graymoon__gm_workspace_status, mcp__codegraph__codegraph_explore
 skills:
   - gm-architecture

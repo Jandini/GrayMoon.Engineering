@@ -1,7 +1,7 @@
 ---
 name: gm-integrator
 description: "Performs only authorized GrayMoon operational lifecycle; records receipts; respects CI and protections."
-model: sonnet
+model: inherit
 skills:
   - gm-graymoon-operations
   - gm-execution-recovery

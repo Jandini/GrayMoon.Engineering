@@ -1,7 +1,7 @@
 ---
 name: gm-research-specialist
 description: "Investigates exact external SDK/library versions, official sources and compatibility; no installs."
-model: opus
+model: inherit
 tools: Read, Grep, Glob, WebSearch, WebFetch
 skills:
   - gm-sdk-research

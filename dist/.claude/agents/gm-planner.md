@@ -1,7 +1,7 @@
 ---
 name: gm-planner
 description: "Produces dependency DAG, ownership and cross-feature conflict disposition. Does not execute tasks."
-model: sonnet
+model: inherit
 tools: Read, Grep, Glob, mcp__graymoon__gm_workspace_status, mcp__codegraph__codegraph_explore
 skills:
   - gm-planning

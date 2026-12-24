@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Workspace profile, version 2",
+  "title": "Workspace profile, version 3",
   "$comment": "Workspace-owned. Meaning of each field: docs/profile.md.",
   "type": "object",
   "additionalProperties": false,
@@ -15,6 +15,9 @@
     "customSkills",
     "specializations",
     "agentOverrides",
+    "models",
+    "modelExclusions",
+    "modelCheck",
     "workflowExtensions",
     "instructionMigration",
     "analysis",
@@ -22,7 +25,7 @@
   ],
   "properties": {
     "profileVersion": {
-      "const": 2
+      "const": 3
     },
     "foundation": {
       "type": "object",
@@ -267,6 +270,58 @@
         }
       }
     },
+    "models": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "claude": {
+          "$ref": "#/$defs/models"
+        },
+        "cursor": {
+          "$ref": "#/$defs/models"
+        }
+      }
+    },
+    "modelExclusions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "client",
+          "family",
+          "reason"
+        ],
+        "properties": {
+          "client": {
+            "enum": [
+              "claude",
+              "cursor"
+            ]
+          },
+          "family": {
+            "type": "string",
+            "pattern": "^[a-z]+$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "modelCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "claude": {
+          "$ref": "#/$defs/modelCheck"
+        },
+        "cursor": {
+          "$ref": "#/$defs/modelCheck"
+        }
+      }
+    },
     "workflowExtensions": {
       "type": "array",
       "items": {
@@ -411,6 +466,72 @@
     },
     "autonomyPolicy": {
       "$ref": "autonomy-policy.schema.json"
+    }
+  },
+  "$defs": {
+    "models": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "pattern": "^(?!(?:auto|fast)$)[a-z0-9][a-z0-9.-]*$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "modelCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "date",
+        "agents"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "client-command",
+            "person"
+          ]
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "agents": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "outcome": {
+                "enum": [
+                  "expected-ran",
+                  "another-ran",
+                  "not-checked"
+                ]
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

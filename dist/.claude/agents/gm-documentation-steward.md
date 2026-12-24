@@ -1,7 +1,7 @@
 ---
 name: gm-documentation-steward
 description: "Updates only assigned architecture, decisions and document dispositions; not application code."
-model: sonnet
+model: inherit
 skills:
   - gm-documentation
   - gm-architecture

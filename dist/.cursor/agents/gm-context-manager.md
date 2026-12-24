@@ -1,7 +1,6 @@
 ---
 name: gm-context-manager
 description: "Retrieves missing context and produces compact handoff packets; no source edits."
-model: claude-sonnet-5.6
 readonly: true
 ---
 

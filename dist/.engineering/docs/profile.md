@@ -2,7 +2,7 @@
 
 `.engineering/profile.json` holds the choices of one workspace. It is workspace-owned and written by hand from `.engineering/templates/profile.json`, against `.engineering/schemas/profile.schema.json`. The reviewer checks it; no code does. A person approves it. It grants no permission.
 
-Managed files (listed in `.engineering/manifest.json`) are the same in every workspace and never edited there. Everything specific is in the profile and in workspace-owned files.
+Managed files (listed in `.engineering/manifest.json`) are the same in every workspace and never edited there, apart from the model line of an agent file. Everything specific is in the profile and in workspace-owned files.
 
 | Field | Content |
 |---|---|
@@ -15,6 +15,9 @@ Managed files (listed in `.engineering/manifest.json`) are the same in every wor
 | customSkills | Workspace skills: id (`workspace-*`), responsibility, domain, output, evidence |
 | specializations | Specialist agents: id, base role, additional skills, activation, gates, evidence |
 | agentOverrides | Base agent files the workspace has taken over, each with a reason |
+| models | Per client, the model chosen for each agent and specialist; `reason` when it is not the first family of its tier |
+| modelExclusions | Model families this workspace does not use in a client, each with a reason |
+| modelCheck | Per client: where the list of models came from, the date, and for each agent whether a person saw the expected model run |
 | workflowExtensions | Additional workflow steps |
 | instructionMigration | One disposition per existing instruction file |
 | analysis | What was covered, what is missing, whether the audits were reviewed |
@@ -24,13 +27,19 @@ The assessment is its own file, `.engineering/workspace-assessment.json`: see wo
 
 Set analysis.status to reviewed only after the repositories were analysed and the result was reviewed. List every repository in coverage, and what could not be seen in gaps.
 
+## Models
+
+The foundation orders model families per role and names no model id: `.engineering/models.json` has the tiers and `tier` in `.engineering/agents/<id>.json` puts a role in one. An agent file is delivered without a model: `model: inherit` for Claude, no line for Cursor. The workspace chooses from what its clients offer, with the skill gm-model-selection, at installation, at every update and whenever a person runs /gm-models. `models` lists every base agent and specialist for each client in `providers`; line 4 of the agent file repeats the model. That line is the only one a workspace may set in a managed file: verification accepts a plain id there and prints it, and reports any other change as `differs`. The choice is committed, so it is the same for everybody who works in the workspace.
+
+A fallback is chosen when the files are written. What a client does later with a model it cannot run is its own behaviour, so a person checks which model ran and modelCheck records it.
+
 ## Specialist agents
 
-A specialist is a base role with more knowledge, never with more permission. Write `.claude/agents/gm-<id>.md` and `.cursor/agents/gm-<id>.md` from the templates in `.engineering/templates/agents/`, copying the instructions, tools line and permission intent of the base role. The Claude file names the model of the specialist: opus, sonnet, haiku, inherit or another model Claude accepts. The `model:` line of the Cursor file follows from it: the id that `.engineering/models.json` has for that model; no line for inherit; and when the table has no entry for the model, an id the workspace chooses, verified with the client first. A person confirms every id in the check of the Cursor models at installation and update (`.engineering/UPDATE.md`). The id of a specialist is not the id of a base role. Record it in specializations; the file holds the instructions, the profile holds why it exists and which gates it owns. Every skill in optionalSkills except gm-tracker needs a specialist that has it.
+A specialist is a base role with more knowledge, never with more permission. Write `.claude/agents/gm-<id>.md` and `.cursor/agents/gm-<id>.md` from the templates in `.engineering/templates/agents/`, copying the instructions, tools line and permission intent of the base role. A specialist has the tier of its base role, is listed in `models`, and gets its model line like a base agent. The id of a specialist is not the id of a base role. Record it in specializations; the file holds the instructions, the profile holds why it exists and which gates it owns. Every skill in optionalSkills except gm-tracker needs a specialist that has it.
 
 ## Agent overrides
 
-To give a base agent another model, further exact read-only MCP tool names or an additional skill (gm-tracker for the integrator), edit its installed file and name the path in agentOverrides with the reason. The workspace then owns the file: verification and updates skip it and report it. Check that a tool is really read-only before giving it to a read-only role; a name is not a permission boundary. A Cursor agent file names a Cursor model id, not opus or sonnet. Before using an id that is not in `.engineering/models.json`, a person starts an agent with it in Cursor and reads in the Cursor interface which model ran: Cursor may use another model without an error when it does not accept the id.
+To give a base agent further exact read-only MCP tool names or an additional skill (gm-tracker for the integrator), edit its installed file and name the path in agentOverrides with the reason. The workspace then owns the file: verification and updates skip it and report it. Check that a tool is really read-only before giving it to a read-only role; a name is not a permission boundary. Another model is not a reason for an override: it belongs in `models`. An overridden file still gets its model line from there.
 
 ## Workflow extensions
 

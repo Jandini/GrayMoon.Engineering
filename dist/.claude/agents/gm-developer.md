@@ -1,7 +1,7 @@
 ---
 name: gm-developer
 description: "Implements assigned approved task in its feature only; records regression evidence and returns for independent review."
-model: sonnet
+model: inherit
 skills:
   - gm-tdd
   - gm-debug

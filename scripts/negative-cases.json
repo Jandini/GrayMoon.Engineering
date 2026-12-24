@@ -512,70 +512,219 @@
     "expect": "the write helpers differ"
   },
   {
-    "name": "an agent uses a model without a Cursor id",
+    "name": "an agent names a model",
+    "file": "base/agents/planner.json",
+    "change": "replace",
+    "old": "\"tier\": \"routine\",",
+    "text": "\"tier\": \"routine\",\n  \"model\": \"opus\",",
+    "expect": "agent planner: names a model"
+  },
+  {
+    "name": "an agent has an unknown tier",
+    "file": "base/agents/planner.json",
+    "change": "replace",
+    "old": "\"tier\": \"routine\"",
+    "text": "\"tier\": \"best\"",
+    "expect": "agent planner: must be in the tier routine"
+  },
+  {
+    "name": "the architect is not in the highest tier",
+    "file": "base/agents/architect.json",
+    "change": "replace",
+    "old": "\"tier\": \"judgement\"",
+    "text": "\"tier\": \"routine\"",
+    "expect": "agent architect: must be in the tier judgement"
+  },
+  {
+    "name": "another role is in the highest tier",
+    "file": "base/agents/planner.json",
+    "change": "replace",
+    "old": "\"tier\": \"routine\"",
+    "text": "\"tier\": \"judgement\"",
+    "expect": "agent planner: must be in the tier routine"
+  },
+  {
+    "name": "the developer is not in the tier build",
+    "file": "base/agents/developer.json",
+    "change": "replace",
+    "old": "\"tier\": \"build\"",
+    "text": "\"tier\": \"routine\"",
+    "expect": "agent developer: must be in the tier build"
+  },
+  {
+    "name": "the highest tier does not start with fable",
     "file": "base/models.json",
     "change": "replace",
-    "old": "\"sonnet\":",
-    "text": "\"haiku\":",
-    "expect": "agent developer: base/models.json has no Cursor id for the model sonnet"
+    "old": "\"judgement\": [\"fable\", \"opus\",",
+    "text": "\"judgement\": [\"opus\", \"fable\",",
+    "expect": "tier judgement must be exactly"
   },
   {
-    "name": "a Cursor model id has options",
+    "name": "the tier build starts lower",
     "file": "base/models.json",
     "change": "replace",
-    "old": "\"opus\": \"",
-    "text": "\"opus\": \"other[effort=high]",
-    "expect": "base/models.json: the Cursor id for opus must be a plain id without options"
+    "old": "\"build\": [\"opus\", \"sonnet\",",
+    "text": "\"build\": [\"sonnet\", \"opus\",",
+    "expect": "tier build must be exactly"
   },
   {
-    "name": "a Cursor model id is not text",
-    "file": "base/models.json",
-    "change": "add",
-    "text": "{\"cursor\": {\"opus\": 1, \"sonnet\": \"other\"}}\n",
-    "expect": "base/models.json: the Cursor id for opus must be a plain id without options"
-  },
-  {
-    "name": "a Cursor model id is the keyword inherit",
-    "file": "base/models.json",
-    "change": "add",
-    "text": "{\"cursor\": {\"opus\": \"inherit\", \"sonnet\": \"other\"}}\n",
-    "expect": "base/models.json: the Cursor id for opus is a keyword of Cursor, not a model id: inherit"
-  },
-  {
-    "name": "a Cursor model id is the keyword auto",
-    "file": "base/models.json",
-    "change": "add",
-    "text": "{\"cursor\": {\"opus\": \"auto\", \"sonnet\": \"other\"}}\n",
-    "expect": "base/models.json: the Cursor id for opus is a keyword of Cursor, not a model id: auto"
-  },
-  {
-    "name": "a Cursor model id is the keyword fast",
-    "file": "base/models.json",
-    "change": "add",
-    "text": "{\"cursor\": {\"opus\": \"fast\", \"sonnet\": \"other\"}}\n",
-    "expect": "base/models.json: the Cursor id for opus is a keyword of Cursor, not a model id: fast"
-  },
-  {
-    "name": "the model table has an unknown model",
+    "name": "a tier names an unknown family",
     "file": "base/models.json",
     "change": "replace",
-    "old": "\"opus\":",
-    "text": "\"fast\": \"other\",\n    \"opus\":",
-    "expect": "base/models.json: unknown model fast"
+    "old": "\"routine\": [\"sonnet\",",
+    "text": "\"routine\": [\"other\",",
+    "expect": "tier routine must be exactly"
   },
   {
-    "name": "the model table has another client",
+    "name": "a tier names a family twice",
     "file": "base/models.json",
     "change": "replace",
-    "old": "\"cursor\":",
-    "text": "\"claude\": {},\n  \"cursor\":",
-    "expect": "base/models.json: must have exactly one member, cursor"
+    "old": "\"routine\": [\"sonnet\",",
+    "text": "\"routine\": [\"haiku\",",
+    "expect": "tier routine must be exactly"
   },
   {
-    "name": "the model table is not an object",
+    "name": "a tier has nothing for a client",
     "file": "base/models.json",
-    "change": "add",
-    "text": "{\"cursor\": \"other\"}\n",
-    "expect": "base/models.json: must have exactly one member, cursor"
+    "change": "replace",
+    "old": "\"routine\": [\"sonnet\", \"haiku\", \"grok\"]",
+    "text": "\"routine\": [\"grok\"]",
+    "expect": "tier routine must be exactly"
+  },
+  {
+    "name": "the model table has a concrete id",
+    "file": "base/models.json",
+    "change": "replace",
+    "old": "\"families\": {",
+    "text": "\"families\": {\n    \"claude-opus-5-6\": [\"cursor\"],",
+    "expect": "families must be exactly"
+  },
+  {
+    "name": "a family has an unknown client",
+    "file": "base/models.json",
+    "change": "replace",
+    "old": "\"grok\": [\"cursor\"]",
+    "text": "\"grok\": [\"other\"]",
+    "expect": "family grok must be for exactly"
+  },
+  {
+    "name": "a family is no model of Claude Code",
+    "file": "base/models.json",
+    "change": "replace",
+    "old": "\"grok\": [\"cursor\"]",
+    "text": "\"grok\": [\"claude\", \"cursor\"]",
+    "expect": "family grok must be for exactly"
+  },
+  {
+    "name": "the model table has another member",
+    "file": "base/models.json",
+    "change": "replace",
+    "old": "\"tiers\": {",
+    "text": "\"cursor\": {},\n  \"tiers\": {",
+    "expect": "must have exactly the members tiers and families"
+  },
+  {
+    "name": "models are written before the approval",
+    "file": "base/workflows/models.json",
+    "change": "replace",
+    "old": "\"id\": \"apply\"",
+    "text": "\"id\": \"write\"",
+    "expect": "workflow models: a mandatory step is missing or out of order"
+  },
+  {
+    "name": "a Claude agent is delivered with a model",
+    "file": ".claude/agents/gm-lead.md",
+    "change": "replace-rendered",
+    "old": "model: inherit\n",
+    "text": "model: opus\n",
+    "expect": "dist/.claude/agents/gm-lead.md: must be delivered without a model"
+  },
+  {
+    "name": "a Cursor agent is delivered with a model",
+    "file": ".cursor/agents/gm-lead.md",
+    "change": "replace-rendered",
+    "old": "\n---\n\n",
+    "text": "\nmodel: some-id\n---\n\n",
+    "expect": "dist/.cursor/agents/gm-lead.md: must be delivered without a model"
+  },
+  {
+    "name": "an agent has a second model line",
+    "file": ".claude/agents/gm-lead.md",
+    "change": "replace-rendered",
+    "old": "\nAssigned skills:",
+    "text": "\nmodel: opus\nAssigned skills:",
+    "expect": "dist/.claude/agents/gm-lead.md: must be delivered without a model"
+  },
+  {
+    "name": "the model line is not line 4",
+    "file": ".claude/agents/gm-lead.md",
+    "change": "replace-rendered",
+    "old": "model: inherit\nskills:",
+    "text": "skills:\nmodel: inherit",
+    "expect": "does not compare equal after a workspace set its model"
+  },
+  {
+    "name": "a chosen model has options",
+    "file": "scripts/examples/profile.json",
+    "change": "replace",
+    "old": "\"model\": \"example-opus-high\"",
+    "text": "\"model\": \"example-opus[effort=high]\"",
+    "expect": "does not match"
+  },
+  {
+    "name": "a chosen model is the keyword auto",
+    "file": "scripts/examples/profile.json",
+    "change": "replace",
+    "old": "\"model\": \"example-opus-high\"",
+    "text": "\"model\": \"auto\"",
+    "expect": "does not match"
+  },
+  {
+    "name": "the profile has no models",
+    "file": "scripts/examples/profile.json",
+    "change": "replace",
+    "old": "\"models\": {",
+    "text": "\"model\": {",
+    "expect": "has no models"
+  },
+  {
+    "name": "a model check has an unknown outcome",
+    "file": "scripts/examples/profile.json",
+    "change": "replace",
+    "old": "\"outcome\": \"expected-ran\"",
+    "text": "\"outcome\": \"passed\"",
+    "expect": "is not one of the allowed values"
+  },
+  {
+    "name": "the replacement has other helpers",
+    "file": "REPLACE.md",
+    "change": "replace",
+    "old": "[ \"$n\" -eq 0 ]",
+    "text": "[ \"$n\" -eq 1 ]",
+    "expect": "the manifest helpers differ"
+  },
+  {
+    "name": "the lead is in the lowest tier",
+    "file": "base/agents/lead.json",
+    "change": "replace",
+    "old": "\"tier\": \"build\"",
+    "text": "\"tier\": \"routine\"",
+    "expect": "agent lead: must be in the tier build"
+  },
+  {
+    "name": "the end of an order changed",
+    "file": "base/models.json",
+    "change": "replace",
+    "old": "\"build\": [\"opus\", \"sonnet\", \"haiku\", \"grok\"]",
+    "text": "\"build\": [\"opus\", \"sonnet\", \"grok\", \"haiku\"]",
+    "expect": "tier build must be exactly"
+  },
+  {
+    "name": "a family nobody approved",
+    "file": "base/models.json",
+    "change": "replace",
+    "old": "\"grok\": [\"cursor\"]",
+    "text": "\"grok\": [\"cursor\"],\n    \"gpt\": [\"cursor\"]",
+    "expect": "families must be exactly"
   }
 ]
