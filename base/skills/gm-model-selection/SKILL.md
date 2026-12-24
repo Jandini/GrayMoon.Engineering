@@ -16,7 +16,7 @@ Work in a GrayMoon Feature. Do this for each client in `providers`; the agent fi
 
 Establish what is available now. Never take it from memory, from an earlier list or from this file.
 
-- **Cursor**: run `agent models`, or `cursor-agent models` where the command has its older name. It is Cursor's own command line, needs a signed-in account, and prints one model per line: the id, then the name. On Windows the command can be on the path of PowerShell and not on that of Git Bash: try both before you report the client as not compared. Without it ask the person to read the ids in Cursor.
+- **Cursor**: run `agent models`, or `cursor-agent models` where the command has its older name. It is Cursor's own command line, needs a signed-in account, and prints after a heading one model per line: only the id, no name. `*` and `(default)` mark the default and are not part of the id. On Windows the command can be on the path of PowerShell and not on that of Git Bash: try both before you report the client as not compared. Without it ask the person to read the ids in Cursor.
 - **Claude Code**: no command lists the models. Ask the person which of fable, opus, sonnet and haiku the `/model` picker offers.
 
 When neither the command nor the person can tell, stop for that client and report it. Do not guess.

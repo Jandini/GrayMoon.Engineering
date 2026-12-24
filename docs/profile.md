@@ -27,6 +27,8 @@ The assessment is its own file, `.engineering/workspace-assessment.json`: see wo
 
 Set analysis.status to reviewed only after the repositories were analysed and the result was reviewed. List every repository in coverage, and what could not be seen in gaps.
 
+A revision that is not on a remote branch may be recorded for `repositories` and `foundation`. The report of the refresh says so, because nobody else can fetch it.
+
 ## Models
 
 The foundation orders model families per role and names no model id: `.engineering/models.json` has the tiers and `tier` in `.engineering/agents/<id>.json` puts a role in one. An agent file is delivered without a model: `model: inherit` for Claude, no line for Cursor. The workspace chooses from what its clients offer, with the skill gm-model-selection, at installation, at every update and whenever a person runs /gm-models. `models` lists every base agent and specialist for each client in `providers`; line 4 of the agent file repeats the model. That line is the only one a workspace may set in a managed file: verification accepts a plain id there and prints it, and reports any other change as `differs`. The choice is committed, so it is the same for everybody who works in the workspace.
@@ -35,7 +37,7 @@ A fallback is chosen when the files are written. What a client does later with a
 
 ## Specialist agents
 
-A specialist is a base role with more knowledge, never with more permission. Write `.claude/agents/gm-<id>.md` and `.cursor/agents/gm-<id>.md` from the templates in `.engineering/templates/agents/`, copying the instructions, tools line and permission intent of the base role. A specialist has the tier of its base role, is listed in `models`, and gets its model line like a base agent. The id of a specialist is not the id of a base role. Record it in specializations; the file holds the instructions, the profile holds why it exists and which gates it owns. Every skill in optionalSkills except gm-tracker needs a specialist that has it.
+A specialist is a base role with more knowledge, never with more permission. Write `.claude/agents/gm-<id>.md` and `.cursor/agents/gm-<id>.md` from the templates in `.engineering/templates/agents/`, copying the instructions, tools line and permission intent of the base role. A specialist has the tier of its base role, is listed in `models`, and gets its model line like a base agent. The id of a specialist is not the id of a base role. Record it in specializations; the file holds the instructions, the profile holds why it exists and which gates it owns. Both files repeat activation (as the description), gates and evidence of that entry: when the entry changes, both change in the same proposal. Every skill in optionalSkills except gm-tracker needs a specialist that has it.
 
 ## Agent overrides
 
@@ -51,9 +53,9 @@ Prefer an existing skill plus a specialist. A workspace skill needs a responsibi
 
 ## Existing instruction files
 
-One disposition per file: owner, path, action (retain, consolidate, project, retire, defer) and reason, with destinationOwner and destinationPath for consolidate and project. Files of reference repositories are retained or deferred. Defer is the default and decides nothing. The profile records the plan; carrying it out is separate approved work.
+One disposition per file: owner, path, action (retain, consolidate, project, retire, defer) and reason, with destinationOwner and destinationPath for consolidate and project. Files of reference repositories are retained or deferred. Defer is the default and decides nothing. The profile records the plan; carrying it out is separate approved work. When a refresh finds an instruction file without an entry, it proposes one with an action, and the person decides at approve.
 
-The optional `state` says how far the plan was carried out: planned, partly-done or done. A refresh, or the work that carries the plan out, sets it from the files as they are. Without it nothing was carried out or checked. An entry for a file the agent may not read has no `state`. The plan stays in action, reason and destination.
+The optional `state` says how far the plan was carried out: planned, partly-done or done. A refresh, or the work that carries the plan out, sets it from the files as they are. Without it nothing was carried out or checked. An entry that is first recorded when the work is already done gets `state` done. An entry for a file the agent may not read has no `state`. The plan stays in action, reason and destination.
 
 | Action | done | partly-done |
 |---|---|---|

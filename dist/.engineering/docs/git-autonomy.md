@@ -55,7 +55,7 @@ Merge after the readiness gate has passed for the current revisions. Start it wi
 ## Efficient delivery
 
 1. **Commit before the gates.** A task group whose tests pass, with its documentation, is one commit per repository in the Feature. The gates, scope-hashes first, run against committed revisions, so without permission to commit they wait.
-2. **A finding leads to a new commit.** scope-hashes and the gates that looked at what changed run again for the new revision.
+2. **A finding leads to a new commit.** scope-hashes and the gates that looked at what changed run again for the new revision. In a refresh the rules of its workflow say which findings do.
 3. **Commit the record.** The lead sets `gates-passed` with the last gate entries, and one commit in the workspace repository holds them (work-items.md).
 4. **Push once.** The publish step is the push, the pull request and CI. gm_publish can commit dependency versions, and an update from upstream makes commits too: the affected gates run again for those revisions, and the record is committed again.
 

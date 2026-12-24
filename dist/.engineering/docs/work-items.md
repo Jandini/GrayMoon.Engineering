@@ -4,7 +4,7 @@ A work item is a folder of tracked files in the Feature's workspace checkout: `d
 
 ## Start
 
-1. Work in a Feature, so that the records travel with the change.
+1. Work in a Feature, so that the records travel with the change. Roles read the installed instructions of the Feature they work in (its `.engineering`, and `.claude/skills` or `.cursor/skills`), not those of the main checkouts, which can be older.
 2. Copy `.engineering/templates/work-item/` to `docs/engineering/work-items/<slug>/`. The slug is the id; it may start with a tracker key.
 3. Fill `work-item.json` against `.engineering/schemas/work-item.schema.json`. Only the lead writes this file; other roles report to the lead.
 
@@ -83,7 +83,7 @@ The reviewers have no shell and cannot compute a hash or a diff. The test engine
 | File | Where | Content |
 |---|---|---|
 | scope-hashes.txt | `evidence/` in the item's folder, committed with the record | Who computed it, the revision of each repository, and one line `path blob` for each file listed in `scope` |
-| changed-files.txt | `.graymoon/work-items/<slug>/` in the root of the Feature, never committed | Per repository: its revision, the merge base, how many commits it is behind the branch it is merged into, the changed files, and any uncommitted change |
+| changed-files.txt | `.graymoon/work-items/<slug>/` in the root of the Feature, never committed | Per repository: its revision, the merge base, the base branch it is merged into, how many commits it is behind that branch, the changed files, and any uncommitted change |
 | changes.patch | the same folder, never committed | Per repository: the patch against the merge base |
 
 Without a work item only the last two files are written, to another folder and from other base revisions (Without a work item, below), and there is no scope-hashes.txt.
@@ -105,7 +105,7 @@ each() { for r in $REPOS; do d=${r%%=*}; t=${r#*=}; b=; case "$t" in *:*) b=${t#
   if [ -n "$W" ]; then b=$(git -C "$d" merge-base HEAD "$t") || { echo "no merge base: $d $t" >&2; return 1; }
   else b=$(git -C "$d" rev-parse --verify --quiet "$b^{commit}") && git -C "$d" merge-base --is-ancestor "$b" HEAD || { echo "no base revision in the history of HEAD: $r" >&2; return 1; }; fi
   "$1" || return 1; done; }
-changed() { n=$(git -C "$d" rev-list --count "HEAD..$t") && echo "## $d revision $(git -C "$d" rev-parse HEAD) base $b behind $n" &&
+changed() { n=$(git -C "$d" rev-list --count "HEAD..$t") && echo "## $d revision $(git -C "$d" rev-parse HEAD) base $b branch $t behind $n" &&
   git -C "$d" diff --no-renames --name-status "$b" HEAD -- . &&
   s=$(git -C "$d" status --porcelain -- . ${W:+":(exclude)$W"}) &&
   if [ -n "$s" ]; then printf '%s\n' "$s" | sed 's/^/uncommitted /'; fi; }
@@ -116,11 +116,12 @@ hashes() { echo "by $BY"; each revisions && for p in $SCOPE; do h=$(git hash-obj
 if git check-ignore -q "$N/changes.patch" && git check-ignore -q "$N/changed-files.txt"; then
   mkdir -p "$N" ${W:+"$W/evidence"} &&
   each changed > "$N/changed-files.txt" && each patches > "$N/changes.patch" &&
-  { [ -z "$W" ] || hashes > "$W/evidence/scope-hashes.txt"; } && echo written
+  { [ -z "$W" ] || hashes > "$W/evidence/scope-hashes.txt"; } &&
+  c=$(grep -c '^## ' "$N/changed-files.txt") && echo "written $c repositories"
 else echo "nothing written: Git does not ignore $N"; fi
 ```
 
-Without `written` the evidence is incomplete. The gate passes when every hash is the one in `scope` and no line starts with `uncommitted`. Its entry names the revisions from scope-hashes.txt. Without a work item the gate passes when no line starts with `uncommitted`; there is no entry, and the test engineer reports the result with the revisions from changed-files.txt to the lead.
+The last line says how many repositories were written, for example `written 6 repositories`. Without it, or with another number than the writable repositories of the workspace, the evidence is incomplete. The gate passes when every hash is the one in `scope` and no line starts with `uncommitted`. Its entry names the revisions from scope-hashes.txt. Without a work item the gate passes when no line starts with `uncommitted`; there is no entry, and the test engineer reports the result with the revisions from changed-files.txt to the lead.
 
 **What it proves:** the approved files had the approved content at that moment, and this is what the named revisions change. **What it does not prove:** that the person approved those files, that the change does what they say (the reviews judge that), that `by` really was someone else (names are claims), or anything about a later revision. Without a work item it proves that the content is the one proposal.md names: nothing shows that proposal.md is still what the person approved. GrayMoon does not read it.
 
@@ -135,13 +136,13 @@ A workflow whose rules say that no work item is needed (refresh, and models when
 - every file the proposal changes, with the Git blob hash of its approved content (or `deleted`) and a short list of what changes in it;
 - a list "checked and found current": the sections of the profile and the assessment that were checked and need no change.
 
-The files are therefore prepared in full before the approve step, in `proposed/` in the same folder, and hashed with `git hash-object --path=<path in the repository> <prepared file>`, run in the repository they belong to. After the approval they are copied unchanged; other content needs a new approval.
+The files are therefore prepared in full before the approve step, in `proposed/` in the same folder, and hashed with `git hash-object --path=<path in the repository> <prepared file>`, run in the repository they belong to. proposal.md is written after the approval, so the question of the approve step itself shows the files with their blob hashes and the list "checked and found current". After the approval they are copied unchanged; other content needs a new approval.
 
 **Base.** The evidence is written from these base revisions, not from the merge base, so the patch holds exactly what this run changed. When the workflow keeps no proposal, the base is the head before its first commit. An update from upstream that comes in later is in the patch too: the lead adds its commit to those named as outside the proposal.
 
 **Check.** A reviewer compares the hash of each file with the second hash in its `index` line in changes.patch. Every file of the proposal is there with its approved hash, and no other file is, apart from what an update from upstream named there brought.
 
-**receipts.txt.** When a proposed statement rests on command output that a reviewer cannot reproduce without a shell (for example `gh api`, the hash of a file outside the Feature, a size or a count), the command and its output are kept here, so that the statement can be checked.
+**receipts.txt.** Every proposed statement that cannot be checked by reading files in the Feature needs a receipt here: output of `gh`, of a gm_ tool or of a client's command, a hash, a size or a count, and a commit id or date that is cited as evidence. A receipt is the command as it was run and its unshortened output. It is written before the approve step.
 
 ## Gates
 

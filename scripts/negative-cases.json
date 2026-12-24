@@ -750,5 +750,29 @@
     "old": "docs/work-items.md, Without a work item, says",
     "text": "The lead says",
     "expect": "base/workflows/refresh.json: does not point to docs/work-items.md"
+  },
+  {
+    "name": "the evidence script ends with another line than the text says",
+    "file": "docs/work-items.md",
+    "change": "replace",
+    "old": "echo \"written $c repositories\"",
+    "text": "echo written",
+    "expect": "have different last lines"
+  },
+  {
+    "name": "an open finding depends on a done one",
+    "file": "scripts/examples/assessment.json",
+    "change": "replace",
+    "old": "\"dependsOn\": [],\n      \"approach\": \"One trigger\"",
+    "text": "\"dependsOn\": [\"copied-instructions\"],\n      \"approach\": \"One trigger\"",
+    "expect": "duplicate-ci depends on copied-instructions, and only one of them is done"
+  },
+  {
+    "name": "a done finding depends on an open one",
+    "file": "scripts/examples/assessment.json",
+    "change": "replace",
+    "old": "\"dependsOn\": [],\n      \"approach\": \"Done",
+    "text": "\"dependsOn\": [\"duplicate-ci\"],\n      \"approach\": \"Done",
+    "expect": "copied-instructions depends on duplicate-ci, and only one of them is done"
   }
 ]

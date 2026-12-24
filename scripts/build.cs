@@ -258,6 +258,10 @@ void Check(Dictionary<string, byte[]> source, List<string> problems)
     foreach (var path in noWorkItemReaders)
         Require(Utf8(source, path).Contains("work-items.md, " + NoWorkItem, StringComparison.Ordinal), $"{path}: does not point to docs/work-items.md, {NoWorkItem}");
 
+    // The text about the evidence script quotes its last line; a reader looks for exactly that.
+    var evidence = Utf8(source, "docs/work-items.md");
+    Require(evidence.Contains("echo \"written $c repositories\"\n", StringComparison.Ordinal) && evidence.Contains("`written 6 repositories`", StringComparison.Ordinal), "docs/work-items.md: the evidence script and the text about it have different last lines");
+
     // Schemas on their own, then with the templates and a filled example each
     foreach (var path in source.Keys.Where(k => k.StartsWith("schemas/", StringComparison.Ordinal) && !referenceOnly.Contains(k)))
     {
@@ -266,6 +270,12 @@ void Check(Dictionary<string, byte[]> source, List<string> problems)
     }
     foreach (var (template, schema) in templates.Concat(examples))
         Validate(source, schema, Json(source, schema), Json(source, template), template, problems);
+    // docs/workspace-assessment.md: a done finding depends on no open one, and an open finding names no done one.
+    var findings = Member(Json(source, "scripts/examples/assessment.json"), "findings").AsArray().Select(f => f!).ToList();
+    var done = findings.Where(f => Text(f, "disposition") == "done").Select(f => Text(f, "id")).ToHashSet();
+    foreach (var finding in findings)
+        foreach (var other in Strings(finding, "dependsOn").Where(o => done.Contains(o) != done.Contains(Text(finding, "id"))))
+            problems.Add($"scripts/examples/assessment.json: {Text(finding, "id")} depends on {other}, and only one of them is done");
     Require((string?)Json(source, "templates/profile.json")["foundation"]?["version"] == Text(foundation, "version"), "templates/profile.json: foundation.version differs from foundation.json");
     Require(Strings(Member(Member(Member(Json(source, "schemas/profile.schema.json"), "properties"), "optionalSkills"), "items"), "enum").ToHashSet().SetEquals(optional), "profile.schema.json: optionalSkills differ from foundation.json");
 
