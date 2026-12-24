@@ -1,10 +1,45 @@
 # TODO: Plugin-based GrayMoon.Engineering with portable workspace specialization
 
-**Status:** Proposal for maintainer review - not approved for implementation  
+**Status:** Proposal for maintainer review - not approved for implementation. The re-evaluation in section 0 recommends a smaller first step and does not schedule sections 3 to 9.  
 **Date:** 2026-12-24  
-**Reviewed:** 2026-12-24 against foundation 0.3.0 (`engineering`) and 0.3.1 (branch `refresh-2026-12-24`, commit af94431, not merged yet)  
+**Reviewed:** 2026-12-24 against foundation 0.3.4 (`engineering`, commit ad8913f) and the GrayMoon workspace's own installation, which is still 0.3.0  
 **Target:** `engineering` branch  
 **Scope:** Claude Code, Cursor and OpenAI Codex as first-class targets; provider-neutral foundation for future harnesses.
+
+## 0. Re-evaluation against foundation 0.3.4
+
+**Result:** do not move the methodology that runs into a plugin now. Releases 0.3.1 to 0.3.4 made the committed, installed copy the basis of every review, and a plugin takes that basis away. The one real installation also shows that most of what a plugin could hold for the agents would still be generated in the workspace. The goals of section 1 can be reached with two smaller changes that keep the current design. Sections 3 to 9 stay as the description of the full plugin and are not scheduled.
+
+### What 0.3.1 to 0.3.4 changed for this proposal
+
+1. **Instructions belong to the Feature.** docs/work-items.md, Start: "Roles read the installed instructions of the Feature they work in (its `.engineering`, and `.claude/skills` or `.cursor/skills`), not those of the main checkouts, which can be older." An update is a Feature that is reviewed and tested in its own worktree before it is merged. A plugin is one installation for a machine and a user: an update reaches every open Feature and the main checkout at once, before anybody reviewed it. Section 6 asks to "preserve active feature pins"; no client is known to pin a plugin version per worktree (not verified, and nothing in the pages read on 2026-12-24 says so).
+2. **The review rests on Git blob hashes of files in the Feature.** validate compares "file by file and hash by hash", a changed managed file is a fail, and `verify` prints the model of every agent file, since 0.3.2 also of overrides and specialists. The instructions that governed a change are today at a revision of the workspace. In a plugin they are in a cache outside Git, and the profile can only name a version that the client may or may not have loaded.
+3. **The instructions name each other by workspace path.** Skills, workflows and agents say `.engineering/docs/work-items.md`, `.engineering/REFRESH.md`, `.engineering/models.json`, and `scripts/build.cs` checks those references (0.3.4 added negative cases for them). In a plugin each of these paths is different per client, so every reference and its check has to be rendered per client.
+4. **Agents cannot stay in the plugin.** In the GrayMoon workspace every one of the 14 agents has a model line for each client (fable, opus and sonnet are all in use), four base roles are overridden in five files, and there are three specialists. A plugin's agent files cannot be edited, so each of them would be generated into an ignored path, in the workspace root and again in every Feature. The plugin would then deliver skills, workflows and documents only.
+5. **Committed models were strengthened, not loosened.** Every `model:` line must agree with `models` in the profile, and gm-model-selection now describes the Cursor command in detail. Local model binding answers a case this workspace does not have: two accounts that offer different models for the same checkout.
+
+### The goals without a plugin that runs
+
+| Goal of section 1 | Smaller change |
+|---|---|
+| Codex as a third client | A third rendered tree in `dist/` (`.agents/skills/` and `.codex/agents/*.toml`, both to be proven by discovery tests), `codex` in `providers`, the new folders in the `list` helper, and a `neutral`/`pinned` rule for the model and reasoning effort of a TOML agent. Bootstrap, update, verification and review stay as they are |
+| The same process on another machine or client | Already true: the installation is committed. Only the models can differ, see decision 7 |
+| No temporary foundation checkout | An installer-only plugin: the BOOTSTRAP, UPDATE and REPLACE procedures and `dist/` as its payload, with `F` pointing to the payload. The workspace gets the same committed, verified files as today. Optional, and the only part of this proposal that needs a plugin |
+| No copies of generic files in each workspace | Not reached, on purpose: the 228 copied files are what pins a Feature to a version and what the reviewers hash |
+| Models per machine | Open (decision 7). Not needed for the two changes above |
+
+### When the full plugin is worth opening again
+
+- A client is shown to load a pinned plugin version per worktree, so that a Feature keeps its instructions.
+- GrayMoon can write the ignored projections when it creates a Feature (decision 8).
+- More workspaces or more people use the foundation, so that the copies and the update Features cost more than they do for one workspace.
+
+### Recommended order
+
+1. Codex as a rendered tree, with its acceptance scenarios (the Codex list in section 9 applies unchanged, apart from its first item).
+2. A proof of concept of the installer-only plugin in one client: can a shell block read the payload from the client's plugin folder with Git alone.
+3. Decision 7 on its own, with the facts of point 5.
+4. The full plugin only after one of the three conditions above is met.
 
 ## 1. Objective and motivating scenario
 
@@ -16,7 +51,7 @@ Keep the successful prompt-driven, self-specialising engineering design: an AI d
 
 The current foundation already provides the necessary separation of canonical definitions and provider projections:
 
-- [foundation.json](foundation.json), [base/](base/) and [catalogue/](catalogue/): version 0.3.0 on `engineering` and 0.3.1 on the branch `refresh-2026-12-24`, status `workspace-validation-preview`; 26 core and 3 optional capabilities, 14 agent roles and 16 workflows in both; reusable instructions, policies and upstream knowledge. `providers` lists `claude` and `cursor` only; nothing is rendered for Codex.
+- [foundation.json](foundation.json), [base/](base/) and [catalogue/](catalogue/): version 0.3.4, status `workspace-validation-preview`; 26 core and 3 optional capabilities, 14 agent roles and 16 workflows; reusable instructions, policies and upstream knowledge. `providers` lists `claude` and `cursor` only; nothing is rendered for Codex.
 - [providers/README.md](providers/README.md) and [dist/](dist/): generated Claude and Cursor skills/agents, Cursor rules and common engineering assets, rendered by `scripts/build.cs` with [dist/manifest.json](dist/manifest.json) holding the Git blob hash of every delivered file (228 files).
 - [BOOTSTRAP.md](BOOTSTRAP.md), [UPDATE.md](UPDATE.md), [REPLACE.md](REPLACE.md) and [REFRESH.md](REFRESH.md): approved discovery, file copying, hash verification, updates and refresh. These are procedures an agent reads, with shell blocks that need only Git; there is no bootstrap or update script and no bootstrap workflow among the 16.
 - [docs/profile.md](docs/profile.md), [docs/instruction-ownership.md](docs/instruction-ownership.md) and [docs/git-autonomy.md](docs/git-autonomy.md): workspace profile (profileVersion 3), instruction authority and controlled autonomy.
@@ -30,7 +65,7 @@ Four points of the current design are reversed or touched by this proposal, and 
 - **`.engineering/agents/` and `.engineering/workflows/` are managed paths today** (the base role and workflow definitions, listed in the manifest). Specialists are `.claude/agents/gm-<id>.md` and `.cursor/agents/gm-<id>.md`, workspace skills are `.claude/skills/workspace-<name>/` and the same for Cursor. The layout in section 4 gives `.engineering/agents/` and `.engineering/skills/` a new meaning, so migration must move the old content first.
 - **Integrity is proven by the manifest in the workspace today.** REFRESH.md step 6 and UPDATE.md verify the installed files against `.engineering/manifest.json`, and the delivered `.gitattributes` keep the bytes stable. With a plugin there are no managed files in the workspace to verify, so the same proof has to come from the installed package.
 
-Changes of 0.3.1 that this proposal must keep: a refresh works in a GrayMoon Feature without a work item and writes nothing in the main checkouts; its approved proposal, changed files and patch are in `.graymoon/refresh/` (in general `.graymoon/<workflow id>/`) and are never committed; the refresh workflow ends with publish, readiness, integrate and verify-receipts; `state` of an instructionMigration entry and the disposition `done` of a finding are new and optional.
+Changes of 0.3.1 to 0.3.4 that any form of this proposal must keep: a refresh works in a GrayMoon Feature without a work item and writes nothing in the main checkouts; its files are in `.graymoon/refresh/` (in general `.graymoon/<workflow id>/`) and are never committed: the approved proposal with base revisions and blob hashes, `proposed/`, receipts.txt, the changed files, the patch, the handoff note and `round-<n>/` after a correction; the refresh workflow ends with publish, readiness, integrate and verify-receipts, and validate has the verdicts pass, pass with findings and fail; a correction approved as new hashes keeps the work authorization; `state` of an instructionMigration entry is defined per action and the disposition `done` of a finding has rules for its text and `dependsOn`; the two files of a specialist repeat activation, gates and evidence of its profile entry; the foundation's source repository is a normal repository when the workspace has it. profileVersion is still 3.
 
 ## 3. Proposed architecture and ownership
 
@@ -159,7 +194,8 @@ Enforce real permissions and scoped work authorization at runtime. Agent prompts
 
 ## 8. Implementation TODOs (proposed sequencing)
 
-- [ ] Merge 0.3.1 (branch `refresh-2026-12-24`) first, so that the design starts from one baseline.
+These items are for the full plugin and wait for section 0. The Codex tree and the installer-only plugin are the first two steps of its recommended order.
+
 - [ ] Audit current profile schema, skill ownership, provider rendering, the BOOTSTRAP/UPDATE/REPLACE/REFRESH procedures and their shell helpers, the manifest and the acceptance scenarios (docs/acceptance.md) against the new ownership model.
 - [ ] Build a small proof of concept in all three harnesses: plugin skill, workflow, subagent, canonical project extension, per-role local model binding, read-only MCP mapping and isolated worktree. Confirm real runtime discovery and permission semantics.
 - [ ] Decide installation and release channels (including private use, public distribution, version pinning, rollback and possible GrayMoon.Skills relationship). No decision to publish the repository or private project material is implied.
@@ -204,5 +240,6 @@ Enforce real permissions and scoped work authorization at runtime. Agent prompts
 9. Whether Claude installs at project scope, which commits `enabledPlugins` in `.claude/settings.json` and so pins the plugin for the team, or at user/local scope, which keeps Git clean and leaves the pin to the profile alone.
 10. Whether the entrypoints keep their names. A plugin skill in Claude is `/<plugin>:<skill>`; README.md, the workflows and existing habits say `/gm-develop`.
 11. What replaces the manifest proof in the workspace (REFRESH.md step 6, UPDATE.md) when the managed files are in the package and not in the workspace.
+12. Whether to follow section 0: Codex as a rendered tree first, the installer-only plugin as a proof of concept, and the full plugin only when a Feature can keep its own version of the instructions.
 
 This document records the proposed direction only. Claude, Cursor and Codex plugin, skills, subagent and configuration capabilities were read in the official documentation on 2026-12-24, some Codex pages only as a summary; no actual Claude, Cursor or Codex installation, cross-machine execution, permissions or model resolution has been tested. Do not interpret this TODO as implementation authorization. No changes to foundation behaviour, source, schemas, packaging, permissions or distribution are requested by this document's creation.
