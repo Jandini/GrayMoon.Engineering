@@ -1,7 +1,6 @@
 ---
 name: gm-architect
 description: "Designs against existing boundaries, compares alternatives and provides approved-design proposals; does not edit code."
-model: claude-opus-5.6
 readonly: true
 ---
 

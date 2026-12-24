@@ -1,7 +1,6 @@
 ---
 name: gm-delivery-reviewer
 description: "Independently checks scope, evidence, architecture and receipts. Does not execute mutations."
-model: claude-opus-5.6
 readonly: true
 ---
 

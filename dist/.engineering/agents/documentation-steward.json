@@ -2,7 +2,7 @@
   "id": "documentation-steward",
   "title": "Documentation Steward",
   "description": "Updates only assigned architecture, decisions and document dispositions; not application code.",
-  "model": "sonnet",
+  "tier": "routine",
   "skills": [
     "gm-documentation",
     "gm-architecture",

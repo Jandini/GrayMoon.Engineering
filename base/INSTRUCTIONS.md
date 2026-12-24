@@ -1,1 +1,1 @@
-Read constitution.md and profile.json. Follow the applicable workflow and repository instructions. Use only authorized tools. This file is a reference, not a replacement for AGENTS.md or CLAUDE.md.
+Read constitution.md and profile.json. Follow the applicable workflow and repository instructions. Use only authorized tools. /gm-models chooses the models of the agents again. This file is a reference, not a replacement for AGENTS.md or CLAUDE.md.

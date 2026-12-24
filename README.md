@@ -14,7 +14,7 @@ GrayMoon.Engineering is a temporary reference repository, not a runtime product 
 2. Open Claude Code or Cursor at the **workspace root** (the directory containing `graymoon.json`), not inside an individual product repository or the foundation. Make GrayMoon MCP available; use the existing workspace CodeGraph when available.
 3. Paste the bootstrap prompt below into the client. No prior engineering configuration is required.
 4. Review the proposed profile, documentation audit, permissions and the paths that will be created. Explicitly approve the copy when satisfied.
-5. Restart the client; validate the actual integrations using [acceptance scenarios](docs/acceptance.md). Use `/gm-develop`, `/gm-batch`, `/gm-status`, `/gm-resume`, `/gm-refresh` or `/gm-deliver` where supported.
+5. Restart the client; validate the actual integrations using [acceptance scenarios](docs/acceptance.md). Use `/gm-develop`, `/gm-batch`, `/gm-status`, `/gm-resume`, `/gm-refresh` or `/gm-deliver` where supported. `/gm-models` chooses the models of the agents again at any time.
 6. Later, to adopt a newer foundation, use the update prompt below.
 
 ### Bootstrap prompt - copy and paste
@@ -39,6 +39,12 @@ Select and specialise the foundation's non-overlapping skills,
 agents, models, workflows and quality gates for this workspace.
 Respect actual framework versions, Native AOT targets,
 repository boundaries and existing issue-tracker conventions.
+
+Find out which models Claude Code and Cursor really offer me now.
+Give each role the highest available model of its order: Fable
+first for architects and reviewers, with fallbacks down to
+Sonnet, Haiku or, in Cursor, Grok. Never guess a model id. Show
+me the choice for each agent with the profile.
 
 Audit all existing AGENTS.md, CLAUDE.md, GEMINI.md, Cursor rules,
 other client instructions and existing skills in the workspace
@@ -83,7 +89,7 @@ during bootstrap discovery.
 
 ### Update prompt - copy and paste
 
-For a workspace that already has the profile (it has `.engineering/manifest.json`) and should adopt a newer foundation. First add GrayMoon.Engineering to the workspace again as a reference repository, at the revision you want, and create a GrayMoon Feature for the update. Open the client at the root of that Feature and paste the prompt.
+For a workspace that already has the profile and should adopt a newer foundation. When it has `.engineering/` files but no `.engineering/manifest.json`, write REPLACE.md instead of UPDATE.md in the prompt. First add GrayMoon.Engineering to the workspace again as a reference repository, at the revision you want, and create a GrayMoon Feature for the update. Open the client at the root of that Feature and paste the prompt.
 
 ```text
 Execute GrayMoon.Engineering/UPDATE.md from the root of the
@@ -105,11 +111,13 @@ anything.
 
 After the write and the verification, bring the workspace's own
 files along: the foundation version and revision in profile.json,
-the kept agents, the specialists and their Cursor model lines.
-Ask me when an id is missing; do not invent one.
+the kept agents and the specialists.
 
-When the profile has the cursor provider, ask me to check in
-Cursor which model each agent ran on, and wait for my answer.
+Find out which models each client in the profile offers me now,
+and propose the highest available one of each role's order, with
+its fallbacks. Never invent a model id. Write the models only
+after I approve them. Then ask me to check in each client which
+model the agents ran on, and wait for my answer.
 Report one outcome for each agent: the expected model ran,
 another model ran, or not checked. Never count an unchecked
 agent as passed.
@@ -145,9 +153,21 @@ For established workspaces with years of duplicated agent files, client-specific
 
 Bootstrap includes a ten-area [engineering assessment](docs/workspace-assessment.md), including [Git autonomy and delivery policy](docs/git-autonomy.md). Existing interactive Git restrictions are reviewed, not silently removed. Default is interactive. Where GrayMoon offers it, a person can approve a work authorization on its Agents page: commit and push in one Feature for a limited time. GrayMoon also decides whether a merge waits for the person there or runs under a standing approval the person switched on. Improvements are separately approved work items; no product changes during assessment. Run `/gm-assess` to reassess and `/gm-evaluate` to review effectiveness. Missing GrayMoon MCP operations block affected work rather than justify bypass.
 
+## Models
+
+The foundation names an order of model families for each role, not a model id, because what is available depends on the client and the account.
+
+| Roles | Order |
+|---|---|
+| Architect, specification, technical and delivery reviewer | Fable, Opus, Sonnet, Haiku, Grok |
+| Developer, lead, research specialist | Opus, Sonnet, Haiku, Grok |
+| Explorer, planner, test engineer, documentation steward, integrator, evaluator, context manager | Sonnet, Haiku, Grok |
+
+Grok is available in Cursor only. Bootstrap, update and `/gm-models` find out what each client offers, propose the highest available model for each agent and write it after a person approved it; `/gm-refresh` only reports a difference. A workspace can exclude a family, for example because of its data retention. A person then checks which model really ran.
+
 ## One responsibility, one capability
 
-28 capabilities (25 core, 3 conditional), 14 engineering roles and 15 agent-guided workflow entrypoints. The [skill ownership registry](base/skill-ownership.json) and [catalogue guide](docs/skill-catalogue.md) separate reusable knowledge from workflow commands. Parallel impact and upstream drift share one owner; verification is independent of implementation; permanent architecture belongs to each owning repository. Optional .NET 11, Native AOT and issue-tracker skills activate only when applicable. Workspace-specific skills must provide a distinct, source-backed domain responsibility.
+29 capabilities (26 core, 3 conditional), 14 engineering roles and 16 agent-guided workflow entrypoints. The [skill ownership registry](base/skill-ownership.json) and [catalogue guide](docs/skill-catalogue.md) separate reusable knowledge from workflow commands. Parallel impact and upstream drift share one owner; verification is independent of implementation; permanent architecture belongs to each owning repository. Optional .NET 11, Native AOT and issue-tracker skills activate only when applicable. Workspace-specific skills must provide a distinct, source-backed domain responsibility.
 
 ## Credits and upstream engineering foundations
 
@@ -193,6 +213,6 @@ See [pinned Usualexpat snapshots and provenance](catalogue/upstream/usualexpat/P
 
 The work item is independent of Jira/GitHub or any ID naming convention. Each feature has independent working documents and a handoff note. Permanent knowledge is reconciled in the owning repository; no work is reported as delivered until all required integration receipts and documentation retention are verified.
 
-For work on the foundation itself, with the .NET 10 SDK or later: `dotnet run scripts/build.cs` checks everything, `dotnet run scripts/build.cs -- --write` renders `dist/` again, and `dotnet run scripts/build.cs -- --negative` proves that broken sources fail.
+For work on the foundation itself, with the .NET 10 SDK or later, Git and bash (on Windows the one of Git for Windows): `dotnet run scripts/build.cs` checks everything, `dotnet run scripts/build.cs -- --write` renders `dist/` again, and `dotnet run scripts/build.cs -- --negative` proves that broken sources fail.
 
-The build checks the foundation, not a workspace. It is not an agent scheduler, CI oracle or authentication system. Approval authenticity, actual permission enforcement, client discovery, real native publish and GrayMoon/CodeGraph integration must be verified using the [acceptance scenarios](docs/acceptance.md). Use [REFRESH.md](REFRESH.md) to evolve a workspace and [UPDATE.md](UPDATE.md) to adopt upstream changes safely. See [NOTICE.md](NOTICE.md) for attribution and licensing.
+The build checks the foundation, not a workspace. It is not an agent scheduler, CI oracle or authentication system. Approval authenticity, actual permission enforcement, client discovery, real native publish and GrayMoon/CodeGraph integration must be verified using the [acceptance scenarios](docs/acceptance.md). Use [REFRESH.md](REFRESH.md) to evolve a workspace, [UPDATE.md](UPDATE.md) to adopt upstream changes safely, and [REPLACE.md](REPLACE.md) once for an installation from before the manifest. See [NOTICE.md](NOTICE.md) for attribution and licensing.

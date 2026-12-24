@@ -2,7 +2,7 @@
   "id": "technical-reviewer",
   "title": "Technical Reviewer",
   "description": "Independently reviews technical risks and semantic upstream drift; does not fix own findings.",
-  "model": "opus",
+  "tier": "judgement",
   "skills": [
     "gm-code-review",
     "gm-impact"

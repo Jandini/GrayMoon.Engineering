@@ -1,7 +1,7 @@
 ---
 name: gm-explorer
 description: "Returns source-linked inventory and architecture domains; reports graph coverage and gaps."
-model: sonnet
+model: inherit
 tools: Read, Grep, Glob, mcp__graymoon__gm_workspace_status, mcp__codegraph__codegraph_explore
 skills:
   - gm-workspace-discovery

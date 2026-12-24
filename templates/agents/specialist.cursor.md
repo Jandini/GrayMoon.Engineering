@@ -1,7 +1,7 @@
 ---
 name: gm-{{specialist-id}}
 description: "{{when to use it}}"
-model: {{the id that .engineering/models.json has under cursor for the model that .claude/agents/gm-{{specialist-id}}.md names; leave the line out when that model is inherit; when the table has no entry for that model, an id the workspace chooses, verified with the client first}}
+model: {{the id of this specialist under models.cursor in .engineering/profile.json; leave the line out when it is inherit}}
 readonly: {{true; leave the line out when the base role has none}}
 ---
 

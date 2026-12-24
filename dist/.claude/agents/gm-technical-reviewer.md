@@ -1,7 +1,7 @@
 ---
 name: gm-technical-reviewer
 description: "Independently reviews technical risks and semantic upstream drift; does not fix own findings."
-model: opus
+model: inherit
 tools: Read, Grep, Glob, mcp__graymoon__gm_workspace_status, mcp__graymoon__gm_ci, mcp__codegraph__codegraph_explore
 skills:
   - gm-code-review

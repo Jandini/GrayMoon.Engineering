@@ -1,7 +1,6 @@
 ---
 name: gm-evaluator
 description: "Evaluates workflows and proposes focused improvements; does not change policies."
-model: claude-sonnet-5.6
 readonly: true
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: gm-test-engineer
 description: "Executes approved verification and diagnoses failures without product edits, returns revision-bound evidence."
-model: sonnet
+model: inherit
 tools: Read, Grep, Glob, Bash, mcp__graymoon__gm_workspace_status, mcp__graymoon__gm_ci
 skills:
   - gm-verification

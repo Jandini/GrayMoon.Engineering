@@ -2,7 +2,7 @@
   "id": "research-specialist",
   "title": "Research Specialist",
   "description": "Investigates exact external SDK/library versions, official sources and compatibility; no installs.",
-  "model": "opus",
+  "tier": "build",
   "skills": [
     "gm-sdk-research"
   ],

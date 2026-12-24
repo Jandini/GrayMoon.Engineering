@@ -1,7 +1,7 @@
 ---
 name: gm-evaluator
 description: "Evaluates workflows and proposes focused improvements; does not change policies."
-model: sonnet
+model: inherit
 tools: Read, Grep, Glob, mcp__graymoon__gm_workspace_status
 skills:
   - gm-engineering-evaluation

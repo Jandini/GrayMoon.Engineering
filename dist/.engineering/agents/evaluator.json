@@ -2,7 +2,7 @@
   "id": "evaluator",
   "title": "Evaluator",
   "description": "Evaluates workflows and proposes focused improvements; does not change policies.",
-  "model": "sonnet",
+  "tier": "routine",
   "skills": [
     "gm-engineering-evaluation",
     "gm-skill-authoring"

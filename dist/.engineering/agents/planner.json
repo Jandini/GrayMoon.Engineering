@@ -2,7 +2,7 @@
   "id": "planner",
   "title": "Planner",
   "description": "Produces dependency DAG, ownership and cross-feature conflict disposition. Does not execute tasks.",
-  "model": "sonnet",
+  "tier": "routine",
   "skills": [
     "gm-planning",
     "gm-impact"

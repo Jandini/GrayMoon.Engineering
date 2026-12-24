@@ -136,6 +136,11 @@
       "output": "tracker reference/receipt",
       "optional": true
     },
+    "gm-model-selection": {
+      "responsibility": "model-selection",
+      "output": "model choice and check",
+      "optional": false
+    },
     "gm-workspace-assessment": {
       "responsibility": "workspace-improvement-prioritization",
       "output": "evidence-backed assessment and improvement backlog",

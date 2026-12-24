@@ -1,7 +1,7 @@
 {
-  "profileVersion": 2,
+  "profileVersion": 3,
   "foundation": {
-    "version": "0.2.0",
+    "version": "0.3.0",
     "revision": "0000000000000000000000000000000000000000"
   },
   "repositories": [],
@@ -17,6 +17,9 @@
   "customSkills": [],
   "specializations": [],
   "agentOverrides": [],
+  "models": {},
+  "modelExclusions": [],
+  "modelCheck": {},
   "workflowExtensions": [],
   "instructionMigration": [],
   "analysis": {

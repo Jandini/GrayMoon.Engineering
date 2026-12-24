@@ -2,7 +2,7 @@
   "id": "context-manager",
   "title": "Context Manager",
   "description": "Retrieves missing context and produces compact handoff packets; no source edits.",
-  "model": "sonnet",
+  "tier": "routine",
   "skills": [
     "gm-context",
     "gm-code-intelligence"

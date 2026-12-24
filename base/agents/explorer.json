@@ -2,7 +2,7 @@
   "id": "explorer",
   "title": "Workspace Explorer",
   "description": "Returns source-linked inventory and architecture domains; reports graph coverage and gaps.",
-  "model": "sonnet",
+  "tier": "routine",
   "skills": [
     "gm-workspace-discovery",
     "gm-code-intelligence",

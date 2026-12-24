@@ -2,7 +2,7 @@
   "id": "spec-reviewer",
   "title": "Specification Reviewer",
   "description": "Independently reviews approved criteria versus implementation and evidence.",
-  "model": "opus",
+  "tier": "judgement",
   "skills": [
     "gm-spec-review"
   ],

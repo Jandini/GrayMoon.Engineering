@@ -2,7 +2,7 @@
   "id": "architect",
   "title": "Architect",
   "description": "Designs against existing boundaries, compares alternatives and provides approved-design proposals; does not edit code.",
-  "model": "opus",
+  "tier": "judgement",
   "skills": [
     "gm-architecture",
     "gm-requirements",

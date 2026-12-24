@@ -1,7 +1,7 @@
 ---
 name: gm-spec-reviewer
 description: "Independently reviews approved criteria versus implementation and evidence."
-model: opus
+model: inherit
 tools: Read, Grep, Glob, mcp__graymoon__gm_workspace_status, mcp__graymoon__gm_ci
 skills:
   - gm-spec-review
