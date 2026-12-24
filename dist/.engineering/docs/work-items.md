@@ -132,13 +132,15 @@ A workflow whose rules say that no work item is needed (refresh, and models when
 **proposal.md**, where the workflow keeps one (refresh), is the scope the reviewers compare with. It holds:
 
 - who approved it and when, and what was explicitly not approved;
-- the base revision of every writable repository: its head when the proposal was written. Commits the Feature already had before that base are named as outside the proposal and are not part of validate;
+- the base revision of every writable repository: its head when the proposal was written. Commits the Feature already had before this run are named as outside the proposal and are not part of validate;
 - every file the proposal changes, with the Git blob hash of its approved content (or `deleted`) and a short list of what changes in it;
 - a list "checked and found current": the sections of the profile and the assessment that were checked and need no change.
 
 The files are therefore prepared in full before the approve step, in `proposed/` in the same folder, and hashed with `git hash-object --path=<path in the repository> <prepared file>`, run in the repository they belong to. proposal.md is written after the approval, so the question of the approve step itself shows the files with their blob hashes and the list "checked and found current". After the approval they are copied unchanged; other content needs a new approval.
 
-**Base.** The evidence is written from these base revisions, not from the merge base, so the patch holds exactly what this run changed. When the workflow keeps no proposal, the base is the head before its first commit. An update from upstream that comes in later is in the patch too: the lead adds its commit to those named as outside the proposal.
+**Base.** The evidence is written from these base revisions, not from the merge base, so the patch holds exactly what this run, or its latest correction, changed. When the workflow keeps no proposal, the base is the head before its first commit. An update from upstream that comes in later is in the patch too: the lead adds its commit to those named as outside the proposal.
+
+**Correction in the same run.** Before any of its records is written, proposal.md, changed-files.txt, changes.patch and receipts.txt of the earlier round are moved to `round-<n>/` in the same folder and stay there for reference; `proposed/` holds the files of the current round. The base revisions in the new proposal.md are the heads when it is written, so the evidence holds only the correction. It names the commits of the earlier rounds, with their ids, as approved earlier in this run, not as outside the proposal. Its list "checked and found current" says what was checked again and what is carried over from the earlier round.
 
 **Check.** A reviewer compares the hash of each file with the second hash in its `index` line in changes.patch. Every file of the proposal is there with its approved hash, and no other file is, apart from what an update from upstream named there brought.
 
