@@ -49,6 +49,9 @@ neutral() { case "$1" in
 # pinned HASH PATH: the file is the delivered agent apart from its model; carriage returns and the last newline are looked at first, because some sed drop the one and add the other
 pinned() { case "$2" in .claude/agents/gm-*.md|.cursor/agents/gm-*.md) ;; *) return 1;; esac
   [ "$(($(tr -cd '\r' < "$2" | wc -c)))" -eq 0 ] && [ -z "$(tail -c 1 "$2")" ] && [ "$(neutral "$2" < "$2" | git hash-object --stdin)" = "$1" ]; }
+# owned MANIFEST: the model of the agent files that are the workspace's own, the overrides in KEEP and the specialists
+owned() { for p in .claude/agents/gm-*.md .cursor/agents/gm-*.md; do
+  if [ -f "$p" ] && { kept "$p" || ! grep -qF "    \"$p\": \"" "$1"; }; then m=$(sed -n '4s/^model: *//p' "$p"); echo "model: $p ${m:-none in line 4}"; fi; done; }
 # verify MANIFEST FOLDER: succeeds only when every entry was checked and none differs; in the workspace it prints the model an agent was given
 verify() { keepok && whole "$1" || return 1
   todo=$(list "$1" | while read -r h p; do
@@ -61,6 +64,7 @@ verify() { keepok && whole "$1" || return 1
     elif [ "$2" = . ] && pinned "$h" "$p"; then echo "model: $p $(sed -n '4s/^model: //p' "$p")"
     else echo "differs: $p"; fi; done)
   printf '%s\n' "$said" | grep -vE '^(same)?$'
+  if [ "$2" = . ]; then owned "$1"; fi
   if printf '%s\n' "$said" | grep -qE '^(link|missing|differs): '; then return 1; fi
   if [ "$(($(printf '%s\n' "$said" | wc -l)))" -ne "$c" ]; then echo "not every entry of $1 was checked"; return 1; fi
   echo "verified: $c entries of $1"; }
@@ -189,7 +193,7 @@ How an edit of an installed file is found: the record and the files it lists hav
    else echo "nothing written"; fi
    ```
 
-4. **Verify.** Only `verified` may appear. Then look at the files that were already there: a `.gitattributes` that is new may show one of the workspace's own files as modified. Show it to the person. A file listed as `same` can also show as modified while `git diff` is empty: only its line endings on disk changed.
+4. **Verify.** Only `verified` may appear, and before it `model:` lines of specialists the workspace already has. Then look at the files that were already there: a `.gitattributes` that is new may show one of the workspace's own files as modified. Show it to the person. A file listed as `same` can also show as modified while `git diff` is empty: only its line endings on disk changed.
 
    ```sh
    verify .engineering/manifest.json . && git status --short -- .claude .cursor .engineering
@@ -203,14 +207,14 @@ How an edit of an installed file is found: the record and the files it lists hav
    - **Overrides**: apply the edits saved in step 1 again. A skill or tool the old installation gave a base agent and the new one does not (for example gm-tracker for the integrator) is an override too. Edit the agent file and name it in agentOverrides with the reason.
    - Search the workspace for references to removed paths and report them. Instructions and documents written by people are changed only when the person asks for it.
 
-   Now put the paths of agentOverrides into KEEP, separated by spaces, here and in the first block, and check. It prints a `kept:` line for exactly those paths, and `verified`.
+   Now put the paths of agentOverrides into KEEP, separated by spaces, here and in the first block, and check. It prints a `kept:` line for exactly those paths, a `model:` line for each of them and for each specialist, and `verified`.
 
    ```sh
    KEEP=""
    verify .engineering/manifest.json .
    ```
 
-6. **Choose the models.** Follow the installed skill gm-model-selection (`.claude/skills/gm-model-selection/SKILL.md` or `.cursor/skills/gm-model-selection/SKILL.md`) up to Apply: it finds out which models each client in `providers` offers now, proposes the highest available one of each role's order, waits for the person's approval, and writes `models` in profile.json and the model line of every agent and specialist. Then run the check of step 5 again, with the same KEEP. It now also prints a `model:` line for each delivered agent that has a model and is not an override; each must be the one in profile.json. For overrides and specialists compare line 4 with profile.json yourself.
+6. **Choose the models.** Follow the installed skill gm-model-selection (`.claude/skills/gm-model-selection/SKILL.md` or `.cursor/skills/gm-model-selection/SKILL.md`) up to Apply: it finds out which models each client in `providers` offers now, proposes the highest available one of each role's order, waits for the person's approval, and writes `models` in profile.json and the model line of every agent and specialist. Then run the check of step 5 again, with the same KEEP. It now also prints a `model:` line for each delivered agent that has a model; each `model:` line must be the one in profile.json, also those of overrides and specialists.
 
 7. **Check the models** with the person, as gm-model-selection describes under Check. Record and report one outcome for each agent; one nobody checked is not checked.
 

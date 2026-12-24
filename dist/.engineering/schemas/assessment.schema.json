@@ -156,7 +156,8 @@
             "enum": [
               "propose",
               "defer",
-              "retain"
+              "retain",
+              "done"
             ]
           }
         },

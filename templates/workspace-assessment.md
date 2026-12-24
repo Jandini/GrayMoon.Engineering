@@ -10,7 +10,7 @@ Architecture, instructions, documentation, build/CI, dependencies, testing, AI r
 
 ## Prioritized improvements
 
-Stable ID, area, classification, repositories, evidence, benefit, effort, risk, priority, dependencies, approach, disposition.
+Stable ID, area, classification, repositories, evidence, benefit, effort, risk, priority, dependencies, approach, disposition (propose, defer, retain; done only by a refresh, with evidence of what resolved it).
 
 ## Git policy recommendation
 

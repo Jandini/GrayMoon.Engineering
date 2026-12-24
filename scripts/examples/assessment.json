@@ -143,6 +143,24 @@
       "dependsOn": [],
       "approach": "One trigger",
       "disposition": "propose"
+    },
+    {
+      "id": "copied-instructions",
+      "area": "instructions",
+      "classification": "confirmed",
+      "repositories": [
+        "Product.A"
+      ],
+      "evidence": [
+        "Resolved 2026-01-15: CLAUDE.md no longer repeats AGENTS.md and only imports AGENTS.md at 1111111111111111111111111111111111111111"
+      ],
+      "benefit": "Each rule has one source",
+      "effort": "None left",
+      "risk": "None known",
+      "priority": "medium",
+      "dependsOn": [],
+      "approach": "Done: CLAUDE.md imports AGENTS.md; the copied text was removed",
+      "disposition": "done"
     }
   ],
   "gitPolicy": {

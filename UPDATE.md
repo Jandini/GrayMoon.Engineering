@@ -41,6 +41,9 @@ neutral() { case "$1" in
 # pinned HASH PATH: the file is the delivered agent apart from its model; carriage returns and the last newline are looked at first, because some sed drop the one and add the other
 pinned() { case "$2" in .claude/agents/gm-*.md|.cursor/agents/gm-*.md) ;; *) return 1;; esac
   [ "$(($(tr -cd '\r' < "$2" | wc -c)))" -eq 0 ] && [ -z "$(tail -c 1 "$2")" ] && [ "$(neutral "$2" < "$2" | git hash-object --stdin)" = "$1" ]; }
+# owned MANIFEST: the model of the agent files that are the workspace's own, the overrides in KEEP and the specialists
+owned() { for p in .claude/agents/gm-*.md .cursor/agents/gm-*.md; do
+  if [ -f "$p" ] && { kept "$p" || ! grep -qF "    \"$p\": \"" "$1"; }; then m=$(sed -n '4s/^model: *//p' "$p"); echo "model: $p ${m:-none in line 4}"; fi; done; }
 # verify MANIFEST FOLDER: succeeds only when every entry was checked and none differs; in the workspace it prints the model an agent was given
 verify() { keepok && whole "$1" || return 1
   todo=$(list "$1" | while read -r h p; do
@@ -53,6 +56,7 @@ verify() { keepok && whole "$1" || return 1
     elif [ "$2" = . ] && pinned "$h" "$p"; then echo "model: $p $(sed -n '4s/^model: //p' "$p")"
     else echo "differs: $p"; fi; done)
   printf '%s\n' "$said" | grep -vE '^(same)?$'
+  if [ "$2" = . ]; then owned "$1"; fi
   if printf '%s\n' "$said" | grep -qE '^(link|missing|differs): '; then return 1; fi
   if [ "$(($(printf '%s\n' "$said" | wc -l)))" -ne "$c" ]; then echo "not every entry of $1 was checked"; return 1; fi
   echo "verified: $c entries of $1"; }
@@ -78,7 +82,7 @@ free() { list "$NEW" | { ok=0; while read -r h p; do
 ready() { verify "$OLD" . && verify "$NEW" "$F/dist" && committed && free; }
 ```
 
-1. **Check everything before writing.** It ends with `ready`; `kept:` lines, `model:` lines (the model an agent was given) and two `verified` lines may come before it. Without that word stop, write nothing and report what it printed.
+1. **Check everything before writing.** It ends with `ready`; `kept:` lines, `model:` lines (the model an agent was given, also an override or a specialist) and two `verified` lines may come before it. Without that word stop, write nothing and report what it printed.
 
    ```sh
    ready && echo ready
@@ -134,9 +138,17 @@ ready() { verify "$OLD" . && verify "$NEW" "$F/dist" && committed && free; }
 
    From profile version 2 (foundation 0.2.0) to 3: set `profileVersion` to 3 and add `models`, `modelExclusions` and `modelCheck`; step 6 fills them. A model is no longer a reason for an override: when a kept agent differs from the new file only in its model line, take the new file, remove the entry from agentOverrides and KEEP, and give the agent its model in step 6.
 
+   From foundation 0.3.0 to 0.3.1: `profileVersion` stays 3 and nothing has to change. `state` of an instructionMigration entry and the disposition `done` of a finding are new and optional; the next /gm-refresh sets them.
+
+   From foundation 0.3.1 to 0.3.2: `profileVersion` stays 3 and nothing has to change. `state` of an instructionMigration entry is now defined for each action (.engineering/docs/profile.md); the next /gm-refresh checks the entries against it. Step 4 now also prints the model of overrides and specialists.
+
+   From foundation 0.3.2 to 0.3.3: `profileVersion` stays 3 and nothing has to change. The next /gm-refresh checks the text and `dependsOn` of done findings (.engineering/docs/workspace-assessment.md), the agent files of the specialists and instruction files without an entry (.engineering/docs/profile.md).
+
+   From foundation 0.3.3 to 0.3.4: `profileVersion` stays 3 and nothing has to change. A correction inside a /gm-refresh now keeps the work authorization (.engineering/docs/git-autonomy.md) and the records of the earlier round (.engineering/docs/work-items.md).
+
 6. **Choose and check the models.** Follow the installed skill gm-model-selection (`.claude/skills/gm-model-selection/SKILL.md` or `.cursor/skills/gm-model-selection/SKILL.md`). It finds out which models each client in `providers` offers now, proposes the highest available one of each role's order, waits for the person's approval, and writes `models` in profile.json and the model line of every agent and specialist, also of those step 3 replaced. When the approved choice is still available, propose it unchanged. Then run step 4 again: each `model:` line it prints must be the one in profile.json. The skill ends with a check by the person of the model that really ran; report one outcome for each agent.
 
-7. **Review the diff** with the person: `git diff` for the replaced and removed files, and the new files that `git status --short` lists. Test the clients (.engineering/docs/acceptance.md), and commit through GrayMoon when the person asks for it. The person removes the foundation checkout.
+7. **Review the diff** with the person: `git diff` for the replaced and removed files, and the new files that `git status --short` lists. Test the clients (.engineering/docs/acceptance.md), and commit through GrayMoon when the person asks for it. The person removes the foundation checkout when it was added for the update; the foundation's source repository stays when it is a repository of the workspace.
 
 **After an interruption** the log is still there and nothing is committed. When the person agrees, this restores from the last commit only the managed files the log names, and removes the files step 3 added, only while they still have the delivered content. Everything else stays; what could not be undone is reported and the log is kept. Then start again at step 1.
 
