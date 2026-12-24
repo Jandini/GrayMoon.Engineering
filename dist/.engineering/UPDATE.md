@@ -113,9 +113,21 @@ ready() { verify "$OLD" . && verify "$NEW" "$F/dist" && committed && free; }
    verify "$OLD" .
    ```
 
-5. **Bring the workspace's own files along.** Record the new version and revision in `foundation` of profile.json. Compare each kept agent with the new one (`git diff --no-index "$F/dist/<path>" <path>`) and each specialist with its base role, and adjust them by hand. Check profile.json against its schema.
+5. **Bring the workspace's own files along.** Record the new version and revision in `foundation` of profile.json. Compare each kept agent with the new one (`git diff --no-index "$F/dist/<path>" <path>`) and each specialist with its base role, and adjust them by hand. Then compare the `model:` line in the Cursor file of each specialist with the model its Claude file names. When `.engineering/models.json` has an id for that model, add the line where it is missing and correct it where the id differs. When the Claude file names inherit, remove the line. When the table has no entry for the model, keep the id the workspace chose; when the line is missing, ask the person which id to use and do not invent one. Check profile.json against its schema.
 
-6. **Review the diff** with the person: `git diff` for the replaced and removed files, and the new files that `git status --short` lists. Test the clients (.engineering/docs/acceptance.md), and commit through GrayMoon when the person asks for it. The person removes the foundation checkout.
+6. **Check the Cursor models**, when `providers` in the profile has cursor. Cursor may run an agent on another model without an error when it does not accept the id, so a person has to look. Ask the person to do the following in Cursor, and wait for the answer:
+
+   - Start Cursor in the root of the Feature that holds the new, still uncommitted files. Started in the main checkout, Cursor reads the old agent files, or none.
+   - Start one agent for each id in `.engineering/models.json`: a base agent that is not in `agentOverrides` and has that id in the `model:` line of its file in `.cursor/agents/`, for example gm-architect and gm-developer. Start also every specialist and every agent in `agentOverrides` whose Cursor file has a `model:` line, because those ids are written by hand.
+   - For each of them, read in the Cursor interface which model ran, and compare it with the `model:` line of its file. What an agent says about its own model does not count as evidence.
+
+   Record one outcome for each agent, and report all of them, agent by agent, to the person at hand-over, when you review the result together:
+
+   - **The expected model ran.** Only the person's answer from the Cursor interface gives this outcome.
+   - **Another model ran.** Report the agent, the id in its file and the model that ran, and do not continue as if the id worked.
+   - **Not checked**, for example because this procedure runs in another client, the person did not look, or no agent uses an id of the table. Name the agents and ids that were not checked. Never skip this silently and never count it as passed.
+
+7. **Review the diff** with the person: `git diff` for the replaced and removed files, and the new files that `git status --short` lists. Test the clients (.engineering/docs/acceptance.md), and commit through GrayMoon when the person asks for it. The person removes the foundation checkout.
 
 **After an interruption** the log is still there and nothing is committed. When the person agrees, this restores from the last commit only the managed files the log names, and removes the files step 3 added, only while they still have the delivered content. Everything else stays; what could not be undone is reported and the log is kept. Then start again at step 1.
 

@@ -57,6 +57,7 @@ var utility = new Regex(@"engineering\.py|\bENGINEERING [a-z]|foundation\.lock|\
 var python = new Regex(@"\bpython", RegexOptions.IgnoreCase);
 var slug = new Regex(@"^[a-z0-9]+(-[a-z0-9]+)*\z");
 var safePath = new Regex(@"^[A-Za-z0-9._/-]+\z");
+var plainModelId = new Regex(@"^[a-z0-9][a-z0-9.-]*\z");
 var strictUtf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 var profileReference = new Regex(@"\.engineering/[A-Za-z0-9_./-]+\.(json|md)\b");
 
@@ -156,6 +157,17 @@ void Check(Dictionary<string, byte[]> source, List<string> problems)
         Require(catalogueText.Contains(row + "\n"), $"docs/skill-catalogue.md: missing row {row}");
     }
 
+    // Cursor model ids. Cursor runs another model without an error when it does not accept an id or one of its options, so an id has no options.
+    var cursorModels = Json(source, "base/models.json") is JsonObject { Count: 1 } table ? table["cursor"] as JsonObject : null;
+    Require(cursorModels is not null, "base/models.json: must have exactly one member, cursor, and it must be an object");
+    foreach (var (model, modelId) in cursorModels ?? [])
+    {
+        Require(model is "opus" or "sonnet" or "haiku", $"base/models.json: unknown model {model}");
+        Require(TypeOf(modelId) == "string" && plainModelId.IsMatch((string)modelId!), $"base/models.json: the Cursor id for {model} must be a plain id without options");
+        // In Cursor these select a model instead of naming one, so the agent would not be pinned.
+        Require(TypeOf(modelId) != "string" || (string)modelId! is not ("inherit" or "auto" or "fast"), $"base/models.json: the Cursor id for {model} is a keyword of Cursor, not a model id: {modelId}");
+    }
+
     // Agents
     var roleSkills = new Dictionary<string, List<string>>();
     foreach (var id in agentIds)
@@ -165,6 +177,7 @@ void Check(Dictionary<string, byte[]> source, List<string> problems)
         roleSkills[id] = assigned;
         Require(slug.IsMatch(id) && Text(agent, "id") == id, $"agent {id}: the id differs from the file name");
         Require(Text(agent, "model") is "opus" or "sonnet" or "haiku" or "inherit", $"agent {id}: unknown model");
+        Require(Text(agent, "model") == "inherit" || cursorModels?.ContainsKey(Text(agent, "model")) == true, $"agent {id}: base/models.json has no Cursor id for the model {Text(agent, "model")}");
         Require(Text(agent, "permissionIntent") is "read-only" or "scoped" or "test-execution", $"agent {id}: unknown permissionIntent");
         Require(assigned.Count > 0 && assigned.Distinct().Count() == assigned.Count && assigned.All(core.Contains), $"agent {id}: skills must be distinct core skills");
         var tools = agent["readOnlyMcpTools"] is null ? [] : Strings(agent, "readOnlyMcpTools");
@@ -281,7 +294,7 @@ void Render(Dictionary<string, byte[]> source, SortedDictionary<string, byte[]> 
     void Copy(string from, string to) => Put(to, Bytes(source, from));
 
     var foundation = Json(source, "foundation.json");
-    foreach (var name in (string[])["constitution.md", "INSTRUCTIONS.md", "skill-ownership.json", "policies/policies.json"])
+    foreach (var name in (string[])["constitution.md", "INSTRUCTIONS.md", "models.json", "skill-ownership.json", "policies/policies.json"])
         Copy("base/" + name, ".engineering/" + name);
     foreach (var name in (string[])["foundation.json", "REFRESH.md", "UPDATE.md", "NOTICE.md", "providers/README.md"])
         Copy(name, ".engineering/" + name);
@@ -308,11 +321,12 @@ void Render(Dictionary<string, byte[]> source, SortedDictionary<string, byte[]> 
         foreach (var provider in Strings(foundation, "providers"))
             PutText($".{provider}/skills/{skill}/SKILL.md", text);
     }
+    var cursorModels = Member(Json(source, "base/models.json"), "cursor");
     foreach (var id in Strings(foundation, "agents"))
     {
         Copy($"base/agents/{id}.json", $".engineering/agents/{id}.json");
         foreach (var provider in Strings(foundation, "providers"))
-            PutText($".{provider}/agents/gm-{id}.md", Agent(Json(source, $"base/agents/{id}.json"), provider));
+            PutText($".{provider}/agents/gm-{id}.md", Agent(Json(source, $"base/agents/{id}.json"), provider, cursorModels));
     }
     var entrypoint = Utf8(source, "base/workflow-entrypoint.md");
     foreach (var id in Strings(foundation, "workflows"))
@@ -333,7 +347,7 @@ void Render(Dictionary<string, byte[]> source, SortedDictionary<string, byte[]> 
             .Order(StringComparer.Ordinal).Select(k => $"/{k[tree.Length..]} -text\n")));
 }
 
-string Agent(JsonNode agent, string provider)
+string Agent(JsonNode agent, string provider, JsonNode cursorModels)
 {
     var id = Text(agent, "id");
     var intent = Text(agent, "permissionIntent");
@@ -349,8 +363,14 @@ string Agent(JsonNode agent, string provider)
         lines.Add("skills:");
         lines.AddRange(Strings(agent, "skills").Select(s => "  - " + s));
     }
-    else if (intent == "read-only")
-        lines.Add("readonly: true");
+    else
+    {
+        // Without the line Cursor runs the agent on the main model, which is what inherit means.
+        if (Text(agent, "model") != "inherit")
+            lines.Add("model: " + Text(cursorModels, Text(agent, "model")));
+        if (intent == "read-only")
+            lines.Add("readonly: true");
+    }
     lines.AddRange(["---", "", Text(agent, "instructions"), "", "Assigned skills: " + string.Join(", ", Strings(agent, "skills")),
         $"Permission intent: {intent}. Enforce through native runtime configuration; do not expand your scope.",
         "Read .engineering/constitution.md and the current feature context."]);

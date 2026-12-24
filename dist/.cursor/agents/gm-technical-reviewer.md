@@ -1,6 +1,7 @@
 ---
 name: gm-technical-reviewer
 description: "Independently reviews technical risks and semantic upstream drift; does not fix own findings."
+model: claude-opus-5.6
 readonly: true
 ---
 

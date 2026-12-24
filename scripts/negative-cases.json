@@ -510,5 +510,72 @@
     "old": "set -C;",
     "text": "set +C;",
     "expect": "the write helpers differ"
+  },
+  {
+    "name": "an agent uses a model without a Cursor id",
+    "file": "base/models.json",
+    "change": "replace",
+    "old": "\"sonnet\":",
+    "text": "\"haiku\":",
+    "expect": "agent developer: base/models.json has no Cursor id for the model sonnet"
+  },
+  {
+    "name": "a Cursor model id has options",
+    "file": "base/models.json",
+    "change": "replace",
+    "old": "\"opus\": \"",
+    "text": "\"opus\": \"other[effort=high]",
+    "expect": "base/models.json: the Cursor id for opus must be a plain id without options"
+  },
+  {
+    "name": "a Cursor model id is not text",
+    "file": "base/models.json",
+    "change": "add",
+    "text": "{\"cursor\": {\"opus\": 1, \"sonnet\": \"other\"}}\n",
+    "expect": "base/models.json: the Cursor id for opus must be a plain id without options"
+  },
+  {
+    "name": "a Cursor model id is the keyword inherit",
+    "file": "base/models.json",
+    "change": "add",
+    "text": "{\"cursor\": {\"opus\": \"inherit\", \"sonnet\": \"other\"}}\n",
+    "expect": "base/models.json: the Cursor id for opus is a keyword of Cursor, not a model id: inherit"
+  },
+  {
+    "name": "a Cursor model id is the keyword auto",
+    "file": "base/models.json",
+    "change": "add",
+    "text": "{\"cursor\": {\"opus\": \"auto\", \"sonnet\": \"other\"}}\n",
+    "expect": "base/models.json: the Cursor id for opus is a keyword of Cursor, not a model id: auto"
+  },
+  {
+    "name": "a Cursor model id is the keyword fast",
+    "file": "base/models.json",
+    "change": "add",
+    "text": "{\"cursor\": {\"opus\": \"fast\", \"sonnet\": \"other\"}}\n",
+    "expect": "base/models.json: the Cursor id for opus is a keyword of Cursor, not a model id: fast"
+  },
+  {
+    "name": "the model table has an unknown model",
+    "file": "base/models.json",
+    "change": "replace",
+    "old": "\"opus\":",
+    "text": "\"fast\": \"other\",\n    \"opus\":",
+    "expect": "base/models.json: unknown model fast"
+  },
+  {
+    "name": "the model table has another client",
+    "file": "base/models.json",
+    "change": "replace",
+    "old": "\"cursor\":",
+    "text": "\"claude\": {},\n  \"cursor\":",
+    "expect": "base/models.json: must have exactly one member, cursor"
+  },
+  {
+    "name": "the model table is not an object",
+    "file": "base/models.json",
+    "change": "add",
+    "text": "{\"cursor\": \"other\"}\n",
+    "expect": "base/models.json: must have exactly one member, cursor"
   }
 ]

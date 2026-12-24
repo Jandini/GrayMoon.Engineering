@@ -15,6 +15,7 @@ GrayMoon.Engineering is a temporary reference repository, not a runtime product 
 3. Paste the bootstrap prompt below into the client. No prior engineering configuration is required.
 4. Review the proposed profile, documentation audit, permissions and the paths that will be created. Explicitly approve the copy when satisfied.
 5. Restart the client; validate the actual integrations using [acceptance scenarios](docs/acceptance.md). Use `/gm-develop`, `/gm-batch`, `/gm-status`, `/gm-resume`, `/gm-refresh` or `/gm-deliver` where supported.
+6. Later, to adopt a newer foundation, use the update prompt below.
 
 ### Bootstrap prompt - copy and paste
 
@@ -78,6 +79,44 @@ with its hash.
 Stop for my explicit approval before copying anything. Do not
 modify product source, remove documents, commit, push or merge
 during bootstrap discovery.
+```
+
+### Update prompt - copy and paste
+
+For a workspace that already has the profile (it has `.engineering/manifest.json`) and should adopt a newer foundation. First add GrayMoon.Engineering to the workspace again as a reference repository, at the revision you want, and create a GrayMoon Feature for the update. Open the client at the root of that Feature and paste the prompt.
+
+```text
+Execute GrayMoon.Engineering/UPDATE.md from the root of the
+current GrayMoon Feature. Use the UPDATE.md of the foundation
+checkout, not the installed copy in .engineering/. If the
+foundation checkout uses a different directory name, locate it
+by repository identity in graymoon.json or GrayMoon MCP.
+
+Work only in this Feature, never in the main checkouts. Take
+the paths to keep from agentOverrides in .engineering/profile.json.
+Follow the steps in their order and run the commands as written.
+
+Run the check of step 1 first. When it does not end with "ready",
+stop, write nothing and report what it printed.
+
+Show me the plan of step 2: every file that is added, replaced,
+removed or kept. Stop for my explicit approval before writing
+anything.
+
+After the write and the verification, bring the workspace's own
+files along: the foundation version and revision in profile.json,
+the kept agents, the specialists and their Cursor model lines.
+Ask me when an id is missing; do not invent one.
+
+When the profile has the cursor provider, ask me to check in
+Cursor which model each agent ran on, and wait for my answer.
+Report one outcome for each agent: the expected model ran,
+another model ran, or not checked. Never count an unchecked
+agent as passed.
+
+Review the diff with me at the end. Do not modify product
+source or instructions written by people. Do not commit, push
+or merge unless I ask for it, and then only through GrayMoon.
 ```
 
 ### Workspace layout - no Git submodules

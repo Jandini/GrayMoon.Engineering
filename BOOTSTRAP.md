@@ -148,7 +148,7 @@ The reviewers are read-only and have no shell. They cannot compute hashes or dif
 What a delivered agent file carries differs per client:
 
 - **Claude**: the `tools` line names these tools for servers registered as `graymoon` and `codegraph`. When the client uses other names, override the agent files with the right ones. A specialist reviewer needs the same tools as its base role.
-- **Cursor**: the file carries the instructions, and `readonly: true` for a read-only role. It names no tool and no model, and it does not limit the test engineer. Which MCP tools an agent may call is set in Cursor: check there that the reviewers can call the two GrayMoon tools.
+- **Cursor**: the file carries the instructions, the model id from `.engineering/models.json` for the model of the role, and `readonly: true` for a read-only role. It names no tool, and it does not limit the test engineer. In section 5 a person checks which model Cursor really runs. Which MCP tools an agent may call is set in Cursor: check there that the reviewers can call the two GrayMoon tools.
 
 Then set KEEP to the paths in `agentOverrides`, separated by spaces, and run the verification of step 4 again. Besides `verified` it prints only `kept:` lines, for exactly those paths.
 
@@ -157,5 +157,17 @@ Existing AGENTS.md, CLAUDE.md, rules and skills stay as they are. Propose a shor
 ## 5. Check and hand over
 
 Review the result with the person. Every file is new, so `git diff` shows nothing: `git status --short` lists them, step 1 lists those that come from the foundation, and the rest are the workspace's own files, which the person reads in full. Commit through GrayMoon only when the person asks for it (docs/git-autonomy.md). Start the client in the root of the Feature, where the new files are, and go through docs/acceptance.md. In the workspace's main checkout they work only after the merge. The person removes the foundation checkout when the workspace has been shown to work without it.
+
+**Check the Cursor models**, when `providers` in the profile has cursor. Cursor may run an agent on another model without an error when it does not accept the id, so a person has to look. Ask the person to do the following in Cursor, and wait for the answer:
+
+- Start Cursor in the root of the Feature that holds the new, still uncommitted files. Started in the main checkout, Cursor reads the old agent files, or none.
+- Start one agent for each id in `.engineering/models.json`: a base agent that is not in `agentOverrides` and has that id in the `model:` line of its file in `.cursor/agents/`, for example gm-architect and gm-developer. Start also every specialist and every agent in `agentOverrides` whose Cursor file has a `model:` line, because those ids are written by hand.
+- For each of them, read in the Cursor interface which model ran, and compare it with the `model:` line of its file. What an agent says about its own model does not count as evidence.
+
+Record one outcome for each agent, and report all of them, agent by agent, to the person at hand-over, when you review the result together:
+
+- **The expected model ran.** Only the person's answer from the Cursor interface gives this outcome.
+- **Another model ran.** Report the agent, the id in its file and the model that ran, and do not continue as if the id worked.
+- **Not checked**, for example because this procedure runs in another client, the person did not look, or no agent uses an id of the table. Name the agents and ids that were not checked. Never skip this silently and never count it as passed.
 
 Keep unresolved decisions visible. A check in the foundation's own repository says nothing about this workspace.

@@ -1,6 +1,7 @@
 ---
 name: gm-spec-reviewer
 description: "Independently reviews approved criteria versus implementation and evidence."
+model: claude-opus-5.6
 readonly: true
 ---
 
