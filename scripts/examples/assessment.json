@@ -160,7 +160,7 @@
       "risk": "Low",
       "priority": "medium",
       "dependsOn": [],
-      "approach": "Import instead of copy",
+      "approach": "Done: CLAUDE.md imports AGENTS.md; the copied text was removed",
       "disposition": "done"
     }
   ],

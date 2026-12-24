@@ -734,5 +734,21 @@
     "old": "\"grok\": [\"cursor\"]",
     "text": "\"grok\": [\"cursor\"],\n    \"gpt\": [\"cursor\"]",
     "expect": "families must be exactly"
+  },
+  {
+    "name": "the section about workflows without a work item is gone",
+    "file": "docs/work-items.md",
+    "change": "replace",
+    "old": "\n## Without a work item\n",
+    "text": "\n## Other workflows\n",
+    "expect": "docs/work-items.md: has no section Without a work item"
+  },
+  {
+    "name": "the refresh does not say where the proposal is defined",
+    "file": "base/workflows/refresh.json",
+    "change": "replace",
+    "old": "docs/work-items.md, Without a work item, says",
+    "text": "The lead says",
+    "expect": "base/workflows/refresh.json: does not point to docs/work-items.md"
   }
 ]

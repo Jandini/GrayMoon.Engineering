@@ -68,7 +68,7 @@ Git keeps the earlier state of the record. No assumption may be open at integrat
 
 ## Handoff note
 
-`handoff.md` in the same folder says where the work stands: phase, next action, the revision of each repository, evidence and ids of GrayMoon operations. The work authorization has its own lines: `authorization <id> approved at <time>` and `re-request <id> sent for the expiry of <id>`. Rewrite it when a step ends and before a session ends. For a workflow without a work item it is `.graymoon/<workflow id>/handoff.md` in the root of the Feature, never committed. Commit uncommitted work with permission, or describe it in the note; nothing else records it.
+`handoff.md` in the same folder says where the work stands: phase, next action, the revision of each repository, evidence and ids of GrayMoon operations. The work authorization has its own lines: `authorization <id> approved at <time>` and `re-request <id> sent for the expiry of <id>`. Rewrite it as a whole when a step ends and before a session ends, so that no line stays that is no longer true. For a workflow without a work item it is `.graymoon/<workflow id>/handoff.md` in the root of the Feature, never committed. Commit uncommitted work with permission, or describe it in the note; nothing else records it.
 
 To resume, compare the note with gm_workspace_status, hash the approved files again, read the lines about the authorization and its state before asking for one, and follow an uncertain operation with gm_operation. Never repeat an uncertain change.
 
@@ -86,11 +86,13 @@ The reviewers have no shell and cannot compute a hash or a diff. The test engine
 | changed-files.txt | `.graymoon/work-items/<slug>/` in the root of the Feature, never committed | Per repository: its revision, the merge base, how many commits it is behind the branch it is merged into, the changed files, and any uncommitted change |
 | changes.patch | the same folder, never committed | Per repository: the patch against the merge base |
 
-A workflow whose rules say that no work item is needed (refresh, and models when its change is reviewed) has only the last two files. They are in `.graymoon/<workflow id>/` in the root of the Feature, next to the approved proposal where the workflow keeps one (`proposal.md`), and there is no scope-hashes.txt.
+Without a work item only the last two files are written, to another folder and from other base revisions (Without a work item, below), and there is no scope-hashes.txt.
 
 These two hold product source and must not enter the history of any repository. GrayMoon writes `.graymoon/.gitignore`, which ignores everything in that folder; the foundation does not deliver such a rule. The commands therefore ask Git first and write nothing when the folder is not ignored. These two files exist only on this machine; when they are missing, they are written again.
 
-From the root of the Feature (on Windows, in Git Bash), after gm_workspace_refresh. Only reading Git commands are used. Without a work item set `W=` (empty) and `N=.graymoon/<workflow id>`, for example `N=.graymoon/refresh`; SLUG, BY and SCOPE are then not used:
+From the root of the Feature (on Windows, in Git Bash), after gm_workspace_refresh. Only reading Git commands are used. Without a work item set `W=` (empty) and `N=.graymoon/<workflow id>`, for example `N=.graymoon/refresh`, and give each entry of REPOS the base revision after a colon, `Product.A=origin/main:<revision>`; SLUG, BY and SCOPE are then not used.
+
+REPOS has every writable repository of the workspace, changed or not, each with the Feature's base branch: the branch the Feature was created from and is merged into. `origin/main` is only the example. gm_workspace_status does not name that branch, and its `defaultBranch` can be another one, but it counts against it. The branch is the right one when `git rev-list --count HEAD..<branch>` gives `behindDefault` and `git rev-list --count <branch>..HEAD` gives `aheadOfDefault` (shown with `repositoryIds`).
 
 ```sh
 SLUG=replace-me
@@ -98,15 +100,17 @@ BY=test-engineer
 W=docs/engineering/work-items/$SLUG          # empty without a work item
 N=.graymoon/work-items/$SLUG                 # .graymoon/<workflow id> without a work item
 SCOPE="$W/spec.md $W/design.md"               # the paths in scope.files
-REPOS=".=origin/main Product.A=origin/main"   # folder=branch it is merged into; "." is the workspace repository
-each() { for r in $REPOS; do d=${r%%=*}; t=${r#*=}
-  b=$(git -C "$d" merge-base HEAD "$t") || { echo "no merge base: $d $t" >&2; return 1; }
+REPOS=".=origin/main Product.A=origin/main"   # folder=base branch, without a work item folder=base branch:base revision; "." is the workspace repository
+each() { for r in $REPOS; do d=${r%%=*}; t=${r#*=}; b=; case "$t" in *:*) b=${t#*:}; t=${t%%:*};; esac
+  if [ -n "$W" ]; then b=$(git -C "$d" merge-base HEAD "$t") || { echo "no merge base: $d $t" >&2; return 1; }
+  else b=$(git -C "$d" rev-parse --verify --quiet "$b^{commit}") && git -C "$d" merge-base --is-ancestor "$b" HEAD || { echo "no base revision in the history of HEAD: $r" >&2; return 1; }; fi
   "$1" || return 1; done; }
-changed() { echo "## $d revision $(git -C "$d" rev-parse HEAD) base $b behind $(git -C "$d" rev-list --count "HEAD..$t")"
+changed() { n=$(git -C "$d" rev-list --count "HEAD..$t") && echo "## $d revision $(git -C "$d" rev-parse HEAD) base $b behind $n" &&
   git -C "$d" diff --no-renames --name-status "$b" HEAD -- . &&
   s=$(git -C "$d" status --porcelain -- . ${W:+":(exclude)$W"}) &&
   if [ -n "$s" ]; then printf '%s\n' "$s" | sed 's/^/uncommitted /'; fi; }
-patches() { echo "## $d"; git -C "$d" diff --no-ext-diff --no-color "$b" HEAD -- .; }
+patches() { o=; if [ -z "$W" ]; then o="--full-index --no-renames"; fi   # an index line with full hashes for each file
+  echo "## $d"; git -C "$d" diff --no-ext-diff --no-color $o "$b" HEAD -- .; }
 revisions() { echo "revision $d $(git -C "$d" rev-parse HEAD)"; }
 hashes() { echo "by $BY"; each revisions && for p in $SCOPE; do h=$(git hash-object "$p") && echo "$p $h" || return 1; done; }
 if git check-ignore -q "$N/changes.patch" && git check-ignore -q "$N/changed-files.txt"; then
@@ -118,7 +122,26 @@ else echo "nothing written: Git does not ignore $N"; fi
 
 Without `written` the evidence is incomplete. The gate passes when every hash is the one in `scope` and no line starts with `uncommitted`. Its entry names the revisions from scope-hashes.txt. Without a work item the gate passes when no line starts with `uncommitted`; there is no entry, and the test engineer reports the result with the revisions from changed-files.txt to the lead.
 
-**What it proves:** the approved files had the approved content at that moment, and this is what the named revisions change. **What it does not prove:** that the person approved those files, that the change does what they say (the reviews judge that), that `by` really was someone else (names are claims), or anything about a later revision. Without a work item it proves only what the named revisions change: nothing shows that proposal.md is still what the person approved. GrayMoon does not read it.
+**What it proves:** the approved files had the approved content at that moment, and this is what the named revisions change. **What it does not prove:** that the person approved those files, that the change does what they say (the reviews judge that), that `by` really was someone else (names are claims), or anything about a later revision. Without a work item it proves that the content is the one proposal.md names: nothing shows that proposal.md is still what the person approved. GrayMoon does not read it.
+
+## Without a work item
+
+A workflow whose rules say that no work item is needed (refresh, and models when its change is reviewed) keeps its files in `.graymoon/<workflow id>/` in the root of the Feature: the handoff note, changed-files.txt, changes.patch and the files below. None of them is ever committed.
+
+**proposal.md**, where the workflow keeps one (refresh), is the scope the reviewers compare with. It holds:
+
+- who approved it and when, and what was explicitly not approved;
+- the base revision of every writable repository: its head when the proposal was written. Commits the Feature already had before that base are named as outside the proposal and are not part of validate;
+- every file the proposal changes, with the Git blob hash of its approved content (or `deleted`) and a short list of what changes in it;
+- a list "checked and found current": the sections of the profile and the assessment that were checked and need no change.
+
+The files are therefore prepared in full before the approve step, in `proposed/` in the same folder, and hashed with `git hash-object --path=<path in the repository> <prepared file>`, run in the repository they belong to. After the approval they are copied unchanged; other content needs a new approval.
+
+**Base.** The evidence is written from these base revisions, not from the merge base, so the patch holds exactly what this run changed. When the workflow keeps no proposal, the base is the head before its first commit. An update from upstream that comes in later is in the patch too: the lead adds its commit to those named as outside the proposal.
+
+**Check.** A reviewer compares the hash of each file with the second hash in its `index` line in changes.patch. Every file of the proposal is there with its approved hash, and no other file is, apart from what an update from upstream named there brought.
+
+**receipts.txt.** When a proposed statement rests on command output that a reviewer cannot reproduce without a shell (for example `gh api`, the hash of a file outside the Feature, a size or a count), the command and its output are kept here, so that the statement can be checked.
 
 ## Gates
 

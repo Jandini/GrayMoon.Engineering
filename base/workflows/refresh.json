@@ -101,15 +101,15 @@
     "Park blocked dependent work; keep the handoff note current; continue unrelated approved work",
     "Commit, push, pull requests and merges go through gm_ tools only; when no gm_ tool can do it, stop and say so. Destructive cleanup is separately authorized.",
     "The gates run against committed revisions: every change is committed in the Feature before scope-hashes. A finding leads to a new commit, and scope-hashes and the affected gates run again for that revision.",
-    "Work in a Feature; no work item is needed. sync-prepare fetches. The Feature is created there, or at the latest before apply when the reading steps ran on the main checkouts. Nothing is written in the main checkouts.",
-    "When no recorded revision moved and nothing in the workspace files is stale, report that with the model comparison and stop after the reading steps: no Feature, no commit.",
-    "propose includes the model comparison. For a client without a command that lists its models the lead asks the person at approve; a client nobody answered for is reported as not compared.",
-    "After approve the lead writes the approved proposal to .graymoon/refresh/proposal.md in the root of the Feature, never committed: each approved change, what is explicitly not approved, who approved it and when. That file is the scope the reviewers compare with.",
-    "scope-hashes: the test engineer writes changed-files.txt and changes.patch to .graymoon/refresh/ as docs/work-items.md says for a workflow without a work item. There is no scope-hashes.txt.",
-    "validate: the delivery reviewer compares the patch and the changed files with proposal.md, checks new statements against the files, and checks profile.json and workspace-assessment.json against their schemas by reading. The report says that no validator ran.",
+    "Work in a Feature; no work item is needed. sync-prepare fetches. The Feature is created there, or at the latest before apply when the reading steps ran on the main checkouts. Nothing is written in the main checkouts. When the heads after sync-prepare are not the ones discover-changes compared, the comparison of the revisions is repeated before graph-impact.",
+    "When no recorded revision moved and nothing in the workspace files is stale, report that with what was checked and the model comparison and stop after the reading steps: no Feature, no commit.",
+    "propose checks every section of the profile and the assessment, as gm-knowledge-refresh says, prepares the changed files in full and includes the model comparison. For a client without a command that lists its models the lead asks the person at approve; a client nobody answered for is reported as not compared.",
+    "The question of approve names a work authorization that is already open for the Feature; it is used and no new request is sent. After approve the lead writes the approved proposal to .graymoon/refresh/proposal.md. docs/work-items.md, Without a work item, says what it holds, and what receipts.txt is for. apply copies the approved files unchanged.",
+    "scope-hashes: the test engineer writes changed-files.txt and changes.patch to .graymoon/refresh/, from the base revisions in proposal.md, as docs/work-items.md says for a workflow without a work item. There is no scope-hashes.txt.",
+    "validate: the delivery reviewer compares the patch and the changed files with proposal.md, file by file and hash by hash, checks new statements against the files, and checks profile.json and workspace-assessment.json against their schemas by reading. The report says that no validator ran, and names each repository that is behind its base branch, with the count.",
     "publish-and-revalidate is the push, the pull request and CI, with a work authorization that names push or on the person's explicit request. Without either, stop after validate and tell the person that the result is committed in the Feature and not delivered.",
     "When publish-and-revalidate creates a commit (a dependency version), or an update from upstream does, scope-hashes and validate run again before readiness. ready-for-integration checks CI for the published revisions and that the heads are the validated ones; it writes nothing.",
     "verify-receipts writes nothing into a repository. Its result goes to the person.",
-    "Release the work authorization when the approved proposal changes, or the work is done or abandoned."
+    "Release the work authorization when the approved proposal changes and when the run ends, also when it ends after validate."
   ]
 }

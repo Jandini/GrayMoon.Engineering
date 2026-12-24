@@ -16,7 +16,7 @@ Work in a GrayMoon Feature. Do this for each client in `providers`; the agent fi
 
 Establish what is available now. Never take it from memory, from an earlier list or from this file.
 
-- **Cursor**: run `agent models`, or `cursor-agent models` where the command has its older name. It is Cursor's own command line, needs a signed-in account, and prints one model per line: the id, then the name. Without it ask the person to read the ids in Cursor.
+- **Cursor**: run `agent models`, or `cursor-agent models` where the command has its older name. It is Cursor's own command line, needs a signed-in account, and prints one model per line: the id, then the name. On Windows the command can be on the path of PowerShell and not on that of Git Bash: try both before you report the client as not compared. Without it ask the person to read the ids in Cursor.
 - **Claude Code**: no command lists the models. Ask the person which of fable, opus, sonnet and haiku the `/model` picker offers.
 
 When neither the command nor the person can tell, stop for that client and report it. Do not guess.
@@ -44,7 +44,7 @@ Write only these:
 
 The value has no quotes, is in lower case and has no options: Cursor ignores a quoted value and runs another model without saying so. Change no other line. An agent file named in `agentOverrides` belongs to the workspace: it gets the same line, and the person sees it in the table. Never write client settings or user settings.
 
-Then run the check in `.engineering/REFRESH.md`. It prints a `model:` line for each delivered agent that has a model; each must agree with `models` in the profile, and nothing may be reported as `differs`.
+Then run the check in `.engineering/REFRESH.md`. It prints a `model:` line for each agent file that has a model, also for overrides and specialists; each must agree with `models` in the profile, and nothing may be reported as `differs`.
 
 ## Check
 

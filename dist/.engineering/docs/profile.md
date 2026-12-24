@@ -7,7 +7,7 @@ Managed files (listed in `.engineering/manifest.json`) are the same in every wor
 | Field | Content |
 |---|---|
 | foundation | Version and Git revision of the foundation that was installed |
-| repositories | Name, reference flag and revision of every repository at the time of the analysis, for information |
+| repositories | Name, reference flag and revision of every repository at the time of the analysis, for information. The foundation's source repository is listed and treated like any other when it is a repository of the workspace; only a temporary foundation checkout used for an update is left out |
 | providers | The clients this workspace uses. Both provider trees are always installed |
 | optionalSkills | The conditional skills in use: gm-native-aot, gm-dotnet11, gm-tracker. All are installed; one that is not listed is not used |
 | tracker | local, github, jira, azure-devops or other. An external tracker needs gm-tracker in optionalSkills and actual permissions |
@@ -53,4 +53,14 @@ Prefer an existing skill plus a specialist. A workspace skill needs a responsibi
 
 One disposition per file: owner, path, action (retain, consolidate, project, retire, defer) and reason, with destinationOwner and destinationPath for consolidate and project. Files of reference repositories are retained or deferred. Defer is the default and decides nothing. The profile records the plan; carrying it out is separate approved work.
 
-The optional `state` says how far the plan was carried out: planned, partly-done or done. Without it the entry is planned. A refresh, or the work that carries the plan out, sets it from the files as they are. The plan stays in action, reason and destination; `reason` of a partly-done entry also says what is still open. See instruction-ownership.md.
+The optional `state` says how far the plan was carried out: planned, partly-done or done. A refresh, or the work that carries the plan out, sets it from the files as they are. Without it nothing was carried out or checked. An entry for a file the agent may not read has no `state`. The plan stays in action, reason and destination.
+
+| Action | done | partly-done |
+|---|---|---|
+| retain | The file was checked in this refresh and its content is right | The file stays, but has wrong or outdated content |
+| consolidate | The destination holds the content, and this file no longer repeats it unless it is the destination itself | Part of the content was moved, or the old copy is still there |
+| project | The file is only a reference to its source or a verified projection of it, with client-only syntax | Part of it still repeats or contradicts the source |
+| retire | The file is gone, and what had to be preserved is preserved | Only one of the two is true |
+| defer | Not used: nothing was decided, so there is no `state` | Not used |
+
+`planned` means that nothing was carried out; for retain, that the file was not checked yet. `reason` of a partly-done entry names what is still open or wrong. See instruction-ownership.md.
