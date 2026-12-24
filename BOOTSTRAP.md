@@ -66,6 +66,9 @@ neutral() { case "$1" in
 # pinned HASH PATH: the file is the delivered agent apart from its model; carriage returns and the last newline are looked at first, because some sed drop the one and add the other
 pinned() { case "$2" in .claude/agents/gm-*.md|.cursor/agents/gm-*.md) ;; *) return 1;; esac
   [ "$(($(tr -cd '\r' < "$2" | wc -c)))" -eq 0 ] && [ -z "$(tail -c 1 "$2")" ] && [ "$(neutral "$2" < "$2" | git hash-object --stdin)" = "$1" ]; }
+# owned MANIFEST: the model of the agent files that are the workspace's own, the overrides in KEEP and the specialists
+owned() { for p in .claude/agents/gm-*.md .cursor/agents/gm-*.md; do
+  if [ -f "$p" ] && { kept "$p" || ! grep -qF "    \"$p\": \"" "$1"; }; then m=$(sed -n '4s/^model: *//p' "$p"); echo "model: $p ${m:-none in line 4}"; fi; done; }
 # verify MANIFEST FOLDER: succeeds only when every entry was checked and none differs; in the workspace it prints the model an agent was given
 verify() { keepok && whole "$1" || return 1
   todo=$(list "$1" | while read -r h p; do
@@ -78,6 +81,7 @@ verify() { keepok && whole "$1" || return 1
     elif [ "$2" = . ] && pinned "$h" "$p"; then echo "model: $p $(sed -n '4s/^model: //p' "$p")"
     else echo "differs: $p"; fi; done)
   printf '%s\n' "$said" | grep -vE '^(same)?$'
+  if [ "$2" = . ]; then owned "$1"; fi
   if printf '%s\n' "$said" | grep -qE '^(link|missing|differs): '; then return 1; fi
   if [ "$(($(printf '%s\n' "$said" | wc -l)))" -ne "$c" ]; then echo "not every entry of $1 was checked"; return 1; fi
   echo "verified: $c entries of $1"; }

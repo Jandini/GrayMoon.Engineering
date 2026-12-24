@@ -2,12 +2,14 @@
 
 Use gm-knowledge-refresh and .engineering/workflows/refresh.json (entrypoint /gm-refresh). The foundation checkout is not needed.
 
+Work in a GrayMoon Feature; no work item is needed. The reading steps may run on the main checkouts, but nothing is written there: the Feature exists before the first change. When no recorded revision moved and nothing in the workspace files is stale, do steps 5 and 6, report that and stop: no Feature, no commit.
+
 1. Compare the current revisions from gm_workspace_status with those recorded in .engineering/profile.json. Check the root and freshness of the code graph, find the changes with gm-impact, and verify them in source.
 2. Update only the affected documents of the owning repositories, through gm-documentation.
-3. Propose changes to workspace-owned files: profile.json, workspace-assessment.json, specialist agents, workspace skills. Get them approved, then record the new revisions in the profile.
+3. Check every section of the profile and the assessment against its source, as gm-knowledge-refresh says, and propose changes to workspace-owned files: profile.json, workspace-assessment.json, specialist agents, workspace skills. In the assessment a finding that was resolved gets the disposition `done`, with the evidence of what resolved it and at which revision or date. In the profile set `state` of the instructionMigration entries (planned, partly-done, done) from the files as they are, and correct a reason that is no longer true. Record the compared revisions in the profile. Prepare the changed files in full and get them approved before anything is written in a repository, those of step 2 too. The lead then writes the approved proposal to `.graymoon/refresh/proposal.md`; .engineering/docs/work-items.md, Without a work item, says what it holds. Apply the files as they were approved.
 4. Files listed in .engineering/manifest.json are managed: never edit them here. A change they need is a proposal for the foundation and arrives through UPDATE.md. The exceptions are the model line of an agent file, which only gm-model-selection writes (entrypoint /gm-models), and an agent the profile names in `agentOverrides`.
-5. Compare `models` in the profile with what the clients offer now, as gm-model-selection describes under Find out and Propose. Propose only: when a better model is available or a chosen one is gone, report it and point to /gm-models.
-6. Check that the managed files are still the installed ones, from the workspace root (on Windows, in Git Bash), with the paths of `agentOverrides` in KEEP, separated by spaces. It prints `verified` with the number of entries, and before it only `kept:` lines and `model:` lines, which must agree with `models` in the profile. Without `verified` the check failed: report what it printed.
+5. Compare `models` in the profile with what the clients offer now, as gm-model-selection describes under Find out and Propose. For a client without a command that lists its models ask the person, together with the proposal of step 3; report a client nobody answered for as not compared. Propose only: when a better model is available or a chosen one is gone, report it and point to /gm-models.
+6. Check that the managed files are still the installed ones, from the workspace root (on Windows, in Git Bash), with the paths of `agentOverrides` in KEEP, separated by spaces. It prints `verified` with the number of entries, and before it only `kept:` lines and `model:` lines. Every agent file with a model has a `model:` line, also one in KEEP and a specialist, and each must agree with `models` in the profile; `none in line 4` means inherit. Without `verified` the check failed: report what it printed.
 
    ```sh
    KEEP=""
@@ -40,6 +42,9 @@ Use gm-knowledge-refresh and .engineering/workflows/refresh.json (entrypoint /gm
    # pinned HASH PATH: the file is the delivered agent apart from its model; carriage returns and the last newline are looked at first, because some sed drop the one and add the other
    pinned() { case "$2" in .claude/agents/gm-*.md|.cursor/agents/gm-*.md) ;; *) return 1;; esac
      [ "$(($(tr -cd '\r' < "$2" | wc -c)))" -eq 0 ] && [ -z "$(tail -c 1 "$2")" ] && [ "$(neutral "$2" < "$2" | git hash-object --stdin)" = "$1" ]; }
+   # owned MANIFEST: the model of the agent files that are the workspace's own, the overrides in KEEP and the specialists
+   owned() { for p in .claude/agents/gm-*.md .cursor/agents/gm-*.md; do
+     if [ -f "$p" ] && { kept "$p" || ! grep -qF "    \"$p\": \"" "$1"; }; then m=$(sed -n '4s/^model: *//p' "$p"); echo "model: $p ${m:-none in line 4}"; fi; done; }
    # verify MANIFEST FOLDER: succeeds only when every entry was checked and none differs; in the workspace it prints the model an agent was given
    verify() { keepok && whole "$1" || return 1
      todo=$(list "$1" | while read -r h p; do
@@ -52,11 +57,14 @@ Use gm-knowledge-refresh and .engineering/workflows/refresh.json (entrypoint /gm
        elif [ "$2" = . ] && pinned "$h" "$p"; then echo "model: $p $(sed -n '4s/^model: //p' "$p")"
        else echo "differs: $p"; fi; done)
      printf '%s\n' "$said" | grep -vE '^(same)?$'
+     if [ "$2" = . ]; then owned "$1"; fi
      if printf '%s\n' "$said" | grep -qE '^(link|missing|differs): '; then return 1; fi
      if [ "$(($(printf '%s\n' "$said" | wc -l)))" -ne "$c" ]; then echo "not every entry of $1 was checked"; return 1; fi
      echo "verified: $c entries of $1"; }
    # end of manifest helpers
    verify .engineering/manifest.json .
    ```
+7. Commit in the Feature and have the result reviewed. The test engineer writes `changed-files.txt` and `changes.patch` to `.graymoon/refresh/`, as .engineering/docs/work-items.md says for a workflow without a work item, and the delivery reviewer compares them with `proposal.md`. No file in that folder is ever committed.
+8. Publish and merge the Feature with the last steps of the workflow. The push needs a work authorization that names push, or the person's explicit request; GrayMoon decides about the merge. Without a permission to push, stop, release the work authorization and report that the result is committed in the Feature and not delivered.
 
 Keep approved policies and the profiles of open Features as they are.

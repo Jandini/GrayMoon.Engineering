@@ -19,7 +19,7 @@ All of it goes through gm_ tools. Raw `git commit`, `git push` and `gh` merges a
 
 ## Work authorization
 
-A work authorization lets one client commit and push in one Feature until a time. A person approves it on the Agents page in GrayMoon; the agent can only ask.
+A work authorization lets one client commit and push in one Feature until a time. A person approves it on the Agents page in GrayMoon; the agent can only ask. In a workflow without a work item (refresh) the approved proposal in `.graymoon/<workflow id>/proposal.md` stands for the approved specification below, and the files and blob hashes it lists for `scope` (work-items.md, Without a work item).
 
 1. **Probe.** Call gm_workspace_status with the Feature's folder as `path`. `elevatable` lists the operations this client may ask for; `authorization` shows a request or an approval that is already open. In the default view both stand beside `access`; in the contexts view they are inside it. When `elevatable` is missing or empty, stay interactive (below).
 2. **Ask once, after the specification is approved** and in the Feature that holds it: gm_authorization with `action` request, `workspaceId`, `contextId` of the Feature and `operations`. Ask only for what the work needs; push includes commit. `hours` (1 to 8) shortens the default of 8. `note` tells the person which work item and approved scope this is for, in at most 500 characters.
@@ -28,7 +28,7 @@ A work authorization lets one client commit and push in one Feature until a time
 
 | State | Do |
 |---|---|
-| approved | Commit with gm_changes_commit and push with gm_publish in this Feature until `expiresAt`. Do not ask again for each operation. Write `authorization <id> approved at <time>` in the handoff note |
+| approved | Commit with gm_changes_commit and push with gm_publish in this Feature until `expiresAt`. Do not ask again for each operation. Write `authorization <id> approved at <time>` in the handoff note, with the time you saw it approved: GrayMoon does not return the time of the approval |
 | denied | Stop committing and pushing. Ask the person what should change; do not repeat the request on your own |
 | expired, after it was approved | Stop committing and pushing. When the approved specification and scope are unchanged and the work is not finished, ask again (step 5). Otherwise it has ended |
 | expired, undecided | Commit and push stay parked. Tell the person once; do not repeat the request on your own. What needs no commit goes on; the gates wait for the commit |
@@ -36,9 +36,9 @@ A work authorization lets one client commit and push in one Feature until a time
 | closed | It was released. A new need is a new request |
 
 5. **Ask again after an expiry.** The rule is: one new request for each expiry of an authorization that had been approved; never a second request for the same expiry; a request that expires undecided is never repeated by the agent. You know that it had been approved because you saw the state `approved` and wrote it in the handoff note; read the note before asking, also in a new session, and without that line do not ask. Check that the approved files still have the hashes in `scope` and that the work is not finished. Then send the request: the same Feature, the same `operations`, and a `note` that it continues the same work item. Write `re-request <id> sent for the expiry of <id>` in the handoff note at once. When it is denied or expires undecided, tell the person and leave commit and push parked.
-6. **Release it** (`action` release, `authorizationId`) when an assumption is answered differently, when the approved scope or the specification changes, and when the work is done or abandoned. After a change, get the specification approved again first, then ask again.
+6. **Release it** (`action` release, `authorizationId`) when an assumption is answered differently, when the approved scope or the specification changes, and when the work is done or abandoned. In a workflow without a work item a correction inside the same run, approved by the person as new hashes, keeps it: the commit rests on that approval, and the authorization is for commits in this Feature. Release it when the person does not approve the correction. A workflow without a work item that ends after validate, with the result committed in the Feature and not delivered, has ended too: a later push needs a new request or the person's explicit request. After a change, get the specification approved again first, then ask again.
 
-The workflow step authorize-operations is done when the request is sent. It needs no request and no question when `elevatable` is empty (the person is asked at the first commit, see Interactive) or when an approved authorization is already open.
+The workflow step authorize-operations is done when the request is sent. It needs no request and no question when `elevatable` is empty (the person is asked at the first commit, see Interactive) or when an approved authorization is already open for the Feature: that one is used, also when it is older than the specification or proposal. The question of the approve step names it, so that the person can object.
 
 An operation refused with `AuthorizationRequired` changed nothing. Read `missing`, `elevatable` and `nextAction`; ask or stop, never go around it.
 
@@ -55,7 +55,7 @@ Merge after the readiness gate has passed for the current revisions. Start it wi
 ## Efficient delivery
 
 1. **Commit before the gates.** A task group whose tests pass, with its documentation, is one commit per repository in the Feature. The gates, scope-hashes first, run against committed revisions, so without permission to commit they wait.
-2. **A finding leads to a new commit.** scope-hashes and the gates that looked at what changed run again for the new revision.
+2. **A finding leads to a new commit.** scope-hashes and the gates that looked at what changed run again for the new revision. In a refresh the rules of its workflow say which findings do.
 3. **Commit the record.** The lead sets `gates-passed` with the last gate entries, and one commit in the workspace repository holds them (work-items.md).
 4. **Push once.** The publish step is the push, the pull request and CI. gm_publish can commit dependency versions, and an update from upstream makes commits too: the affected gates run again for those revisions, and the record is committed again.
 

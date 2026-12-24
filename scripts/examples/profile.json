@@ -336,9 +336,17 @@
       "owner": "Product.A",
       "path": "CLAUDE.md",
       "action": "consolidate",
-      "reason": "Copy of AGENTS.md",
+      "reason": "Copy of AGENTS.md. Still open: the build section",
+      "state": "partly-done",
       "destinationOwner": "Product.A",
       "destinationPath": "AGENTS.md"
+    },
+    {
+      "owner": "Product.A",
+      "path": "AGENTS.md",
+      "action": "retain",
+      "reason": "The local rules. The build section names a removed script",
+      "state": "partly-done"
     }
   ],
   "analysis": {

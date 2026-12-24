@@ -54,6 +54,9 @@ string[] clients = ["claude", "cursor"];
 ];
 // Said in six places, because each of them is read on its own.
 const string AskAgain = "one new request for each expiry of an authorization that had been approved; never a second request for the same expiry; a request that expires undecided is never repeated by the agent";
+// The section that owns the approved proposal and its evidence, and who points to it.
+const string NoWorkItem = "Without a work item";
+string[] noWorkItemReaders = ["docs/git-autonomy.md", "REFRESH.md", "base/workflows/refresh.json", "base/skills/gm-knowledge-refresh/SKILL.md", "base/skills/gm-clean-delivery/SKILL.md"];
 // The output of "git ls-files --stage", kept with the files so that a negative case can change it.
 const string GitIndex = "(git index)";
 // Written by the workspace, so delivered text may name them although they are not rendered.
@@ -228,7 +231,8 @@ void Check(Dictionary<string, byte[]> source, List<string> problems)
             "deliver" => ["sync", "drift-review", "scope-hashes", "clean-delivery", "integrate", "verify-receipts", "close"],
             "review" => ["scope-hashes", "spec-review", "technical-review"],
             "models" => ["availability", "propose", "approve", "apply", "verify", "human-review", "record"],
-            "refresh" => ["sync-prepare", "approve", "authorize-operations", "apply", "commit", "scope-hashes", "validate"],
+            "refresh" => ["sync-prepare", "approve", "authorize-operations", "apply", "commit", "scope-hashes", "validate",
+                "publish-and-revalidate", "ready-for-integration", "integrate", "verify-receipts"],
             _ => [],
         };
         var positions = order.Select(s => ids.IndexOf(s)).ToList();
@@ -250,6 +254,14 @@ void Check(Dictionary<string, byte[]> source, List<string> problems)
     foreach (var path in (string[])["docs/git-autonomy.md", "base/agents/lead.json", "base/workflows/batch.json", "base/workflows/resume.json", "base/skills/gm-batch-scheduling/SKILL.md", "base/skills/gm-graymoon-operations/SKILL.md"])
         Require(Utf8(source, path).Contains(AskAgain, StringComparison.Ordinal), $"{path}: does not have the exact rule for asking again after an expiry");
 
+    Require(Utf8(source, "docs/work-items.md").Contains($"\n## {NoWorkItem}\n", StringComparison.Ordinal), $"docs/work-items.md: has no section {NoWorkItem}");
+    foreach (var path in noWorkItemReaders)
+        Require(Utf8(source, path).Contains("work-items.md, " + NoWorkItem, StringComparison.Ordinal), $"{path}: does not point to docs/work-items.md, {NoWorkItem}");
+
+    // The text about the evidence script quotes its last line; a reader looks for exactly that.
+    var evidence = Utf8(source, "docs/work-items.md");
+    Require(evidence.Contains("echo \"written $c repositories\"\n", StringComparison.Ordinal) && evidence.Contains("`written 6 repositories`", StringComparison.Ordinal), "docs/work-items.md: the evidence script and the text about it have different last lines");
+
     // Schemas on their own, then with the templates and a filled example each
     foreach (var path in source.Keys.Where(k => k.StartsWith("schemas/", StringComparison.Ordinal) && !referenceOnly.Contains(k)))
     {
@@ -258,6 +270,12 @@ void Check(Dictionary<string, byte[]> source, List<string> problems)
     }
     foreach (var (template, schema) in templates.Concat(examples))
         Validate(source, schema, Json(source, schema), Json(source, template), template, problems);
+    // docs/workspace-assessment.md: a done finding depends on no open one, and an open finding names no done one.
+    var findings = Member(Json(source, "scripts/examples/assessment.json"), "findings").AsArray().Select(f => f!).ToList();
+    var done = findings.Where(f => Text(f, "disposition") == "done").Select(f => Text(f, "id")).ToHashSet();
+    foreach (var finding in findings)
+        foreach (var other in Strings(finding, "dependsOn").Where(o => done.Contains(o) != done.Contains(Text(finding, "id"))))
+            problems.Add($"scripts/examples/assessment.json: {Text(finding, "id")} depends on {other}, and only one of them is done");
     Require((string?)Json(source, "templates/profile.json")["foundation"]?["version"] == Text(foundation, "version"), "templates/profile.json: foundation.version differs from foundation.json");
     Require(Strings(Member(Member(Member(Json(source, "schemas/profile.schema.json"), "properties"), "optionalSkills"), "items"), "enum").ToHashSet().SetEquals(optional), "profile.schema.json: optionalSkills differ from foundation.json");
 
@@ -497,7 +515,7 @@ void ShellCheck(Dictionary<string, byte[]> source, SortedDictionary<string, byte
     var cursor = agents.Except(claude).ToList();
     var last = $"verified: {rendered.Count - 1} entries of manifest.json";
 
-    List<string> Expect(string name, string folder, IEnumerable<(string Path, Func<string, string> Edit)> edits, IEnumerable<string> expected)
+    List<string> Expect(string name, string folder, IEnumerable<(string Path, Func<string, string> Edit)> edits, IEnumerable<string> expected, string keep = "")
     {
         var problems = new List<string>();
         var temp = Directory.CreateTempSubdirectory("foundation-shell-").FullName;
@@ -509,8 +527,8 @@ void ShellCheck(Dictionary<string, byte[]> source, SortedDictionary<string, byte
                 File.WriteAllBytes(Path.Combine(temp, path), bytes);
             }
             foreach (var (path, edit) in edits)
-                File.WriteAllText(Path.Combine(temp, path), edit(strictUtf8.GetString(rendered[path])), strictUtf8);
-            File.WriteAllText(Path.Combine(temp, "check.sh"), $"KEEP=\"\"\n{helpers}verify manifest.json {folder}\n");
+                File.WriteAllText(Path.Combine(temp, path), edit(rendered.TryGetValue(path, out var delivered) ? strictUtf8.GetString(delivered) : ""), strictUtf8);
+            File.WriteAllText(Path.Combine(temp, "check.sh"), $"KEEP=\"{keep}\"\n{helpers}verify manifest.json {folder}\n");
             var start = new ProcessStartInfo(bash, ["--noprofile", "--norc", "check.sh"]) { WorkingDirectory = temp, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
             using var run = Process.Start(start)!;
             var errors = run.StandardError.ReadToEndAsync();
@@ -532,6 +550,7 @@ void ShellCheck(Dictionary<string, byte[]> source, SortedDictionary<string, byte
 
     // A model on line 4 is accepted in a workspace and reported; nothing else changed.
     var pinned = agents.ToDictionary(a => a, a => (Func<string, string>)(t => a.StartsWith(".claude/", StringComparison.Ordinal) ? Set(t, 4, "model: fable") : Insert(t, 4, "model: some-model-5-2-high")));
+    const string special = ".claude/agents/gm-some-specialist.md";
     string[] chosen = [claude[0], claude[^1], cursor[0], cursor[^1]];
     // One agent file for each kind of change, so that one run shows all of them. Each has a valid model, unless the model line is what is wrong.
     (string Path, Func<string, string> Edit)[] broken =
@@ -550,6 +569,10 @@ void ShellCheck(Dictionary<string, byte[]> source, SortedDictionary<string, byte
     [
         ("a clean tree", n => Expect(n, ".", [], [last])),
         ("a chosen model", n => Expect(n, ".", chosen.Select(a => (a, pinned[a])), chosen.Select(a => $"model: {a} {(a.StartsWith(".claude/", StringComparison.Ordinal) ? "fable" : "some-model-5-2-high")}").Append(last))),
+        // An override and a specialist are not compared, but their model is printed, so that all can be compared with the profile.
+        ("the workspace's own agents", n => Expect(n, ".",
+            [(claude[0], t => pinned[claude[0]](t) + "x\n"), (cursor[0], t => t + "x\n"), (special, _ => "---\nname: gm-some-specialist\ndescription: \"x\"\nmodel: opus\n---\n")],
+            [$"kept: {claude[0]}", $"kept: {cursor[0]}", $"model: {claude[0]} fable", $"model: {cursor[0]} none in line 4", $"model: {special} opus", last], $"{claude[0]} {cursor[0]}")),
         ("changed files", n => Expect(n, ".", broken, broken.Select(b => $"differs: {b.Path}"))),
         // The foundation's own tree is compared as it is: a model there is a change.
         ("a model in the foundation", n => Expect(n, "./", [(claude[0], pinned[claude[0]])], [$"differs: {claude[0]}"])),
@@ -636,6 +659,8 @@ int Negative(Dictionary<string, byte[]> source)
         ("the helpers do not know a chosen model", "a chosen model", "s/^model: [a-z0-9][a-z0-9.-]*$/model: inherit/", "s/^model: x$/model: inherit/"),
         // Only there does sed drop carriage returns, so only there is the look for them needed.
         .. OperatingSystem.IsWindows() ? [("the helpers do not look for carriage returns", "changed files", "-eq 0 ] && [ -z \"$(tail", "-ge 0 ] && [ -z \"$(tail")] : ((string, string, string, string)[])[],
+        ("the helpers do not print the model of an override", "the workspace's own agents", "{ kept \"$p\" || ! grep", "{ ! grep"),
+        ("the helpers do not print the model of a specialist", "the workspace's own agents", "{ kept \"$p\" || ! grep", "{ kept \"$p\" || grep"),
         ("the helpers never see a difference", "changed files", "else echo \"differs: $p\"", "else echo same"),
     ];
     var shell = helperMistakes.AsParallel().AsOrdered().Select(m =>

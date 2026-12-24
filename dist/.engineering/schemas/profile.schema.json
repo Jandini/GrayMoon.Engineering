@@ -402,6 +402,13 @@
             "type": "string",
             "minLength": 1
           },
+          "state": {
+            "enum": [
+              "planned",
+              "partly-done",
+              "done"
+            ]
+          },
           "destinationOwner": {
             "type": "string",
             "minLength": 1
