@@ -31,11 +31,12 @@ This section is newer than the rest of the document and prevails where they diff
 - Installing from GitHub at a full commit hash works (tried with GrayMoon.Skills). A `file://` source is refused.
 - Agents of a plugin and of a workspace preload skills of the plugin, by short and by full name. A model passed at the start of an agent is used.
 - Reading documents of a plugin is refused in an unattended session without a read rule, also from the installed copy. One rule with `~` allows it for the session and its agents, given on the command line. The same rule in the settings of a folder nobody trusted is ignored.
+- This plugin installs from GitHub at commit 9fab6cf with the commands of the README, and the installed files are the ones of `plugins/claude/`.
 - With the rendered plugin, loaded with `--plugin-dir`: `/gm-status` started the lead on the model of the profile, and stopped at once when the profile named another version.
 
 ### Open
 
-- [ ] Not tested: two releases in real Git worktrees, this repository installed from GitHub, the read rule from the settings of a trusted folder, `/gm-bootstrap` from start to end, and every workflow other than `/gm-status`.
+- [ ] Not tested: two releases in real Git worktrees, the read rule from the settings of a trusted folder, `/gm-bootstrap` from start to end, and every workflow other than `/gm-status`.
 - [ ] Adopting a newer release: a procedure for the plugin in place of UPDATE.md.
 - [ ] Moving a workspace with copied files to the plugin, and what happens to its overrides and specialists.
 - [ ] Cursor and Codex packages. A workspace that uses Cursor as well, as the GrayMoon workspace does, needs `.engineering/` until then.

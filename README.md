@@ -6,9 +6,47 @@ A reusable, self-specialising foundation for specification-driven, autonomous mu
 
 Maintainer: **Matt Janda** (Matt.janda.Kingston@gmail.com).
 
-GrayMoon.Engineering is a temporary reference repository, not a runtime product dependency. It discovers a workspace using GrayMoon MCP, CodeGraph where available, current architecture, source and configuration. It delivers a self-contained engineering profile with independent agents, selected skills, native client configurations and evidence-based workflows.
+GrayMoon.Engineering is a Claude Code plugin (preview), or a temporary reference repository whose files are copied into a workspace. It is not a runtime product dependency. It discovers a workspace using GrayMoon MCP, CodeGraph where available, current architecture, source and configuration. It delivers a self-contained engineering profile with independent agents, selected skills, native client configurations and evidence-based workflows.
 
 ## Getting started
+
+| Your workspace | Use |
+|---|---|
+| New, Claude Code only | The [Claude Code plugin](#install-the-claude-code-plugin) (preview) |
+| Uses Cursor, or already has the copied files in `.engineering/` | The [copied foundation](#copied-foundation) |
+
+## Install the Claude Code plugin
+
+A preview. There is nothing to deploy: Claude Code installs the plugin from this GitHub repository, and the workspace pins one commit of it. No prompt has to be pasted and no foundation checkout is needed.
+
+You need Claude Code, Git, a GrayMoon workspace and GrayMoon MCP. CodeGraph is optional.
+
+1. Create a GrayMoon Feature for the setup and open a terminal in its root, the folder with `graymoon.json`.
+2. Get the full commit hash of the release you want. Until the plugin is on `main` that is the head of `engineering`:
+
+   ```sh
+   git ls-remote https://github.com/Jandini/GrayMoon.Engineering.git refs/heads/engineering
+   ```
+
+3. Install that commit for the workspace. Put the hash in place of `COMMIT`. The part after `@` is the marketplace name in [.claude-plugin/marketplace.json](.claude-plugin/marketplace.json) of that commit; it changes with each version.
+
+   ```sh
+   claude plugin marketplace add "https://github.com/Jandini/GrayMoon.Engineering.git#COMMIT" --scope project
+   claude plugin install graymoon-engineering@graymoon-engineering-0-3-4 --scope project
+   ```
+
+   This writes the pin to `.claude/settings.json` of the workspace. Use the full hash, not a branch or tag, so that every Feature keeps the release it was approved with.
+
+4. Start `claude` in the same folder, trust it when asked, and run `/gm-bootstrap`. It discovers the workspace and proposes a profile, an assessment, specialists, models and one read permission. It writes nothing before you approve.
+5. Review and commit the Feature. Everybody else who works in the workspace runs step 3 once, with the same hash.
+
+Then use `/gm-develop`, `/gm-fix`, `/gm-status` and the other entrypoints. `/gm-models` chooses the models again.
+
+Not available yet: a procedure for a newer release, a move from the copied files to the plugin, and Cursor or Codex. `/gm-bootstrap` stops when it finds the copied files. See [TODO.md](TODO.md).
+
+## Copied foundation
+
+For Cursor, and for a workspace that already has the files. Only this way needs the two prompts below.
 
 1. In GrayMoon, add [GrayMoon.Engineering](https://github.com/Jandini/GrayMoon.Engineering) to your existing workspace as a reference repository and restore the checkout. The workspace repository and each managed repository remain independent Git repositories.
 2. Open Claude Code or Cursor at the **workspace root** (the directory containing `graymoon.json`), not inside an individual product repository or the foundation. Make GrayMoon MCP available; use the existing workspace CodeGraph when available.
@@ -16,6 +54,9 @@ GrayMoon.Engineering is a temporary reference repository, not a runtime product 
 4. Review the proposed profile, documentation audit, permissions and the paths that will be created. Explicitly approve the copy when satisfied.
 5. Restart the client; validate the actual integrations using [acceptance scenarios](docs/acceptance.md). Use `/gm-develop`, `/gm-batch`, `/gm-status`, `/gm-resume`, `/gm-refresh` or `/gm-deliver` where supported. `/gm-models` chooses the models of the agents again at any time.
 6. Later, to adopt a newer foundation, use the update prompt below.
+
+<details>
+<summary>Bootstrap prompt and update prompt</summary>
 
 ### Bootstrap prompt - copy and paste
 
@@ -127,18 +168,7 @@ source or instructions written by people. Do not commit, push
 or merge unless I ask for it, and then only through GrayMoon.
 ```
 
-### Claude Code plugin (preview)
-
-For a new workspace that uses Claude Code only, the foundation is also a plugin: nothing is copied, and the workspace keeps only its own profile, assessment and specialists. It is not for a workspace that already has the copied files, and not for Cursor.
-
-In a GrayMoon Feature of the workspace, with the full hash of the release's commit and the marketplace name in that commit's `.claude-plugin/marketplace.json`:
-
-```sh
-claude plugin marketplace add "https://github.com/Jandini/GrayMoon.Engineering.git#<full commit hash>" --scope project
-claude plugin install graymoon-engineering@graymoon-engineering-0-3-4 --scope project
-```
-
-Then start Claude Code in the root of the Feature and run `/gm-bootstrap`. It proposes and stops for approval before it writes. Use the full hash, not a branch or tag, so that every Feature keeps the release it was approved with.
+</details>
 
 ### Workspace layout - no Git submodules
 
