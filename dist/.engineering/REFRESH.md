@@ -2,11 +2,13 @@
 
 Use gm-knowledge-refresh and .engineering/workflows/refresh.json (entrypoint /gm-refresh). The foundation checkout is not needed.
 
+Work in a GrayMoon Feature; no work item is needed. The reading steps may run on the main checkouts, but nothing is written there: the Feature exists before the first change. When no recorded revision moved and nothing in the workspace files is stale, do steps 5 and 6, report that and stop: no Feature, no commit.
+
 1. Compare the current revisions from gm_workspace_status with those recorded in .engineering/profile.json. Check the root and freshness of the code graph, find the changes with gm-impact, and verify them in source.
 2. Update only the affected documents of the owning repositories, through gm-documentation.
-3. Propose changes to workspace-owned files: profile.json, workspace-assessment.json, specialist agents, workspace skills. Get them approved, then record the new revisions in the profile.
+3. Propose changes to workspace-owned files: profile.json, workspace-assessment.json, specialist agents, workspace skills. In the assessment a finding that was resolved gets the disposition `done`, with the evidence of what resolved it and at which revision or date. In the profile set `state` of the instructionMigration entries (planned, partly-done, done) from the files as they are, and correct a reason that is no longer true. Get the changes approved before anything is written, those of step 2 too. The lead then writes the approved proposal to `.graymoon/refresh/proposal.md` in the root of the Feature: each approved change, what is explicitly not approved, who approved it and when. Apply the changes and record the new revisions in the profile.
 4. Files listed in .engineering/manifest.json are managed: never edit them here. A change they need is a proposal for the foundation and arrives through UPDATE.md. The exceptions are the model line of an agent file, which only gm-model-selection writes (entrypoint /gm-models), and an agent the profile names in `agentOverrides`.
-5. Compare `models` in the profile with what the clients offer now, as gm-model-selection describes under Find out and Propose. Propose only: when a better model is available or a chosen one is gone, report it and point to /gm-models.
+5. Compare `models` in the profile with what the clients offer now, as gm-model-selection describes under Find out and Propose. For a client without a command that lists its models ask the person, together with the proposal of step 3; report a client nobody answered for as not compared. Propose only: when a better model is available or a chosen one is gone, report it and point to /gm-models.
 6. Check that the managed files are still the installed ones, from the workspace root (on Windows, in Git Bash), with the paths of `agentOverrides` in KEEP, separated by spaces. It prints `verified` with the number of entries, and before it only `kept:` lines and `model:` lines, which must agree with `models` in the profile. Without `verified` the check failed: report what it printed.
 
    ```sh
@@ -58,5 +60,7 @@ Use gm-knowledge-refresh and .engineering/workflows/refresh.json (entrypoint /gm
    # end of manifest helpers
    verify .engineering/manifest.json .
    ```
+7. Commit in the Feature and have the result reviewed. The test engineer writes `changed-files.txt` and `changes.patch` to `.graymoon/refresh/`, as .engineering/docs/work-items.md says for a workflow without a work item, and the delivery reviewer compares them with `proposal.md`. No file in that folder is ever committed.
+8. Publish and merge the Feature with the last steps of the workflow. The push needs a work authorization that names push, or the person's explicit request; GrayMoon decides about the merge. Without a permission to push, stop and report that the result is committed in the Feature and not delivered.
 
 Keep approved policies and the profiles of open Features as they are.

@@ -143,6 +143,25 @@
       "dependsOn": [],
       "approach": "One trigger",
       "disposition": "propose"
+    },
+    {
+      "id": "copied-instructions",
+      "area": "instructions",
+      "classification": "confirmed",
+      "repositories": [
+        "Product.A"
+      ],
+      "evidence": [
+        "CLAUDE.md repeated AGENTS.md",
+        "Resolved 2026-01-15: CLAUDE.md only imports AGENTS.md at 1111111111111111111111111111111111111111"
+      ],
+      "benefit": "One source for each rule",
+      "effort": "Small",
+      "risk": "Low",
+      "priority": "medium",
+      "dependsOn": [],
+      "approach": "Import instead of copy",
+      "disposition": "done"
     }
   ],
   "gitPolicy": {

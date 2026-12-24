@@ -68,6 +68,30 @@
       "role": "delivery-reviewer",
       "skill": "gm-clean-delivery",
       "requiresHuman": false
+    },
+    {
+      "id": "publish-and-revalidate",
+      "role": "integrator",
+      "skill": "gm-graymoon-operations",
+      "requiresHuman": false
+    },
+    {
+      "id": "ready-for-integration",
+      "role": "delivery-reviewer",
+      "skill": "gm-clean-delivery",
+      "requiresHuman": false
+    },
+    {
+      "id": "integrate",
+      "role": "integrator",
+      "skill": "gm-graymoon-operations",
+      "authority": "graymoon"
+    },
+    {
+      "id": "verify-receipts",
+      "role": "delivery-reviewer",
+      "skill": "gm-clean-delivery",
+      "requiresHuman": false
     }
   ],
   "rules": [
@@ -76,6 +100,16 @@
     "Follow step skill and role; do not invent completion evidence",
     "Park blocked dependent work; keep the handoff note current; continue unrelated approved work",
     "Commit, push, pull requests and merges go through gm_ tools only; when no gm_ tool can do it, stop and say so. Destructive cleanup is separately authorized.",
-    "The gates run against committed revisions: every change is committed in the Feature before scope-hashes. A finding leads to a new commit, and scope-hashes and the affected gates run again for that revision."
+    "The gates run against committed revisions: every change is committed in the Feature before scope-hashes. A finding leads to a new commit, and scope-hashes and the affected gates run again for that revision.",
+    "Work in a Feature; no work item is needed. sync-prepare fetches. The Feature is created there, or at the latest before apply when the reading steps ran on the main checkouts. Nothing is written in the main checkouts.",
+    "When no recorded revision moved and nothing in the workspace files is stale, report that with the model comparison and stop after the reading steps: no Feature, no commit.",
+    "propose includes the model comparison. For a client without a command that lists its models the lead asks the person at approve; a client nobody answered for is reported as not compared.",
+    "After approve the lead writes the approved proposal to .graymoon/refresh/proposal.md in the root of the Feature, never committed: each approved change, what is explicitly not approved, who approved it and when. That file is the scope the reviewers compare with.",
+    "scope-hashes: the test engineer writes changed-files.txt and changes.patch to .graymoon/refresh/ as docs/work-items.md says for a workflow without a work item. There is no scope-hashes.txt.",
+    "validate: the delivery reviewer compares the patch and the changed files with proposal.md, checks new statements against the files, and checks profile.json and workspace-assessment.json against their schemas by reading. The report says that no validator ran.",
+    "publish-and-revalidate is the push, the pull request and CI, with a work authorization that names push or on the person's explicit request. Without either, stop after validate and tell the person that the result is committed in the Feature and not delivered.",
+    "When publish-and-revalidate creates a commit (a dependency version), or an update from upstream does, scope-hashes and validate run again before readiness. ready-for-integration checks CI for the published revisions and that the heads are the validated ones; it writes nothing.",
+    "verify-receipts writes nothing into a repository. Its result goes to the person.",
+    "Release the work authorization when the approved proposal changes, or the work is done or abandoned."
   ]
 }

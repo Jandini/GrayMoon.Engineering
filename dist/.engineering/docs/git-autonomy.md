@@ -19,7 +19,7 @@ All of it goes through gm_ tools. Raw `git commit`, `git push` and `gh` merges a
 
 ## Work authorization
 
-A work authorization lets one client commit and push in one Feature until a time. A person approves it on the Agents page in GrayMoon; the agent can only ask.
+A work authorization lets one client commit and push in one Feature until a time. A person approves it on the Agents page in GrayMoon; the agent can only ask. In a workflow without a work item (refresh) the approved proposal in `.graymoon/<workflow id>/proposal.md` stands for the approved specification and its scope below; it has no hashes, so read it again instead.
 
 1. **Probe.** Call gm_workspace_status with the Feature's folder as `path`. `elevatable` lists the operations this client may ask for; `authorization` shows a request or an approval that is already open. In the default view both stand beside `access`; in the contexts view they are inside it. When `elevatable` is missing or empty, stay interactive (below).
 2. **Ask once, after the specification is approved** and in the Feature that holds it: gm_authorization with `action` request, `workspaceId`, `contextId` of the Feature and `operations`. Ask only for what the work needs; push includes commit. `hours` (1 to 8) shortens the default of 8. `note` tells the person which work item and approved scope this is for, in at most 500 characters.

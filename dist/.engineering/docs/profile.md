@@ -19,7 +19,7 @@ Managed files (listed in `.engineering/manifest.json`) are the same in every wor
 | modelExclusions | Model families this workspace does not use in a client, each with a reason |
 | modelCheck | Per client: where the list of models came from, the date, and for each agent whether a person saw the expected model run |
 | workflowExtensions | Additional workflow steps |
-| instructionMigration | One disposition per existing instruction file |
+| instructionMigration | One disposition per existing instruction file, and how far it was carried out |
 | analysis | What was covered, what is missing, whether the audits were reviewed |
 | autonomyPolicy | See git-autonomy.md |
 
@@ -51,4 +51,6 @@ Prefer an existing skill plus a specialist. A workspace skill needs a responsibi
 
 ## Existing instruction files
 
-One disposition per file: owner, path, action (retain, consolidate, project, retire, defer) and reason, with destinationOwner and destinationPath for consolidate and project. Files of reference repositories are retained or deferred. Defer is the default and decides nothing. The profile records the plan; carrying it out is separate approved work. See instruction-ownership.md.
+One disposition per file: owner, path, action (retain, consolidate, project, retire, defer) and reason, with destinationOwner and destinationPath for consolidate and project. Files of reference repositories are retained or deferred. Defer is the default and decides nothing. The profile records the plan; carrying it out is separate approved work.
+
+The optional `state` says how far the plan was carried out: planned, partly-done or done. Without it the entry is planned. A refresh, or the work that carries the plan out, sets it from the files as they are. The plan stays in action, reason and destination; `reason` of a partly-done entry also says what is still open. See instruction-ownership.md.

@@ -336,7 +336,8 @@
       "owner": "Product.A",
       "path": "CLAUDE.md",
       "action": "consolidate",
-      "reason": "Copy of AGENTS.md",
+      "reason": "Copy of AGENTS.md. Still open: the build section",
+      "state": "partly-done",
       "destinationOwner": "Product.A",
       "destinationPath": "AGENTS.md"
     }

@@ -134,6 +134,8 @@ ready() { verify "$OLD" . && verify "$NEW" "$F/dist" && committed && free; }
 
    From profile version 2 (foundation 0.2.0) to 3: set `profileVersion` to 3 and add `models`, `modelExclusions` and `modelCheck`; step 6 fills them. A model is no longer a reason for an override: when a kept agent differs from the new file only in its model line, take the new file, remove the entry from agentOverrides and KEEP, and give the agent its model in step 6.
 
+   From foundation 0.3.0 to 0.3.1: `profileVersion` stays 3 and nothing has to change. `state` of an instructionMigration entry and the disposition `done` of a finding are new and optional; the next /gm-refresh sets them.
+
 6. **Choose and check the models.** Follow the installed skill gm-model-selection (`.claude/skills/gm-model-selection/SKILL.md` or `.cursor/skills/gm-model-selection/SKILL.md`). It finds out which models each client in `providers` offers now, proposes the highest available one of each role's order, waits for the person's approval, and writes `models` in profile.json and the model line of every agent and specialist, also of those step 3 replaced. When the approved choice is still available, propose it unchanged. Then run step 4 again: each `model:` line it prints must be the one in profile.json. The skill ends with a check by the person of the model that really ran; report one outcome for each agent.
 
 7. **Review the diff** with the person: `git diff` for the replaced and removed files, and the new files that `git status --short` lists. Test the clients (.engineering/docs/acceptance.md), and commit through GrayMoon when the person asks for it. The person removes the foundation checkout.

@@ -228,7 +228,8 @@ void Check(Dictionary<string, byte[]> source, List<string> problems)
             "deliver" => ["sync", "drift-review", "scope-hashes", "clean-delivery", "integrate", "verify-receipts", "close"],
             "review" => ["scope-hashes", "spec-review", "technical-review"],
             "models" => ["availability", "propose", "approve", "apply", "verify", "human-review", "record"],
-            "refresh" => ["sync-prepare", "approve", "authorize-operations", "apply", "commit", "scope-hashes", "validate"],
+            "refresh" => ["sync-prepare", "approve", "authorize-operations", "apply", "commit", "scope-hashes", "validate",
+                "publish-and-revalidate", "ready-for-integration", "integrate", "verify-receipts"],
             _ => [],
         };
         var positions = order.Select(s => ids.IndexOf(s)).ToList();

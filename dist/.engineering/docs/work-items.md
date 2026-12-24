@@ -68,7 +68,7 @@ Git keeps the earlier state of the record. No assumption may be open at integrat
 
 ## Handoff note
 
-`handoff.md` in the same folder says where the work stands: phase, next action, the revision of each repository, evidence and ids of GrayMoon operations. The work authorization has its own lines: `authorization <id> approved at <time>` and `re-request <id> sent for the expiry of <id>`. Rewrite it when a step ends and before a session ends. Commit uncommitted work with permission, or describe it in the note; nothing else records it.
+`handoff.md` in the same folder says where the work stands: phase, next action, the revision of each repository, evidence and ids of GrayMoon operations. The work authorization has its own lines: `authorization <id> approved at <time>` and `re-request <id> sent for the expiry of <id>`. Rewrite it when a step ends and before a session ends. For a workflow without a work item it is `.graymoon/<workflow id>/handoff.md` in the root of the Feature, never committed. Commit uncommitted work with permission, or describe it in the note; nothing else records it.
 
 To resume, compare the note with gm_workspace_status, hash the approved files again, read the lines about the authorization and its state before asking for one, and follow an uncertain operation with gm_operation. Never repeat an uncertain change.
 
@@ -86,15 +86,17 @@ The reviewers have no shell and cannot compute a hash or a diff. The test engine
 | changed-files.txt | `.graymoon/work-items/<slug>/` in the root of the Feature, never committed | Per repository: its revision, the merge base, how many commits it is behind the branch it is merged into, the changed files, and any uncommitted change |
 | changes.patch | the same folder, never committed | Per repository: the patch against the merge base |
 
-The last two hold product source and must not enter the history of any repository. GrayMoon writes `.graymoon/.gitignore`, which ignores everything in that folder; the foundation does not deliver such a rule. The commands therefore ask Git first and write nothing when the folder is not ignored. These two files exist only on this machine; when they are missing, they are written again.
+A workflow whose rules say that no work item is needed (refresh, and models when its change is reviewed) has only the last two files. They are in `.graymoon/<workflow id>/` in the root of the Feature, next to the approved proposal where the workflow keeps one (`proposal.md`), and there is no scope-hashes.txt.
 
-From the root of the Feature (on Windows, in Git Bash), after gm_workspace_refresh. Only reading Git commands are used:
+These two hold product source and must not enter the history of any repository. GrayMoon writes `.graymoon/.gitignore`, which ignores everything in that folder; the foundation does not deliver such a rule. The commands therefore ask Git first and write nothing when the folder is not ignored. These two files exist only on this machine; when they are missing, they are written again.
+
+From the root of the Feature (on Windows, in Git Bash), after gm_workspace_refresh. Only reading Git commands are used. Without a work item set `W=` (empty) and `N=.graymoon/<workflow id>`, for example `N=.graymoon/refresh`; SLUG, BY and SCOPE are then not used:
 
 ```sh
 SLUG=replace-me
 BY=test-engineer
-W=docs/engineering/work-items/$SLUG
-N=.graymoon/work-items/$SLUG
+W=docs/engineering/work-items/$SLUG          # empty without a work item
+N=.graymoon/work-items/$SLUG                 # .graymoon/<workflow id> without a work item
 SCOPE="$W/spec.md $W/design.md"               # the paths in scope.files
 REPOS=".=origin/main Product.A=origin/main"   # folder=branch it is merged into; "." is the workspace repository
 each() { for r in $REPOS; do d=${r%%=*}; t=${r#*=}
@@ -102,20 +104,21 @@ each() { for r in $REPOS; do d=${r%%=*}; t=${r#*=}
   "$1" || return 1; done; }
 changed() { echo "## $d revision $(git -C "$d" rev-parse HEAD) base $b behind $(git -C "$d" rev-list --count "HEAD..$t")"
   git -C "$d" diff --no-renames --name-status "$b" HEAD -- . &&
-  git -C "$d" status --porcelain -- . ":(exclude)$W" | sed 's/^/uncommitted /'; }
+  s=$(git -C "$d" status --porcelain -- . ${W:+":(exclude)$W"}) &&
+  if [ -n "$s" ]; then printf '%s\n' "$s" | sed 's/^/uncommitted /'; fi; }
 patches() { echo "## $d"; git -C "$d" diff --no-ext-diff --no-color "$b" HEAD -- .; }
 revisions() { echo "revision $d $(git -C "$d" rev-parse HEAD)"; }
 hashes() { echo "by $BY"; each revisions && for p in $SCOPE; do h=$(git hash-object "$p") && echo "$p $h" || return 1; done; }
 if git check-ignore -q "$N/changes.patch" && git check-ignore -q "$N/changed-files.txt"; then
-  mkdir -p "$W/evidence" "$N" &&
+  mkdir -p "$N" ${W:+"$W/evidence"} &&
   each changed > "$N/changed-files.txt" && each patches > "$N/changes.patch" &&
-  hashes > "$W/evidence/scope-hashes.txt" && echo written
+  { [ -z "$W" ] || hashes > "$W/evidence/scope-hashes.txt"; } && echo written
 else echo "nothing written: Git does not ignore $N"; fi
 ```
 
-Without `written` the evidence is incomplete. The gate passes when every hash is the one in `scope` and no line starts with `uncommitted`. Its entry names the revisions from scope-hashes.txt.
+Without `written` the evidence is incomplete. The gate passes when every hash is the one in `scope` and no line starts with `uncommitted`. Its entry names the revisions from scope-hashes.txt. Without a work item the gate passes when no line starts with `uncommitted`; there is no entry, and the test engineer reports the result with the revisions from changed-files.txt to the lead.
 
-**What it proves:** the approved files had the approved content at that moment, and this is what the named revisions change. **What it does not prove:** that the person approved those files, that the change does what they say (the reviews judge that), that `by` really was someone else (names are claims), or anything about a later revision. GrayMoon does not read it.
+**What it proves:** the approved files had the approved content at that moment, and this is what the named revisions change. **What it does not prove:** that the person approved those files, that the change does what they say (the reviews judge that), that `by` really was someone else (names are claims), or anything about a later revision. Without a work item it proves only what the named revisions change: nothing shows that proposal.md is still what the person approved. GrayMoon does not read it.
 
 ## Gates
 

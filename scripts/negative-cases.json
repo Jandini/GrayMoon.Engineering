@@ -397,6 +397,14 @@
     "expect": "workflow develop: a mandatory step is missing or out of order"
   },
   {
+    "name": "refresh merges without the readiness check",
+    "file": "base/workflows/refresh.json",
+    "change": "replace",
+    "old": "\"id\": \"ready-for-integration\"",
+    "text": "\"id\": \"readiness\"",
+    "expect": "workflow refresh: a mandatory step is missing or out of order"
+  },
+  {
     "name": "review runs without scope-hashes",
     "file": "base/workflows/review.json",
     "change": "replace",
