@@ -1,7 +1,7 @@
-// Checks the foundation and renders dist/, the tree a workspace receives.
+// Checks the foundation and renders dist/, the tree a workspace receives, and plugins/claude/, the same foundation as a Claude Code plugin.
 //
-//   dotnet run scripts/build.cs                check the sources and that dist/ is what they render; exit 1 on a problem
-//   dotnet run scripts/build.cs -- --write     check the sources, then render dist/ again
+//   dotnet run scripts/build.cs                check the sources and that dist/ and the plugin are what they render; exit 1 on a problem
+//   dotnet run scripts/build.cs -- --write     check the sources, then render dist/ and the plugin again
 //   dotnet run scripts/build.cs -- --negative  prove that every case in negative-cases.json makes the check fail
 //
 // A .NET file-based app: no project and no package. It runs the shell helpers of the procedures, so it needs Git and bash. Workspaces never run it; they copy dist/ and verify it with Git.
@@ -15,8 +15,9 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
-string[] folders = ["base", "bootstrap", "catalogue", "dist", "docs", "providers", "schemas", "scripts/examples", "templates"];
-string[] rootFiles = ["foundation.json", "BOOTSTRAP.md", "REFRESH.md", "UPDATE.md", "REPLACE.md", "NOTICE.md", ".gitmodules"];
+const string Marketplace = ".claude-plugin/marketplace.json";
+string[] folders = ["base", "bootstrap", "catalogue", "dist", "docs", "plugins", "providers", "schemas", "scripts/examples", "templates"];
+string[] rootFiles = ["foundation.json", "BOOTSTRAP.md", "REFRESH.md", "UPDATE.md", "REPLACE.md", "NOTICE.md", ".gitmodules", Marketplace];
 
 // Kept for tools/engineering.py until it is retired; not delivered and not checked.
 string[] referenceOnly =
@@ -40,6 +41,13 @@ string[] referenceOnly =
 ];
 // The only places a delivered file may go. The shell helpers in the procedures accept the same three.
 string[] trees = [".claude/", ".cursor/", ".engineering/"];
+// The Claude Code plugin. A marketplace name has one source per machine, so each release has its own name: a workspace pins it to a commit, and a Feature keeps its release.
+const string PluginName = "graymoon-engineering";
+const string PluginTree = "plugins/claude/";
+const string PluginSource = "providers/claude-plugin/";
+// Delivered to a workspace and not part of the plugin: they are about copied files or another client.
+string[] notInPlugin = [".engineering/UPDATE.md", ".engineering/REFRESH.md", ".engineering/INSTRUCTIONS.md", ".engineering/providers/README.md", ".engineering/docs/acceptance.md",
+    ".engineering/templates/agents/specialist.cursor.md", ".engineering/.gitignore", ".engineering/.gitattributes", ".claude/.gitattributes"];
 // MCP tools that only read. A read-only role may name no other.
 string[] readOnlyTools = ["mcp__graymoon__gm_workspace_status", "mcp__graymoon__gm_ci", "mcp__codegraph__codegraph_explore"];
 // The clients the renderer knows.
@@ -85,13 +93,19 @@ try
 
     var problems = new List<string>();
     var rendered = CheckAndRender(source, problems);
+    var plugin = CheckAndRenderPlugin(source, problems);
     if (problems.Count == 0 && args.Length == 1)
     {
         Write(root, source, rendered);
+        Write(root, source, Below(plugin, PluginTree), PluginTree);
+        Write(root, source, Below(plugin, ".claude-plugin/"), ".claude-plugin/");
         source = Load(root);
     }
     if (problems.Count == 0)
+    {
         CompareDist(source, rendered, problems);
+        ComparePlugin(source, plugin, problems);
+    }
     if (problems.Count == 0)
         ShellCheck(source, rendered, problems);
     foreach (var problem in problems.Take(20))
@@ -100,7 +114,7 @@ try
         Console.Error.WriteLine($"... and {problems.Count - 20} more");
     if (problems.Count > 0)
         return 1;
-    Console.WriteLine($"OK: {rendered.Count - 1} files and the manifest in dist/ match the sources.");
+    Console.WriteLine($"OK: {rendered.Count - 1} files and the manifest in dist/ and {plugin.Count} files of the plugin match the sources.");
     return 0;
 }
 catch (Exception ex) when (ex is InvalidDataException or IOException or JsonException or UnauthorizedAccessException)
@@ -487,6 +501,110 @@ byte[] Manifest(Dictionary<string, byte[]> source, SortedDictionary<string, byte
     return Encoding.UTF8.GetBytes(text);
 }
 
+// ---- The Claude Code plugin: dist/ rendered from the sources with the wording changes, then moved to the layout of a plugin. ----
+
+SortedDictionary<string, byte[]> CheckAndRenderPlugin(Dictionary<string, byte[]> source, List<string> problems)
+{
+    var output = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
+    if (problems.Count > 0)
+        return output;
+    try
+    {
+        RenderPlugin(source, output, problems);
+        CheckPlugin(output, problems);
+    }
+    catch (Exception ex) when (ex is InvalidDataException or JsonException or InvalidOperationException or FormatException)
+    {
+        problems.Add(ex.Message);
+    }
+    return output;
+}
+
+void RenderPlugin(Dictionary<string, byte[]> source, SortedDictionary<string, byte[]> output, List<string> problems)
+{
+    var foundation = Json(source, "foundation.json");
+    var version = Text(foundation, "version");
+    var marketplace = $"{PluginName}-{version.Replace('.', '-')}";
+    // Text that is only right for copied files. Each change has to find its text exactly once, so a changed source cannot leave a wrong one behind.
+    var changed = new Dictionary<string, byte[]>(source);
+    foreach (var change in Json(source, PluginSource + "changes.json").AsArray().Select(c => c!))
+    {
+        var file = Text(change, "file");
+        var parts = Utf8(changed, file).Split(Text(change, "old"));
+        if (parts.Length != 2)
+            problems.Add($"{PluginSource}changes.json: {file} has this text {parts.Length - 1} times, not once: {Text(change, "old")}");
+        else
+            changed[file] = Encoding.UTF8.GetBytes(parts[0] + Text(change, "text") + parts[1]);
+    }
+    var delivered = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
+    Render(changed, delivered);
+    foreach (var name in notInPlugin.Where(n => !delivered.Remove(n)))
+        problems.Add($"{name}: left out of the plugin, but not delivered to a workspace either");
+    foreach (var path in changed.Keys.Where(k => k.StartsWith("bootstrap/", StringComparison.Ordinal)))
+        delivered.Add(".engineering/" + path, changed[path]);
+    foreach (var name in (string[])["BOOTSTRAP.md", "REFRESH.md"])
+        delivered.Add(".engineering/" + name, Bytes(changed, PluginSource + name));
+    delivered.Add(".claude/skills/gm-bootstrap/SKILL.md", Bytes(changed, PluginSource + "gm-bootstrap.md"));
+
+    foreach (var (path, bytes) in delivered.Where(f => !f.Key.StartsWith(".cursor/", StringComparison.Ordinal)))
+    {
+        // Claude Code replaces the variable in skills and agents only. The other documents say <foundation>, which the entrypoints explain.
+        var component = path.StartsWith(".claude/", StringComparison.Ordinal);
+        var target = PluginTree + (component ? path[".claude/".Length..] : "foundation/" + path[".engineering/".Length..]);
+        if (path.StartsWith(".engineering/catalogue/upstream/", StringComparison.Ordinal))
+        {
+            output.Add(target, bytes);
+            continue;
+        }
+        var folder = component ? "${CLAUDE_PLUGIN_ROOT}/foundation" : "<foundation>";
+        var text = Regex.Replace(strictUtf8.GetString(bytes), @"\.engineering/(?=[A-Za-z])(?!(profile|workspace-assessment|manifest)\.json)", _ => folder + "/");
+        text = Regex.Replace(text, @"\b([Ii]n|under) \.engineering\b(?!/)", m => $"{m.Groups[1].Value} {folder}")
+            .Replace("{{plugin}}", PluginName, StringComparison.Ordinal).Replace("{{marketplace}}", marketplace, StringComparison.Ordinal);
+        // The full name, so that a skill of the same name in the workspace is never the one that is loaded.
+        if (path.StartsWith(".claude/agents/", StringComparison.Ordinal))
+            text = Regex.Replace(text, "(?m)^  - (gm-[a-z0-9-]+)$", $"  - {PluginName}:$1");
+        output.Add(target, Encoding.UTF8.GetBytes(text));
+    }
+
+    var author = $"{{ \"name\": {Quote(Text(Member(foundation, "author"), "name"))} }}";
+    const string description = "Specification-driven, multi-repository engineering for GrayMoon workspaces: skills, roles and workflows.";
+    output.Add(PluginTree + ".claude-plugin/plugin.json", Encoding.UTF8.GetBytes($"{{\n  \"name\": \"{PluginName}\",\n  \"version\": {Quote(version)},\n  \"description\": {Quote(description)},\n"
+        + $"  \"author\": {author},\n  \"repository\": \"https://github.com/Jandini/GrayMoon.Engineering\"\n}}\n"));
+    output.Add(Marketplace, Encoding.UTF8.GetBytes($"{{\n  \"name\": \"{marketplace}\",\n  \"description\": \"GrayMoon.Engineering {version}\",\n  \"owner\": {author},\n  \"plugins\": [\n"
+        + $"    {{ \"name\": \"{PluginName}\", \"source\": \"./{PluginTree.TrimEnd('/')}\", \"description\": {Quote(description)} }}\n  ]\n}}\n"));
+}
+
+void CheckPlugin(SortedDictionary<string, byte[]> output, List<string> problems)
+{
+    foreach (var (path, bytes) in output.Where(f => !f.Key.StartsWith(PluginTree + "foundation/catalogue/upstream/", StringComparison.Ordinal)))
+    {
+        var text = strictUtf8.GetString(bytes);
+        var component = path.StartsWith(PluginTree + "skills/", StringComparison.Ordinal) || path.StartsWith(PluginTree + "agents/", StringComparison.Ordinal);
+        if (!component && text.Contains("${CLAUDE_PLUGIN_ROOT}", StringComparison.Ordinal))
+            problems.Add($"{path}: has the plugin variable, which Claude Code replaces only in skills and agents");
+        foreach (var name in Regex.Matches(text, @"(?:<foundation>|\$\{CLAUDE_PLUGIN_ROOT\}/foundation)/([A-Za-z0-9_./-]+\.(?:json|md))\b").Select(m => m.Groups[1].Value).Distinct())
+            if (!output.ContainsKey(PluginTree + "foundation/" + name))
+                problems.Add($"{path}: names {name}, which is not in the plugin");
+        // Leftovers of the copied installation. The bootstrap looks for one, to refuse it.
+        if (path != PluginTree + "foundation/BOOTSTRAP.md" && Regex.Match(text, @"\.engineering/manifest\.json|managed files?\b|\.cursor/agents|\.claude/skills/gm-", RegexOptions.IgnoreCase) is { Success: true } left)
+            problems.Add($"{path}: speaks of copied files: {left.Value}");
+        if (utility.IsMatch(text) || python.IsMatch(text) || text.AsSpan().IndexOfAny('\u2013', '\u2014') >= 0 || text.Contains('\r'))
+            problems.Add($"{path}: names the retired utility or Python, or has a dash or carriage return that is not allowed");
+    }
+}
+
+SortedDictionary<string, byte[]> Below(SortedDictionary<string, byte[]> files, string tree) =>
+    new(files.Where(f => f.Key.StartsWith(tree, StringComparison.Ordinal)).ToDictionary(f => f.Key[tree.Length..], f => f.Value), StringComparer.Ordinal);
+
+void ComparePlugin(Dictionary<string, byte[]> source, SortedDictionary<string, byte[]> plugin, List<string> problems)
+{
+    foreach (var (path, bytes) in plugin)
+        if (!source.TryGetValue(path, out var committed) || !committed.AsSpan().SequenceEqual(bytes))
+            problems.Add($"{path} is missing or differs from what the sources render; run with --write");
+    foreach (var path in source.Keys.Where(k => (k.StartsWith("plugins/", StringComparison.Ordinal) || k == Marketplace) && !plugin.ContainsKey(k)))
+        problems.Add($"{path} is not rendered by the sources; run with --write");
+}
+
 void CompareDist(Dictionary<string, byte[]> source, SortedDictionary<string, byte[]> rendered, List<string> problems)
 {
     foreach (var (path, bytes) in rendered)
@@ -601,6 +719,7 @@ int Negative(Dictionary<string, byte[]> source)
 {
     var baseline = new List<string>();
     CompareDist(source, CheckAndRender(source, baseline), baseline);
+    ComparePlugin(source, CheckAndRenderPlugin(source, baseline), baseline);
     if (baseline.Count > 0)
         throw new InvalidDataException("the unchanged tree already fails: " + baseline[0]);
 
@@ -643,8 +762,12 @@ int Negative(Dictionary<string, byte[]> source)
         }
         var problems = new List<string>();
         var rendered = CheckAndRender(changed, problems, tamper);
+        var plugin = CheckAndRenderPlugin(changed, problems);
         if (problems.Count == 0)
+        {
             CompareDist(changed, rendered, problems);
+            ComparePlugin(changed, plugin, problems);
+        }
         var expected = Text(item, "expect");
         var hit = problems.FirstOrDefault(p => p.Contains(expected, StringComparison.Ordinal));
         failed += hit is null ? 1 : 0;
@@ -907,16 +1030,16 @@ IEnumerable<string> Files(DirectoryInfo folder)
             yield return entry.FullName;
 }
 
-void Write(string folder, Dictionary<string, byte[]> source, SortedDictionary<string, byte[]> rendered)
+void Write(string folder, Dictionary<string, byte[]> source, SortedDictionary<string, byte[]> rendered, string tree = "dist/")
 {
-    var dist = Path.GetFullPath(Path.Combine(folder, "dist")) + Path.DirectorySeparatorChar;
+    var dist = Path.GetFullPath(Path.Combine(folder, tree.TrimEnd('/'))) + Path.DirectorySeparatorChar;
     string Inside(string path)
     {
         var full = Path.GetFullPath(Path.Combine(dist, path));
-        return full.StartsWith(dist, StringComparison.Ordinal) ? full : throw new InvalidDataException($"{path} leads outside dist/");
+        return full.StartsWith(dist, StringComparison.Ordinal) ? full : throw new InvalidDataException($"{path} leads outside {tree}");
     }
-    foreach (var stale in source.Keys.Where(k => k.StartsWith("dist/", StringComparison.Ordinal) && !rendered.ContainsKey(k[5..])))
-        File.Delete(Inside(stale[5..]));
+    foreach (var stale in source.Keys.Where(k => k.StartsWith(tree, StringComparison.Ordinal) && !rendered.ContainsKey(k[tree.Length..])))
+        File.Delete(Inside(stale[tree.Length..]));
     foreach (var (path, bytes) in rendered)
     {
         var target = Inside(path);

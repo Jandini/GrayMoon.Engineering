@@ -1,0 +1,38 @@
+{
+  "id": "decision-review",
+  "description": "Review recorded assumptions and schedule necessary rework",
+  "kind": "agent-guided",
+  "steps": [
+    {
+      "id": "collect-assumptions",
+      "role": "lead",
+      "skill": "gm-assumptions",
+      "requiresHuman": false
+    },
+    {
+      "id": "human-review",
+      "role": "lead",
+      "skill": "gm-assumptions",
+      "requiresHuman": true
+    },
+    {
+      "id": "invalidate-affected",
+      "role": "lead",
+      "skill": "gm-assumptions",
+      "requiresHuman": false
+    },
+    {
+      "id": "plan-rework",
+      "role": "planner",
+      "skill": "gm-planning",
+      "requiresHuman": false
+    }
+  ],
+  "rules": [
+    "Use the approved constitution, actual feature context and scoped permissions",
+    "Entry point and mode are not authorization. A person approves the specification; commit and push need an approved work authorization or, without that capability, the person's explicit request; GrayMoon decides about every merge. See docs/git-autonomy.md.",
+    "Follow step skill and role; do not invent completion evidence",
+    "Park blocked dependent work; keep the handoff note current; continue unrelated approved work",
+    "Commit, push, pull requests and merges go through gm_ tools only; when no gm_ tool can do it, stop and say so. Destructive cleanup is separately authorized."
+  ]
+}

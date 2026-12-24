@@ -1,0 +1,14 @@
+{
+  "tiers": {
+    "judgement": ["fable", "opus", "sonnet", "haiku", "grok"],
+    "build": ["opus", "sonnet", "haiku", "grok"],
+    "routine": ["sonnet", "haiku", "grok"]
+  },
+  "families": {
+    "fable": ["claude", "cursor"],
+    "opus": ["claude", "cursor"],
+    "sonnet": ["claude", "cursor"],
+    "haiku": ["claude", "cursor"],
+    "grok": ["cursor"]
+  }
+}

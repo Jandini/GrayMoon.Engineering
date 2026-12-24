@@ -1,10 +1,46 @@
 # TODO: Plugin-based GrayMoon.Engineering with portable workspace specialization
 
-**Status:** Proposal for maintainer review - not approved for implementation. The re-evaluation in section 0 recommends a smaller first step and does not schedule sections 3 to 9.  
+**Status:** The full plugin was approved by the maintainer on 2026-12-24, against the recommendation of section 0. The Claude Code package is built as a preview; Cursor, Codex, updates and migration are open. See "Decisions and progress".  
 **Date:** 2026-12-24  
 **Reviewed:** 2026-12-24 against foundation 0.3.4 (`engineering`, commit ad8913f) and the GrayMoon workspace's own installation, which is still 0.3.0  
 **Target:** `engineering` branch  
 **Scope:** Claude Code, Cursor and OpenAI Codex as first-class targets; provider-neutral foundation for future harnesses.
+
+## Decisions and progress
+
+This section is newer than the rest of the document and prevails where they differ.
+
+### Decided by the maintainer on 2026-12-24
+
+| Decision (section 10) | Result |
+|---|---|
+| 12, scope | The full plugin of sections 3 to 9 |
+| 2 and 9, pin in Claude Code | An exact pin, committed in `.claude/settings.json` at project scope: a marketplace name for each release, with a full commit hash |
+| 7, models | They stay in the committed profile. The workflows pass them when they start an agent |
+
+### Followed from the facts, not asked
+
+- 8: Claude Code needs no generated files in a Feature. Cursor and Codex are not examined.
+- 10: the entrypoints keep their names. `/gm-develop` works for a skill of a plugin as long as nothing else has the name.
+- 5: GrayMoon.Engineering holds its own package, rendered from its sources.
+- 11, in part: the commit hash of the pin stands for the content. What a reviewer records as proof is not described yet.
+
+### Tested with Claude Code 2.1.358 on Windows
+
+- Two project folders on one machine each had only their own release enabled when the marketplace names differ. With one shared name the second project moved the source for both.
+- Installing from GitHub at a full commit hash works (tried with GrayMoon.Skills). A `file://` source is refused.
+- Agents of a plugin and of a workspace preload skills of the plugin, by short and by full name. A model passed at the start of an agent is used.
+- Reading documents of a plugin is refused in an unattended session without a read rule, also from the installed copy. One rule with `~` allows it for the session and its agents, given on the command line. The same rule in the settings of a folder nobody trusted is ignored.
+- With the rendered plugin, loaded with `--plugin-dir`: `/gm-status` started the lead on the model of the profile, and stopped at once when the profile named another version.
+
+### Open
+
+- [ ] Not tested: two releases in real Git worktrees, this repository installed from GitHub, the read rule from the settings of a trusted folder, `/gm-bootstrap` from start to end, and every workflow other than `/gm-status`.
+- [ ] Adopting a newer release: a procedure for the plugin in place of UPDATE.md.
+- [ ] Moving a workspace with copied files to the plugin, and what happens to its overrides and specialists.
+- [ ] Cursor and Codex packages. A workspace that uses Cursor as well, as the GrayMoon workspace does, needs `.engineering/` until then.
+- [ ] Acceptance scenarios for the plugin; docs/acceptance.md describes copied files and is not in the package.
+- [ ] A licence for the package, and the version of the first release that has it.
 
 ## 0. Re-evaluation against foundation 0.3.4
 

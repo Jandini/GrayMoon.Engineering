@@ -1,0 +1,8 @@
+{
+  "name": "graymoon-engineering-0-3-4",
+  "description": "GrayMoon.Engineering 0.3.4",
+  "owner": { "name": "Matt Janda" },
+  "plugins": [
+    { "name": "graymoon-engineering", "source": "./plugins/claude", "description": "Specification-driven, multi-repository engineering for GrayMoon workspaces: skills, roles and workflows." }
+  ]
+}

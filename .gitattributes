@@ -1,3 +1,6 @@
 * text=auto eol=lf
 # Delivered byte for byte and verified by Git blob hash.
 /dist/** -text
+# Rendered the same way; a workspace pins the commit that holds them.
+/plugins/** -text
+/.claude-plugin/** -text

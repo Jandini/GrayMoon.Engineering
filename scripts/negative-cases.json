@@ -774,5 +774,58 @@
     "old": "\"dependsOn\": [],\n      \"approach\": \"Done",
     "text": "\"dependsOn\": [\"duplicate-ci\"],\n      \"approach\": \"Done",
     "expect": "copied-instructions depends on duplicate-ci, and only one of them is done"
+  },
+  {
+    "name": "a text the plugin has to change was reworded",
+    "file": "docs/profile.md",
+    "change": "replace",
+    "old": "Both provider trees are always installed",
+    "text": "Both trees are always there",
+    "expect": "changes.json: docs/profile.md has this text 0 times, not once"
+  },
+  {
+    "name": "the plugin speaks of copied files",
+    "file": "providers/claude-plugin/REFRESH.md",
+    "change": "replace",
+    "old": "6. Check the pin:",
+    "text": "6. Check the managed files and the pin:",
+    "expect": "plugins/claude/foundation/REFRESH.md: speaks of copied files"
+  },
+  {
+    "name": "the plugin names a document it does not have",
+    "file": "providers/claude-plugin/BOOTSTRAP.md",
+    "change": "replace",
+    "old": "<foundation>/constitution.md",
+    "text": "<foundation>/constitutions.md",
+    "expect": "names constitutions.md, which is not in the plugin"
+  },
+  {
+    "name": "the plugin variable is in a document Claude Code does not change",
+    "file": "providers/claude-plugin/REFRESH.md",
+    "change": "replace",
+    "old": "Use gm-knowledge-refresh",
+    "text": "Use ${CLAUDE_PLUGIN_ROOT} and gm-knowledge-refresh",
+    "expect": "has the plugin variable"
+  },
+  {
+    "name": "a file of the plugin was edited by hand",
+    "file": "plugins/claude/agents/gm-lead.md",
+    "change": "replace",
+    "old": "model: inherit",
+    "text": "model: opus",
+    "expect": "plugins/claude/agents/gm-lead.md is missing or differs"
+  },
+  {
+    "name": "a file in the plugin that no source renders",
+    "file": "plugins/claude/skills/gm-extra/SKILL.md",
+    "change": "add",
+    "text": "x\n",
+    "expect": "plugins/claude/skills/gm-extra/SKILL.md is not rendered"
+  },
+  {
+    "name": "the marketplace is gone",
+    "file": ".claude-plugin/marketplace.json",
+    "change": "remove",
+    "expect": ".claude-plugin/marketplace.json is missing or differs"
   }
 ]

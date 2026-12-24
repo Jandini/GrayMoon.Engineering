@@ -1,0 +1,7 @@
+# Documentation archaeology
+
+Inventory current architecture, proposals, prompts, agent rules and historical reports by owner. Verify with actual source, revisions and tests. Classify authoritative, implemented-unreconciled, active, backlog, duplicate, superseded or uncertain. Propose source, target owner, evidence, disposition and retention needs. Do not promote design as fact or remove existing documents without approval. Archive required approval evidence; avoid duplicate knowledge. Modularize by architectural domain rather than arbitrary size. Present decision inbox.
+
+## Existing multi-repository instruction migration
+
+Follow docs/instruction-ownership.md. Inventory every declared repository and workspace root (including nested client rules, agent/skill definitions and existing policies); compare repeated sections and differing variants by reading them. Verify conflicting rules against approved decisions, code and CI. Produce per-file dispositions, conflict decisions, owners, canonical destinations, standalone requirements and staged migration plan. Keep existing files unchanged during bootstrap; separate approved maintenance work applies migration and reconciles active feature baselines. Historical research and format specifications are not obsolete merely because old or large. Classify working documents by actual delivery status; retain authoritative reference and required evidence. Never export workspace-specific details into the reusable foundation.

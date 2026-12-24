@@ -127,6 +127,19 @@ source or instructions written by people. Do not commit, push
 or merge unless I ask for it, and then only through GrayMoon.
 ```
 
+### Claude Code plugin (preview)
+
+For a new workspace that uses Claude Code only, the foundation is also a plugin: nothing is copied, and the workspace keeps only its own profile, assessment and specialists. It is not for a workspace that already has the copied files, and not for Cursor.
+
+In a GrayMoon Feature of the workspace, with the full hash of the release's commit and the marketplace name in that commit's `.claude-plugin/marketplace.json`:
+
+```sh
+claude plugin marketplace add "https://github.com/Jandini/GrayMoon.Engineering.git#<full commit hash>" --scope project
+claude plugin install graymoon-engineering@graymoon-engineering-0-3-4 --scope project
+```
+
+Then start Claude Code in the root of the Feature and run `/gm-bootstrap`. It proposes and stops for approval before it writes. Use the full hash, not a branch or tag, so that every Feature keeps the release it was approved with.
+
 ### Workspace layout - no Git submodules
 
 ```text
