@@ -80,7 +80,9 @@
       "items": {
         "enum": [
           "claude",
-          "cursor"
+          "cursor",
+          "grok",
+          "codex"
         ]
       }
     },
@@ -279,6 +281,12 @@
         },
         "cursor": {
           "$ref": "#/$defs/models"
+        },
+        "grok": {
+          "$ref": "#/$defs/models"
+        },
+        "codex": {
+          "$ref": "#/$defs/models"
         }
       }
     },
@@ -296,7 +304,9 @@
           "client": {
             "enum": [
               "claude",
-              "cursor"
+              "cursor",
+              "grok",
+              "codex"
             ]
           },
           "family": {
@@ -318,6 +328,12 @@
           "$ref": "#/$defs/modelCheck"
         },
         "cursor": {
+          "$ref": "#/$defs/modelCheck"
+        },
+        "grok": {
+          "$ref": "#/$defs/modelCheck"
+        },
+        "codex": {
           "$ref": "#/$defs/modelCheck"
         }
       }

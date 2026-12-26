@@ -23,6 +23,8 @@ The files of the plugin are the same in every workspace and never edited. `.clau
 | analysis | What was covered, what is missing, whether the audits were reviewed |
 | autonomyPolicy | See git-autonomy.md |
 
+The client names are claude, cursor, grok (Grok Build) and codex (Codex). `providers`, `models`, `modelExclusions` and `modelCheck` accept these four and no other. For grok and codex the foundation delivers no agent files and orders no model families yet: a profile can name them and record the model a person named for each agent, and nothing is installed for them. agentOverrides has no path for them yet.
+
 The assessment is its own file, `.engineering/workspace-assessment.json`: see workspace-assessment.md.
 
 Set analysis.status to reviewed only after the repositories were analysed and the result was reviewed. List every repository in coverage, and what could not be seen in gaps.

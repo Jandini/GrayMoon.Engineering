@@ -18,7 +18,9 @@
   ],
   "providers": [
     "claude",
-    "cursor"
+    "cursor",
+    "grok",
+    "codex"
   ],
   "optionalSkills": [
     "gm-tracker"
@@ -177,12 +179,146 @@
         "model": "example-opus-high",
         "reason": "fable is excluded in Cursor"
       }
+    },
+    "grok": {
+      "lead": {
+        "model": "example-grok-model",
+        "reason": "The person named it"
+      },
+      "explorer": {
+        "model": "example-grok-model",
+        "reason": "The person named it"
+      },
+      "architect": {
+        "model": "example-grok-model",
+        "reason": "The person named it"
+      },
+      "planner": {
+        "model": "example-grok-model",
+        "reason": "The person named it"
+      },
+      "developer": {
+        "model": "example-grok-model",
+        "reason": "The person named it"
+      },
+      "spec-reviewer": {
+        "model": "example-grok-model",
+        "reason": "The person named it"
+      },
+      "technical-reviewer": {
+        "model": "example-grok-model",
+        "reason": "The person named it"
+      },
+      "test-engineer": {
+        "model": "example-grok-model",
+        "reason": "The person named it"
+      },
+      "documentation-steward": {
+        "model": "example-grok-model",
+        "reason": "The person named it"
+      },
+      "delivery-reviewer": {
+        "model": "example-grok-model",
+        "reason": "The person named it"
+      },
+      "integrator": {
+        "model": "example-grok-model",
+        "reason": "The person named it"
+      },
+      "evaluator": {
+        "model": "example-grok-model",
+        "reason": "The person named it"
+      },
+      "context-manager": {
+        "model": "example-grok-model",
+        "reason": "The person named it"
+      },
+      "research-specialist": {
+        "model": "example-grok-model",
+        "reason": "The person named it"
+      },
+      "contract-reviewer": {
+        "model": "example-grok-model",
+        "reason": "The person named it"
+      }
+    },
+    "codex": {
+      "lead": {
+        "model": "example-codex-model",
+        "reason": "The person named it"
+      },
+      "explorer": {
+        "model": "example-codex-model",
+        "reason": "The person named it"
+      },
+      "architect": {
+        "model": "example-codex-model",
+        "reason": "The person named it"
+      },
+      "planner": {
+        "model": "example-codex-model",
+        "reason": "The person named it"
+      },
+      "developer": {
+        "model": "example-codex-model",
+        "reason": "The person named it"
+      },
+      "spec-reviewer": {
+        "model": "example-codex-model",
+        "reason": "The person named it"
+      },
+      "technical-reviewer": {
+        "model": "example-codex-model",
+        "reason": "The person named it"
+      },
+      "test-engineer": {
+        "model": "example-codex-model",
+        "reason": "The person named it"
+      },
+      "documentation-steward": {
+        "model": "example-codex-model",
+        "reason": "The person named it"
+      },
+      "delivery-reviewer": {
+        "model": "example-codex-model",
+        "reason": "The person named it"
+      },
+      "integrator": {
+        "model": "example-codex-model",
+        "reason": "The person named it"
+      },
+      "evaluator": {
+        "model": "example-codex-model",
+        "reason": "The person named it"
+      },
+      "context-manager": {
+        "model": "example-codex-model",
+        "reason": "The person named it"
+      },
+      "research-specialist": {
+        "model": "example-codex-model",
+        "reason": "The person named it"
+      },
+      "contract-reviewer": {
+        "model": "example-codex-model",
+        "reason": "The person named it"
+      }
     }
   },
   "modelExclusions": [
     {
       "client": "cursor",
       "family": "fable",
+      "reason": "No agreement about data retention"
+    },
+    {
+      "client": "grok",
+      "family": "example",
+      "reason": "No agreement about data retention"
+    },
+    {
+      "client": "codex",
+      "family": "example",
       "reason": "No agreement about data retention"
     }
   ],
@@ -267,6 +403,138 @@
         "architect": {
           "outcome": "another-ran",
           "note": "The main model ran"
+        },
+        "planner": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "developer": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "spec-reviewer": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "technical-reviewer": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "test-engineer": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "documentation-steward": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "delivery-reviewer": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "integrator": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "evaluator": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "context-manager": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "research-specialist": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "contract-reviewer": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        }
+      }
+    },
+    "grok": {
+      "source": "person",
+      "date": "2026-01-02",
+      "agents": {
+        "lead": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "explorer": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "architect": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "planner": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "developer": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "spec-reviewer": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "technical-reviewer": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "test-engineer": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "documentation-steward": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "delivery-reviewer": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "integrator": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "evaluator": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "context-manager": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "research-specialist": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "contract-reviewer": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        }
+      }
+    },
+    "codex": {
+      "source": "person",
+      "date": "2026-01-02",
+      "agents": {
+        "lead": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "explorer": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
+        },
+        "architect": {
+          "outcome": "not-checked",
+          "note": "Nobody looked"
         },
         "planner": {
           "outcome": "not-checked",
