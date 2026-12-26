@@ -43,21 +43,29 @@ You need Claude Code, Git, a GrayMoon workspace and GrayMoon MCP. CodeGraph is o
 
 Then use `/gm-develop`, `/gm-fix`, `/gm-status` and the other entrypoints. `/gm-models` chooses the models again.
 
-Not available yet: a procedure for a newer release, a move from the copied files to the plugin, and Cursor or Codex. `/gm-bootstrap` stops when it finds the copied files. See [TODO.md](TODO.md).
+Not available yet: a procedure for a newer release, a move from the copied files to the plugin, and a package for Codex or for Cursor. `/gm-bootstrap` stops when it finds the copied files.
+
+Not tested yet in Claude Code: `/gm-bootstrap` from start to end, the read rule from the settings of a trusted folder, every workflow other than `/gm-status`, and version 0.4.0 as a whole. Version 0.3.4 is the one that was installed and used.
 
 ## Install in Grok Build
 
 A preview, made for testing. Grok Build installs the plugin `gm-engineer` for you, not for one workspace: one release for the whole machine. Version 0.4.0 is on the branch `engineering` and has no tag yet, so today you install it at a full commit hash. A tag can be used once the release is tagged.
 
-The package was only checked with `grok plugin validate` in Grok Build 2.0.25, and its parts were tried there with a small test plugin from a local folder, in headless runs (`grok --prompt-file`) that use the background process of Grok Build. Not verified yet:
+What was checked, all in Grok Build 2.0.25 on Windows:
+
+- `grok plugin validate` accepts the package.
+- Version 0.4.0 installs from a local checkout of this repository (2026-12-26). `grok inspect --json` then lists the plugin with 46 skills and 14 roles named `gm-engineer:gm-<role>`, none twice, and the installed files are the Grok Build package.
+- Its parts were tried before with a small test plugin from a local folder, in headless runs (`grok --prompt-file`) that use the background process of Grok Build.
+
+Not verified yet:
 
 - Installing from GitHub at a commit.
-- Installing from a local folder that holds this version. Only a small test plugin was installed that way.
-
-Known not to work: adding this repository when `grok plugin marketplace list` already shows its address for an older release. Grok Build takes that entry from what Claude Code recorded and answers `Marketplace source already configured` (seen in Grok Build 2.0.25). On such a machine use a local checkout of the commit as the source in step 2: `grok plugin marketplace add PATH`, with the folder of the checkout in place of `PATH`.
+- Any workflow of this version, `/gm-status` included.
 - An interactive session, its slash menu and its approval questions, and a run without the background process. There the folder variable in a role file, and the MCP tools of a role with a tools line, may behave differently.
 
-You need Grok Build, Git, a GrayMoon workspace and GrayMoon MCP in Grok Build. CodeGraph is optional; the roles can use it only when its MCP server is registered in Grok Build too. Claude Code is not needed.
+Known not to work: adding this repository by its GitHub address when `grok plugin marketplace list` already shows that address for an older release. Grok Build takes that entry from what Claude Code recorded and answers `Marketplace source already configured`. On such a machine use a local checkout of the commit as the source in step 2: `grok plugin marketplace add PATH`, with the folder of the checkout in place of `PATH`.
+
+You need Grok Build, Git, a GrayMoon workspace and GrayMoon MCP in Grok Build. CodeGraph is optional; the roles can use it only when Grok Build has its MCP server. Grok Build also takes the MCP servers that Claude Code has for the user, so on a machine with both nothing has to be registered twice. Claude Code is not needed.
 
 1. Get the full commit hash:
 
@@ -92,6 +100,8 @@ You need Grok Build, Git, a GrayMoon workspace and GrayMoon MCP in Grok Build. C
    - A workflow stops at its start when `agentOverrides` names a role it starts, also for another client, or when `workflowExtensions` gives it a step with a specialist role. Grok Build has neither in this version.
 
 5. Start `grok` in the root of the Feature, the folder with `graymoon.json`, trust the folder when asked, and run `/gm-status`. When another plugin has a command with the same name, run `/gm-engineer:gm-status`.
+
+Grok Build also reads the role files a workspace has in `.claude/agents/`, and lists them under their short names, `gm-spec-reviewer` beside `gm-engineer:gm-spec-reviewer`. The workflows start the roles of the plugin by the long name.
 
 To remove it, uninstall the plugin and remove the marketplace by the name that the list shows:
 
