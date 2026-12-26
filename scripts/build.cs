@@ -80,7 +80,8 @@ var agentFile = new Regex(@"^\.(claude|cursor)/agents/gm-[a-z0-9-]+\.md\z");
 var modelLine = new Regex(@"^model: [a-z0-9][a-z0-9.-]*\z");
 var strictUtf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 var profileReference = new Regex(@"\.engineering/[A-Za-z0-9_./-]+\.(json|md)\b");
-// The one place that knows how the plugin package of a client is made: its index at the repository root, its renderer and its check. "clients" in foundation.json says which are rendered.
+// The one place that knows how the plugin package of a client is made: its index, its renderer and its check. "clients" in foundation.json says which are rendered.
+// --write cleans the folder of an index of every loaded file nothing renders, so CheckPackages refuses an index above, in or below one of "folders".
 var pluginPackages = new Dictionary<string, (string Index, Action<Dictionary<string, byte[]>, SortedDictionary<string, byte[]>, List<string>> Render, Action<SortedDictionary<string, byte[]>, List<string>> Check)>
 {
     ["claude"] = (Marketplace, RenderPlugin, CheckPlugin),
@@ -90,6 +91,7 @@ string root;
 try
 {
     root = FindRoot();
+    CheckPackages(pluginPackages.Select(p => (p.Key, p.Value.Index)));
     var source = Load(root);
     if (args is ["--negative"])
         return Negative(source);
@@ -102,8 +104,7 @@ try
     if (problems.Count == 0 && args.Length == 1)
     {
         Write(root, source, rendered);
-        foreach (var tree in pluginPackages.Values.Select(p => p.Index[..(p.Index.LastIndexOf('/') + 1)]).Prepend("plugins/"))
-            Write(root, source, Below(plugins, tree), tree);
+        WritePlugins(root, source, plugins);
         source = Load(root);
     }
     if (problems.Count == 0)
@@ -180,6 +181,7 @@ void Check(Dictionary<string, byte[]> source, List<string> problems)
     Require(Strings(foundation, "providers").Order(StringComparer.Ordinal).SequenceEqual(distProviders), "foundation.json: providers must be exactly " + string.Join(" and ", distProviders));
     var clients = Strings(foundation, "clients");
     Require(clients.Distinct().Count() == clients.Count, "foundation.json: a client is listed twice");
+    Require(clients.Contains("claude"), "foundation.json: clients must contain claude; its package is always rendered");
     foreach (var client in clients.Where(c => !pluginPackages.ContainsKey(c)))
         problems.Add($"foundation.json: client {client} has no plugin renderer in scripts/build.cs");
     foreach (var id in agentIds.Concat(workflowIds))
@@ -515,9 +517,9 @@ byte[] Manifest(Dictionary<string, byte[]> source, SortedDictionary<string, byte
 // The packages of all clients in foundation.json together, by their path in the repository.
 SortedDictionary<string, byte[]> CheckAndRenderPlugins(Dictionary<string, byte[]> source, List<string> problems)
 {
-    var plugins = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
+    var packages = new List<(string Client, SortedDictionary<string, byte[]> Files)>();
     if (problems.Count > 0)
-        return plugins;
+        return Together(packages, problems);
     try
     {
         foreach (var client in Strings(Json(source, "foundation.json"), "clients"))
@@ -525,15 +527,42 @@ SortedDictionary<string, byte[]> CheckAndRenderPlugins(Dictionary<string, byte[]
             var output = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
             pluginPackages[client].Render(source, output, problems);
             pluginPackages[client].Check(output, problems);
-            foreach (var (path, bytes) in output)
-                plugins.Add(path, bytes);
+            packages.Add((client, output));
         }
     }
     catch (Exception ex) when (ex is InvalidDataException or JsonException or InvalidOperationException or FormatException)
     {
         problems.Add(ex.Message);
     }
+    return Together(packages, problems);
+}
+
+SortedDictionary<string, byte[]> Together(List<(string Client, SortedDictionary<string, byte[]> Files)> packages, List<string> problems)
+{
+    var plugins = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
+    foreach (var (client, files) in packages)
+        foreach (var (path, bytes) in files)
+            if (!plugins.TryAdd(path, bytes))
+                problems.Add($"{path}: rendered by the clients {packages.First(p => p.Files.ContainsKey(path)).Client} and {client}");
     return plugins;
+}
+
+// The folder of an index, which --write cleans.
+string IndexTree(string index) => index[..(index.LastIndexOf('/') + 1)];
+
+// About the map of packages and not about a source, so it runs before anything is read or written.
+void CheckPackages(IEnumerable<(string Client, string Index)> packages)
+{
+    var clients = new Dictionary<string, string>();
+    foreach (var (client, index) in packages)
+    {
+        var tree = IndexTree(index);
+        // The folder "" of an index at the repository root is above every one of them.
+        if (folders.Any(f => (f + "/").StartsWith(tree, StringComparison.Ordinal) || tree.StartsWith(f + "/", StringComparison.Ordinal)))
+            throw new InvalidDataException($"scripts/build.cs: the index {index} of the client {client} must be in a folder without other files; --write would delete them");
+        if (!clients.TryAdd(index, client))
+            throw new InvalidDataException($"scripts/build.cs: the clients {clients[index]} and {client} have the same index {index}");
+    }
 }
 
 void RenderPlugin(Dictionary<string, byte[]> source, SortedDictionary<string, byte[]> output, List<string> problems)
@@ -811,7 +840,7 @@ int Negative(Dictionary<string, byte[]> source)
         ShellCheck(new Dictionary<string, byte[]>(source) { ["UPDATE.md"] = Encoding.UTF8.GetBytes(text.Replace(m.Old, m.New, StringComparison.Ordinal)) }, CheckAndRender(source, []), found, m.Run);
         return (m.Name, Detected: found.Any(p => p.StartsWith("shell helpers", StringComparison.Ordinal)));
     }).ToList();
-    var disk = DiskCases().Concat(shell).ToList();
+    var disk = PackageCases().Concat(DiskCases()).Concat(shell).ToList();
     foreach (var (name, detected) in disk)
     {
         failed += detected ? 0 : 1;
@@ -821,15 +850,30 @@ int Negative(Dictionary<string, byte[]> source)
     return failed == 0 ? 0 : 1;
 }
 
+static bool Refused(Action action, string expected)
+{
+    try { action(); }
+    catch (InvalidDataException ex) { return ex.Message.Contains(expected, StringComparison.Ordinal); }
+    return false;
+}
+
+// The map of packages is code, which no change to a source can break, so its rules get a wrong map here.
+List<(string Name, bool Detected)> PackageCases()
+{
+    var twice = new List<string>();
+    Together([("one", new() { ["plugins/x.md"] = [1] }), ("two", new() { ["plugins/x.md"] = [1] })], twice);
+    return
+    [
+        ("an index is at the repository root", Refused(() => CheckPackages([("one", "marketplace.json")]), "the index marketplace.json of the client one must be in a folder without other files")),
+        ("an index is in a folder with sources", Refused(() => CheckPackages([("one", "docs/marketplace.json")]), "the index docs/marketplace.json of the client one must be in a folder without other files")),
+        ("two clients have the same index", Refused(() => CheckPackages([("one", ".x/marketplace.json"), ("two", ".x/marketplace.json")]), "the clients one and two have the same index .x/marketplace.json")),
+        ("two clients render the same path", twice is ["plugins/x.md: rendered by the clients one and two"]),
+    ];
+}
+
 // What only a real folder can show. The folder is new and in the temporary directory.
 List<(string Name, bool Detected)> DiskCases()
 {
-    static bool Refused(Action action, string expected)
-    {
-        try { action(); }
-        catch (InvalidDataException ex) { return ex.Message.Contains(expected, StringComparison.Ordinal); }
-        return false;
-    }
     var temp = Directory.CreateTempSubdirectory("foundation-negative-").FullName;
     var link = Path.Combine(temp, "tree", "link");
     try
@@ -838,6 +882,19 @@ List<(string Name, bool Detected)> DiskCases()
         var escaped = Refused(() => Write(temp, [], new SortedDictionary<string, byte[]> { ["../outside.txt"] = [1] }), "leads outside dist/") && !File.Exists(outside);
         File.WriteAllText(outside, "x");
         var deleted = Refused(() => Write(temp, new Dictionary<string, byte[]> { ["dist/../outside.txt"] = [1] }, []), "leads outside dist/") && File.Exists(outside);
+        // Two rendered files, one of them changed, a stale file beside each, and a source that --write has to leave alone.
+        var repository = Path.Combine(temp, "repository");
+        var index = pluginPackages["claude"].Index;
+        var stale = new[] { "plugins/other/x.md", IndexTree(index) + "x.md" };
+        var before = stale.Concat(["plugins/claude/x.md", "docs/x.md"]).ToDictionary(f => f, _ => new byte[] { 1 });
+        foreach (var (path, bytes) in before)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(repository, path))!);
+            File.WriteAllBytes(Path.Combine(repository, path), bytes);
+        }
+        WritePlugins(repository, before, new() { ["plugins/claude/x.md"] = [2], [index] = [2] });
+        bool Holds(string path, byte value) => File.Exists(Path.Combine(repository, path)) && File.ReadAllBytes(Path.Combine(repository, path)) is [var only] && only == value;
+        var cleaned = !stale.Any(f => File.Exists(Path.Combine(repository, f))) && Holds("plugins/claude/x.md", 2) && Holds(index, 2) && Holds("docs/x.md", 1);
         Directory.CreateDirectory(Path.Combine(temp, "tree"));
         Directory.CreateDirectory(Path.Combine(temp, "target"));
         // A junction needs no privilege on Windows; a symbolic link does.
@@ -848,7 +905,7 @@ List<(string Name, bool Detected)> DiskCases()
         }
         else
             Directory.CreateSymbolicLink(link, Path.Combine(temp, "target"));
-        return [("a file would be written outside dist", escaped), ("a file would be deleted outside dist", deleted), ("a folder is a link", Refused(() => Files(new DirectoryInfo(Path.Combine(temp, "tree"))).Count(), "is a link"))];
+        return [("a file would be written outside dist", escaped), ("a file would be deleted outside dist", deleted), ("a stale file outside the packages would stay after --write", cleaned), ("a folder is a link", Refused(() => Files(new DirectoryInfo(Path.Combine(temp, "tree"))).Count(), "is a link"))];
     }
     finally
     {
@@ -1062,6 +1119,13 @@ void Write(string folder, Dictionary<string, byte[]> source, SortedDictionary<st
         Directory.CreateDirectory(Path.GetDirectoryName(target)!);
         File.WriteAllBytes(target, bytes);
     }
+}
+
+// All of plugins/ and the folder of each index, also of a client that is no longer rendered.
+void WritePlugins(string folder, Dictionary<string, byte[]> source, SortedDictionary<string, byte[]> plugins)
+{
+    foreach (var tree in pluginPackages.Values.Select(p => IndexTree(p.Index)).Prepend("plugins/"))
+        Write(folder, source, Below(plugins, tree), tree);
 }
 
 string Index(string folder)

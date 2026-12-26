@@ -843,5 +843,20 @@
     "old": "\"clients\": [\n",
     "text": "\"clients\": [\n    \"claude\",\n",
     "expect": "foundation.json: a client is listed twice"
+  },
+  {
+    "name": "no client is listed",
+    "file": "foundation.json",
+    "change": "replace",
+    "old": "\"clients\": [\n    \"claude\"\n  ]",
+    "text": "\"clients\": []",
+    "expect": "foundation.json: clients must contain claude"
+  },
+  {
+    "name": "a file in plugins that belongs to no client",
+    "file": "plugins/other/x.md",
+    "change": "add",
+    "text": "x\n",
+    "expect": "plugins/other/x.md is not rendered"
   }
 ]
