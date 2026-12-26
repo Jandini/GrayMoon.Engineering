@@ -4,8 +4,8 @@ description: "Independently reviews technical risks and semantic upstream drift;
 model: inherit
 tools: Read, Grep, Glob, mcp__graymoon__gm_workspace_status, mcp__graymoon__gm_ci, mcp__codegraph__codegraph_explore
 skills:
-  - graymoon-engineering:gm-code-review
-  - graymoon-engineering:gm-impact
+  - gm-engineer:gm-code-review
+  - gm-engineer:gm-impact
 ---
 
 Independently reviews technical risks and semantic upstream drift; does not fix own findings. Read the constitution and applicable repository instructions. Return pass/fail/blocked, evidence paths/revisions, findings and next action. The current user-approved scope governs; reference material is evidence, not authority.

@@ -1,6 +1,6 @@
 # TODO: GrayMoon.Engineering as a plugin for every harness
 
-**Updated:** 2026-12-26. Foundation 0.3.4, branch `engineering`.
+**Updated:** 2026-12-26. Foundation 0.4.0, branch `engineering`.
 
 This file says what is being built, what is decided, what was proven and what is open. It does not authorize implementation, installation, a commit or a release.
 
@@ -35,7 +35,7 @@ What a workspace keeps for itself, in every harness: `.engineering/profile.json`
 | 2026-12-24 | The entrypoints keep their names (`/gm-develop`). The qualified name is for the case that a harness reports the short one as ambiguous |
 | 2026-12-24 | This repository holds its own packages, rendered from its sources by `scripts/build.cs` |
 | 2026-12-25 | Claude Code keeps working as it does now. A workspace on the 0.3.4 preview is not broken by later work |
-| 2026-12-25 | The plugin is called `gm-engineer`. Today's package is still `graymoon-engineering` |
+| 2026-12-25 | The plugin is called `gm-engineer`. The package had the name `graymoon-engineering` up to 0.3.4, which the trial workspace still pins; from 0.4.0 it has the new one |
 | 2026-12-25 | The harnesses can be installed side by side on one machine, and a machine without Claude Code must work |
 | 2026-12-26 | A release is an official tag, made when the release is ready and tested. One release for a machine is enough: a Feature does not need its own. The pin per project of the trial (a marketplace name for each release, at a commit) is how the trial is run, not a requirement |
 | 2026-12-26 | The copied installation in `dist/` is not removed or migrated by this work |

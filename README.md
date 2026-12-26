@@ -32,7 +32,7 @@ You need Claude Code, Git, a GrayMoon workspace and GrayMoon MCP. CodeGraph is o
 
    ```sh
    claude plugin marketplace add "https://github.com/Jandini/GrayMoon.Engineering.git#COMMIT" --scope project
-   claude plugin install graymoon-engineering@graymoon-engineering-0-3-4 --scope project
+   claude plugin install gm-engineer@gm-engineer-0-4-0 --scope project
    ```
 
    This writes the pin to `.claude/settings.json` of the workspace. Use the full hash, not a branch or tag, so that every Feature keeps the release it was approved with.

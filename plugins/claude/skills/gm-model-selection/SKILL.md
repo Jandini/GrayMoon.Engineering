@@ -8,7 +8,7 @@ user-invocable: false
 
 **Owns:** model selection. Read the approved constitution and task scope. Other skills own their distinct outputs; do not repeat their work.
 
-The foundation names an order of model families, never a model id. `${CLAUDE_PLUGIN_ROOT}/foundation/models.json` has the tiers, each with its families from the highest down, and the clients that have a family. The `tier` in `${CLAUDE_PLUGIN_ROOT}/foundation/agents/<id>.json` puts a role in a tier; a specialist has the tier of the role it extends. The workspace chooses the exact model and owns the choice: `models` in `.engineering/profile.json`. The workflows pass the model when they start an agent, so no agent file of the plugin is changed. A call takes one model and has no list of fallbacks, so the fallback is chosen here.
+The foundation names an order of model families, never a model id. `<foundation>/models.json` has the tiers, each with its families from the highest down, and the clients that have a family. The `tier` in `<foundation>/agents/<id>.json` puts a role in a tier; a specialist has the tier of the role it extends. The workspace chooses the exact model and owns the choice: `models` in `.engineering/profile.json`. The workflows pass the model when they start an agent, so no agent file of the plugin is changed. A call takes one model and has no list of fallbacks, so the fallback is chosen here.
 
 Work in a GrayMoon Feature. Do this for each client in `providers`.
 

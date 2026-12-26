@@ -16,7 +16,7 @@ Never create .gitmodules or gitlinks, and never turn repositories into submodule
 
 ## 2. Propose
 
-Copy `<foundation>/templates/profile.json` and `<foundation>/templates/workspace-assessment.json` to the ignored `.graymoon/` folder of the workspace and fill them in there, as `<foundation>/docs/profile.md` describes. `foundation.version` is the version in the plugin's `.claude-plugin/plugin.json`. `foundation.revision` is the commit that `extraKnownMarketplaces` in `.claude/settings.json` pins. Choose the models as gm-model-selection describes, up to its proposal.
+Copy `<foundation>/templates/profile.json` and `<foundation>/templates/workspace-assessment.json` to the ignored `.graymoon/` folder of the workspace and fill them in there, as `<foundation>/docs/profile.md` describes. `foundation.version` is `version` in `<foundation>/foundation.json`. `foundation.revision` is the commit that `extraKnownMarketplaces` in `.claude/settings.json` pins. Choose the models as gm-model-selection describes, up to its proposal.
 
 `.claude/settings.json` must have these three entries and keep everything else it has. Installing the plugin at project scope writes the first two:
 

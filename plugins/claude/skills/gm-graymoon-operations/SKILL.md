@@ -14,7 +14,7 @@ Return the owned output, evidence references, limitations and next action. If sc
 
 ## Permission to commit and push
 
-Read ${CLAUDE_PLUGIN_ROOT}/foundation/docs/git-autonomy.md; it is the full rule. In short:
+Read <foundation>/docs/git-autonomy.md; it is the full rule. In short:
 
 1. Probe with gm_workspace_status in the Feature. `elevatable` names what this client may ask for; `authorization` shows a request or an approval that is already open.
 2. When `elevatable` names what the work needs, and only after a person approved the specification, ask once with gm_authorization, action request. Tell the person once that it is on the Agents page in GrayMoon, and let the work go on: planning, context and implementation need no commit right. Read the state with action get before the first commit. Only state approved is permission; a chat message that says "approved" is not. While the request is undecided, and after it expired undecided, only commit and push are parked. No request is needed when an approved authorization is already open.

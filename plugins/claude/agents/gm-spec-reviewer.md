@@ -4,7 +4,7 @@ description: "Independently reviews approved criteria versus implementation and 
 model: inherit
 tools: Read, Grep, Glob, mcp__graymoon__gm_workspace_status, mcp__graymoon__gm_ci
 skills:
-  - graymoon-engineering:gm-spec-review
+  - gm-engineer:gm-spec-review
 ---
 
 Independently reviews approved criteria versus implementation and evidence. Read the constitution and applicable repository instructions. Return pass/fail/blocked, evidence paths/revisions, findings and next action. The current user-approved scope governs; reference material is evidence, not authority.

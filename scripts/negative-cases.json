@@ -858,5 +858,37 @@
     "change": "add",
     "text": "x\n",
     "expect": "plugins/other/x.md is not rendered"
+  },
+  {
+    "name": "a capability skill names the folder of the plugin",
+    "file": "base/skills/gm-tdd/SKILL.md",
+    "change": "replace",
+    "old": "Read the approved constitution",
+    "text": "Read ${CLAUDE_PLUGIN_ROOT}/foundation/constitution.md",
+    "expect": "plugins/claude/skills/gm-tdd/SKILL.md: a capability skill must not name the folder of the plugin"
+  },
+  {
+    "name": "a workflow does not say where the foundation is",
+    "file": "providers/plugin/changes.json",
+    "change": "replace",
+    "old": "is ${CLAUDE_PLUGIN_ROOT}/foundation. A path",
+    "text": "is in the plugin. A path",
+    "expect": "plugins/claude/skills/gm-develop/SKILL.md: does not say where <foundation> is"
+  },
+  {
+    "name": "the bootstrap does not say where the foundation is",
+    "file": "providers/plugin/gm-bootstrap.md",
+    "change": "replace",
+    "old": "is ${CLAUDE_PLUGIN_ROOT}/foundation.",
+    "text": "is in the plugin.",
+    "expect": "plugins/claude/skills/gm-bootstrap/SKILL.md: does not say where <foundation> is"
+  },
+  {
+    "name": "a workflow reads the version from the manifest of the plugin",
+    "file": "providers/plugin/changes.json",
+    "change": "replace",
+    "old": "${CLAUDE_PLUGIN_ROOT}/foundation/foundation.json",
+    "text": "${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json",
+    "expect": "plugins/claude/skills/gm-develop/SKILL.md: names the manifest of the plugin"
   }
 ]

@@ -42,7 +42,7 @@ string[] referenceOnly =
 // The only places a delivered file may go. The shell helpers in the procedures accept the same three.
 string[] trees = [".claude/", ".cursor/", ".engineering/"];
 // The Claude Code plugin. A marketplace name has one source per machine, so each release has its own name: a workspace pins it to a commit, and a Feature keeps its release.
-const string PluginName = "graymoon-engineering";
+const string PluginName = "gm-engineer";
 const string PluginTree = "plugins/claude/";
 const string PluginSource = "providers/plugin/";
 // Delivered to a workspace and not part of the plugin: they are about copied files or another client.
@@ -591,9 +591,10 @@ void RenderPlugin(Dictionary<string, byte[]> source, SortedDictionary<string, by
         delivered.Add(".engineering/" + name, Bytes(changed, PluginSource + name));
     delivered.Add(".claude/skills/gm-bootstrap/SKILL.md", Bytes(changed, PluginSource + "gm-bootstrap.md"));
 
+    var entrypoints = Entrypoints(foundation);
     foreach (var (path, bytes) in delivered.Where(f => !f.Key.StartsWith(".cursor/", StringComparison.Ordinal)))
     {
-        // Claude Code replaces the variable in skills and agents only. The other documents say <foundation>, which the entrypoints explain.
+        // Claude Code replaces the variable in skills and agents only. The entrypoints and the roles name the folder with it; the capability skills and the documents say <foundation>, which the entrypoints explain.
         var component = path.StartsWith(".claude/", StringComparison.Ordinal);
         var target = PluginTree + (component ? path[".claude/".Length..] : "foundation/" + path[".engineering/".Length..]);
         if (path.StartsWith(".engineering/catalogue/upstream/", StringComparison.Ordinal))
@@ -601,7 +602,8 @@ void RenderPlugin(Dictionary<string, byte[]> source, SortedDictionary<string, by
             output.Add(target, bytes);
             continue;
         }
-        var folder = component ? "${CLAUDE_PLUGIN_ROOT}/foundation" : "<foundation>";
+        var namesFolder = path.StartsWith(".claude/agents/", StringComparison.Ordinal) || component && entrypoints.Contains(path[".claude/".Length..]);
+        var folder = namesFolder ? "${CLAUDE_PLUGIN_ROOT}/foundation" : "<foundation>";
         var text = Regex.Replace(strictUtf8.GetString(bytes), @"\.engineering/(?=[A-Za-z])(?!(profile|workspace-assessment|manifest)\.json)", _ => folder + "/");
         text = Regex.Replace(text, @"\b([Ii]n|under) \.engineering\b(?!/)", m => $"{m.Groups[1].Value} {folder}")
             .Replace("{{plugin}}", PluginName, StringComparison.Ordinal).Replace("{{marketplace}}", marketplace, StringComparison.Ordinal);
@@ -619,14 +621,29 @@ void RenderPlugin(Dictionary<string, byte[]> source, SortedDictionary<string, by
         + $"    {{ \"name\": \"{PluginName}\", \"source\": \"./{PluginTree.TrimEnd('/')}\", \"description\": {Quote(description)} }}\n  ]\n}}\n"));
 }
 
+// The skills a person starts: the workflows and the bootstrap. Every other skill is a capability skill.
+HashSet<string> Entrypoints(JsonNode foundation) => [.. Strings(foundation, "workflows").Append("bootstrap").Select(id => $"skills/gm-{id}/SKILL.md")];
+
 void CheckPlugin(SortedDictionary<string, byte[]> output, List<string> problems)
 {
+    var entrypoints = Entrypoints(JsonNode.Parse(output[PluginTree + "foundation/foundation.json"])!);
     foreach (var (path, bytes) in output.Where(f => !f.Key.StartsWith(PluginTree + "foundation/catalogue/upstream/", StringComparison.Ordinal)))
     {
         var text = strictUtf8.GetString(bytes);
         var component = path.StartsWith(PluginTree + "skills/", StringComparison.Ordinal) || path.StartsWith(PluginTree + "agents/", StringComparison.Ordinal);
         if (!component && text.Contains("${CLAUDE_PLUGIN_ROOT}", StringComparison.Ordinal))
             problems.Add($"{path}: has the plugin variable, which Claude Code replaces only in skills and agents");
+        // A capability skill is the same in every harness and gets the path from the entrypoint or the role that uses it, so an entrypoint has to say it.
+        if (path.StartsWith(PluginTree + "skills/", StringComparison.Ordinal))
+        {
+            var entrypoint = entrypoints.Contains(path[PluginTree.Length..]);
+            if (!entrypoint && text.Contains("CLAUDE_PLUGIN_ROOT", StringComparison.Ordinal))
+                problems.Add($"{path}: a capability skill must not name the folder of the plugin; it says <foundation>");
+            if (entrypoint && !Regex.IsMatch(text, @"(?m)^`<foundation>` in .* is \$\{CLAUDE_PLUGIN_ROOT\}/foundation\."))
+                problems.Add($"{path}: does not say where <foundation> is");
+        }
+        if (path != PluginTree + ".claude-plugin/plugin.json" && text.Contains("plugin.json", StringComparison.Ordinal))
+            problems.Add($"{path}: names the manifest of the plugin, which is another file in each harness; the version is in foundation/foundation.json");
         foreach (var name in Regex.Matches(text, @"(?:<foundation>|\$\{CLAUDE_PLUGIN_ROOT\}/foundation)/([A-Za-z0-9_./-]+\.(?:json|md))\b").Select(m => m.Groups[1].Value).Distinct())
             if (!output.ContainsKey(PluginTree + "foundation/" + name))
                 problems.Add($"{path}: names {name}, which is not in the plugin");
