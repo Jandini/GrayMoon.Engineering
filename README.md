@@ -35,7 +35,7 @@ You need Claude Code, Git, a GrayMoon workspace and GrayMoon MCP. CodeGraph is o
    claude plugin install gm-engineer@gm-engineer-0-4-0 --scope project
    ```
 
-   This writes the pin to `.claude/settings.json` of the workspace. Use the full hash, not a branch or tag, so that every Feature keeps the release it was approved with.
+   This writes the pin to `.claude/settings.json` of the workspace. Use a tag or the full hash, not a branch, so that every Feature keeps the release it was approved with.
 
 4. Start `claude` in the same folder, trust it when asked, and run `/gm-bootstrap`. It discovers the workspace and proposes a profile, an assessment, specialists, models and one read permission. It writes nothing before you approve.
 5. Review and commit the Feature. Everybody else who works in the workspace runs step 3 once, with the same hash.

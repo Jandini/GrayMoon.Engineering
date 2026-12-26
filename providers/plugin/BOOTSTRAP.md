@@ -16,11 +16,11 @@ Never create .gitmodules or gitlinks, and never turn repositories into submodule
 
 ## 2. Propose
 
-Copy `<foundation>/templates/profile.json` and `<foundation>/templates/workspace-assessment.json` to the ignored `.graymoon/` folder of the workspace and fill them in there, as `<foundation>/docs/profile.md` describes. `foundation.version` is `version` in `<foundation>/foundation.json`. `foundation.revision` is the commit that `extraKnownMarketplaces` in `.claude/settings.json` pins. Choose the models as gm-model-selection describes, up to its proposal.
+Copy `<foundation>/templates/profile.json` and `<foundation>/templates/workspace-assessment.json` to the ignored `.graymoon/` folder of the workspace and fill them in there, as `<foundation>/docs/profile.md` describes. `foundation.version` is `version` in `<foundation>/foundation.json`. `foundation.revision` is the commit that `extraKnownMarketplaces` in `.claude/settings.json` pins; for a tag, the commit it points to. Choose the models as gm-model-selection describes, up to its proposal.
 
 `.claude/settings.json` must have these three entries and keep everything else it has. Installing the plugin at project scope writes the first two:
 
-- `extraKnownMarketplaces`: the marketplace of this release, with `ref` set to a full commit hash, not a branch or a tag;
+- `extraKnownMarketplaces`: the marketplace of this release, with `ref` set to a tag or a full commit hash, not a branch;
 - `enabledPlugins`: the plugin of that marketplace, and of no other release;
 - `permissions.allow`: `Read(~/.claude/plugins/cache/{{marketplace}}/**)`. The roles read the documents of the plugin, and without the rule each read asks and an unattended run is refused. It allows reading this release only.
 

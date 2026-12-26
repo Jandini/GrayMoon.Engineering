@@ -914,5 +914,29 @@
     "old": "\nAssigned skills:",
     "text": "\nThis role changes nothing.\nAssigned skills:",
     "expect": "plugins/claude/agents/gm-developer.md: says that the role changes nothing"
+  },
+  {
+    "name": "a workflow looks for a line that no role file has",
+    "file": "providers/plugin/changes.json",
+    "change": "replace",
+    "old": "has a line that starts with `{{changes-nothing}}`",
+    "text": "has a line that starts with `This role edits nothing.`",
+    "expect": "plugins/claude/skills/gm-develop/SKILL.md: finds the roles that must change nothing by a line that no role file has: This role edits nothing."
+  },
+  {
+    "name": "a workflow does not compare the version of the plugin with the profile",
+    "file": "providers/plugin/changes.json",
+    "change": "replace",
+    "old": "First compare foundation.version in .engineering/profile.json with version in ${CLAUDE_PLUGIN_ROOT}/foundation/foundation.json. When they differ, or the profile is missing, stop and report it: this workspace was not approved for these instructions.\\n\\n",
+    "text": "",
+    "expect": "plugins/claude/skills/gm-develop/SKILL.md: does not have the exact text about the version check"
+  },
+  {
+    "name": "an index is rendered with another text",
+    "file": ".claude-plugin/marketplace.json",
+    "change": "replace-rendered",
+    "old": "\"source\": \"./plugins/claude\"",
+    "text": "\"source\": \"./plugins/other\"",
+    "expect": ".claude-plugin/marketplace.json is missing or differs"
   }
 ]

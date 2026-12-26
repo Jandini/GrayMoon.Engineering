@@ -17,6 +17,8 @@ using System.Text.RegularExpressions;
 
 const string Marketplace = ".claude-plugin/marketplace.json";
 string[] folders = ["base", "bootstrap", "catalogue", "dist", "docs", "plugins", "providers", "schemas", "scripts/examples", "templates"];
+// Not loaded, and not rendered either: an index in one of them would make --write delete what is there.
+string[] otherFolders = [".git", ".github", "evaluations", "scripts", "tests", "tools"];
 string[] rootFiles = ["foundation.json", "BOOTSTRAP.md", "REFRESH.md", "UPDATE.md", "REPLACE.md", "NOTICE.md", ".gitmodules"];
 
 // Kept for tools/engineering.py until it is retired; not delivered and not checked.
@@ -54,8 +56,12 @@ string[] readOnlyTools = ["mcp__graymoon__gm_workspace_status", "mcp__graymoon__
 string[] unchangingIntents = ["read-only"];
 // The start of the line such a role has in a plugin. The text of the entrypoints finds the roles by it.
 const string ChangesNothing = "This role changes nothing.";
-// The same in every workflow entrypoint of every plugin package. providers/plugin/changes.json writes it.
-const string CheckUnchanged = """Some roles must change nothing. Their own file, agents/gm-<role>.md in the folder that holds `<foundation>`, has a line that starts with `This role changes nothing.` An override or a specialist counts as its base role. Before you start such a role, call gm_workspace_status with `path` (the root of the Feature, or of the workspace when there is no Feature), `refresh: true`, `select: all` and `limit: 500`. Keep for each repository its `head` and the sum of `staged`, `changed` and `conflicts`. When the role returns, make the same call again and compare. When a `head` is another one or a sum is larger, stop and report the repository and the role. Undo nothing. Without `refresh` the answer is stored state and can miss an edit; without `select: all` it leaves out clean repositories. When the answer says that local Git could not be read, or `changesState` of a repository is not `scanned`, that was not checked: say so, and never report it as unchanged.""";
+// Where the text of the entrypoints has it, so that the words are only here.
+const string ChangesNothingPlace = "{{changes-nothing}}";
+// The same in every workflow entrypoint of every plugin package, with ChangesNothing in its place. providers/plugin/changes.json writes it.
+const string CheckUnchanged = """Some roles must change nothing. Their own file, agents/gm-<role>.md in the folder that holds `<foundation>`, has a line that starts with `{{changes-nothing}}` An override or a specialist counts as its base role. Before you start such a role, call gm_workspace_status with `path` (the root of the Feature, or of the workspace when there is no Feature), `refresh: true`, `select: all` and `limit: 500`. Keep for each repository its `head` and the sum of `staged`, `changed` and `conflicts`. When the role returns, make the same call again and compare. Write nothing yourself between the two calls. When a `head` is another one or a sum is larger, stop and report the repository and the role. Undo nothing. When you start several such roles together, make one call before the first starts and one after the last returns; when one differs, report the repository and all of those roles. When a role that may change something runs at the same time in the same Feature, the comparison cannot be made: say that it was not checked, and never report it as unchanged. `refresh` reads only the three counts from local Git; `head` is stored state and follows a commit shortly after. Without `refresh` the counts can miss an edit; without `select: all` the answer leaves out clean repositories. When the answer says that local Git could not be read, or `changesState` of a repository is not `scanned`, that was not checked: say so, and never report it as unchanged.""";
+// How a workflow of the Claude Code plugin compares the version. gm-bootstrap has no such text: a workspace has no profile before it.
+const string CheckVersion = """First compare foundation.version in .engineering/profile.json with version in ${CLAUDE_PLUGIN_ROOT}/foundation/foundation.json. When they differ, or the profile is missing, stop and report it: this workspace was not approved for these instructions.""";
 // The trees of the copied installation in dist/. Not the harnesses a plugin is rendered for: those are "clients" in foundation.json.
 string[] distProviders = ["claude", "cursor"];
 // The order the owner approved: families from the highest down, who has them, and which roles follow which order. A change here is a decision, not a cleanup.
@@ -87,7 +93,7 @@ var modelLine = new Regex(@"^model: [a-z0-9][a-z0-9.-]*\z");
 var strictUtf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 var profileReference = new Regex(@"\.engineering/[A-Za-z0-9_./-]+\.(json|md)\b");
 // The one place that knows how the plugin package of a client is made: its index, its renderer and its check. "clients" in foundation.json says which are rendered.
-// --write cleans the folder of an index of every loaded file nothing renders, so CheckPackages refuses an index above, in or below one of "folders".
+// The folder of an index is loaded, and --write deletes every file in it that nothing renders, so CheckPackages refuses an index above, in or below a folder that holds anything else.
 var pluginPackages = new Dictionary<string, (string Index, Action<Dictionary<string, byte[]>, SortedDictionary<string, byte[]>, List<string>> Render, Action<SortedDictionary<string, byte[]>, List<string>> Check)>
 {
     ["claude"] = (Marketplace, RenderPlugin, CheckPlugin),
@@ -554,7 +560,7 @@ SortedDictionary<string, byte[]> Together(List<(string Client, SortedDictionary<
     return plugins;
 }
 
-// The folder of an index, which --write cleans.
+// The folder of an index. All of it is loaded, and --write cleans it.
 string IndexTree(string index) => index[..(index.LastIndexOf('/') + 1)];
 
 // About the map of packages and not about a source, so it runs before anything is read or written.
@@ -563,9 +569,12 @@ void CheckPackages(IEnumerable<(string Client, string Index)> packages)
     var clients = new Dictionary<string, string>();
     foreach (var (client, index) in packages)
     {
+        // The same as for a rendered path: a folder in another spelling would pass the next check.
+        if (!safePath.IsMatch(index) || index.Split('/').Any(s => s is "" or "." or ".."))
+            throw new InvalidDataException($"scripts/build.cs: the index {index} of the client {client} is not a path inside the repository");
         var tree = IndexTree(index);
         // The folder "" of an index at the repository root is above every one of them.
-        if (folders.Any(f => (f + "/").StartsWith(tree, StringComparison.Ordinal) || tree.StartsWith(f + "/", StringComparison.Ordinal)))
+        if (folders.Concat(otherFolders).Any(f => (f + "/").StartsWith(tree, StringComparison.Ordinal) || tree.StartsWith(f + "/", StringComparison.Ordinal)))
             throw new InvalidDataException($"scripts/build.cs: the index {index} of the client {client} must be in a folder without other files; --write would delete them");
         if (!clients.TryAdd(index, client))
             throw new InvalidDataException($"scripts/build.cs: the clients {clients[index]} and {client} have the same index {index}");
@@ -613,7 +622,7 @@ void RenderPlugin(Dictionary<string, byte[]> source, SortedDictionary<string, by
         var folder = namesFolder ? "${CLAUDE_PLUGIN_ROOT}/foundation" : "<foundation>";
         var text = Regex.Replace(strictUtf8.GetString(bytes), @"\.engineering/(?=[A-Za-z])(?!(profile|workspace-assessment|manifest)\.json)", _ => folder + "/");
         text = Regex.Replace(text, @"\b([Ii]n|under) \.engineering\b(?!/)", m => $"{m.Groups[1].Value} {folder}")
-            .Replace("{{plugin}}", PluginName, StringComparison.Ordinal).Replace("{{marketplace}}", marketplace, StringComparison.Ordinal);
+            .Replace("{{plugin}}", PluginName, StringComparison.Ordinal).Replace("{{marketplace}}", marketplace, StringComparison.Ordinal).Replace(ChangesNothingPlace, ChangesNothing, StringComparison.Ordinal);
         // The full name, so that a skill of the same name in the workspace is never the one that is loaded.
         if (path.StartsWith(".claude/agents/", StringComparison.Ordinal))
         {
@@ -642,9 +651,18 @@ void CheckPlugin(SortedDictionary<string, byte[]> output, List<string> problems)
 {
     var foundation = JsonNode.Parse(output[PluginTree + "foundation/foundation.json"])!;
     var entrypoints = Entrypoints(foundation);
+    // The line it looks for is judged on its own: the rule below holds the role files to ChangesNothing.
+    var unchanged = new Regex("\n" + Regex.Escape(CheckUnchanged).Replace(Regex.Escape(ChangesNothingPlace), "([^`\n]*)", StringComparison.Ordinal) + "\n");
     foreach (var path in Strings(foundation, "workflows").Select(id => $"{PluginTree}skills/gm-{id}/SKILL.md"))
-        if (!strictUtf8.GetString(output[path]).Contains("\n" + CheckUnchanged + "\n", StringComparison.Ordinal))
+    {
+        var text = strictUtf8.GetString(output[path]);
+        if (unchanged.Match(text) is not { Success: true } check)
             problems.Add($"{path}: does not have the exact text about the roles that must change nothing");
+        else if (check.Groups[1].Value != ChangesNothing)
+            problems.Add($"{path}: finds the roles that must change nothing by a line that no role file has: {check.Groups[1].Value}");
+        if (!text.Contains("\n" + CheckVersion + "\n", StringComparison.Ordinal))
+            problems.Add($"{path}: does not have the exact text about the version check");
+    }
     foreach (var id in Strings(foundation, "agents"))
     {
         var path = $"{PluginTree}agents/gm-{id}.md";
@@ -693,7 +711,7 @@ void ComparePlugins(Dictionary<string, byte[]> source, SortedDictionary<string, 
     foreach (var (path, bytes) in plugins)
         if (!source.TryGetValue(path, out var committed) || !committed.AsSpan().SequenceEqual(bytes))
             problems.Add($"{path} is missing or differs from what the sources render; run with --write");
-    foreach (var path in source.Keys.Where(k => (k.StartsWith("plugins/", StringComparison.Ordinal) || pluginPackages.Values.Any(p => p.Index == k)) && !plugins.ContainsKey(k)))
+    foreach (var path in source.Keys.Where(k => (k.StartsWith("plugins/", StringComparison.Ordinal) || pluginPackages.Values.Any(p => k.StartsWith(IndexTree(p.Index), StringComparison.Ordinal))) && !plugins.ContainsKey(k)))
         problems.Add($"{path} is not rendered by the sources; run with --write");
 }
 
@@ -810,8 +828,10 @@ string? Bash()
 int Negative(Dictionary<string, byte[]> source)
 {
     var baseline = new List<string>();
-    CompareDist(source, CheckAndRender(source, baseline), baseline);
-    ComparePlugins(source, CheckAndRenderPlugins(source, baseline), baseline);
+    var dist = CheckAndRender(source, baseline);
+    var packages = CheckAndRenderPlugins(source, baseline);
+    CompareDist(source, dist, baseline);
+    ComparePlugins(source, packages, baseline);
     if (baseline.Count > 0)
         throw new InvalidDataException("the unchanged tree already fails: " + baseline[0]);
 
@@ -842,17 +862,17 @@ int Negative(Dictionary<string, byte[]> source)
                 changed[file] = Encoding.UTF8.GetBytes(string.Concat(text.AsSpan(0, at), Text(item, "text"), text.AsSpan(at + old.Length)));
                 break;
             case "replace-rendered":
-                // For a rule about the renderer itself, which no change to a source can break. A path in plugins/ is a file of a package, every other one of dist/.
+                // For a rule about the renderer itself, which no change to a source can break.
                 Action<SortedDictionary<string, byte[]>> edit = output =>
                 {
                     var before = strictUtf8.GetString(output[file]);
                     var after = before.Replace(Text(item, "old"), Text(item, "text"), StringComparison.Ordinal);
                     output[file] = after != before ? Encoding.UTF8.GetBytes(after) : throw new InvalidDataException($"{name}: {file} no longer contains the text to replace");
                 };
-                if (file.StartsWith("plugins/", StringComparison.Ordinal))
-                    tamperPlugin = output => { if (output.ContainsKey(file)) edit(output); };
-                else
+                if (IsInDist(name, file, dist.Keys, packages.Keys))
                     tamper = edit;
+                else
+                    tamperPlugin = output => { if (output.ContainsKey(file)) edit(output); };
                 break;
             default:
                 throw new InvalidDataException($"{name}: unknown change");
@@ -902,6 +922,10 @@ int Negative(Dictionary<string, byte[]> source)
     return failed == 0 ? 0 : 1;
 }
 
+// Where the file of a replace-rendered case is: in dist/, or by its path in the repository in a package.
+static bool IsInDist(string name, string file, ICollection<string> dist, ICollection<string> packages) =>
+    dist.Contains(file) || (packages.Contains(file) ? false : throw new InvalidDataException($"{name}: nothing renders {file}"));
+
 static bool Refused(Action action, string expected)
 {
     try { action(); }
@@ -918,7 +942,11 @@ List<(string Name, bool Detected)> PackageCases()
     [
         ("an index is at the repository root", Refused(() => CheckPackages([("one", "marketplace.json")]), "the index marketplace.json of the client one must be in a folder without other files")),
         ("an index is in a folder with sources", Refused(() => CheckPackages([("one", "docs/marketplace.json")]), "the index docs/marketplace.json of the client one must be in a folder without other files")),
+        ("an index is in a folder that is not loaded", Refused(() => CheckPackages([("one", ".github/marketplace.json")]), "the index .github/marketplace.json of the client one must be in a folder without other files")),
+        .. ((string[])["../x/marketplace.json", ".x/../docs/marketplace.json", "./docs/marketplace.json", "/x/marketplace.json", "C:/x/marketplace.json", @".x\marketplace.json"])
+            .Select(index => ($"an index has the path {index}", Refused(() => CheckPackages([("one", index)]), $"the index {index} of the client one is not a path inside the repository"))),
         ("two clients have the same index", Refused(() => CheckPackages([("one", ".x/marketplace.json"), ("two", ".x/marketplace.json")]), "the clients one and two have the same index .x/marketplace.json")),
+        ("a negative case changes a file that nothing renders", Refused(() => IsInDist("x", "plugins/x.md", ["a"], ["plugins/y.md"]), "x: nothing renders plugins/x.md")),
         ("two clients render the same path", twice is ["plugins/x.md: rendered by the clients one and two"]),
     ];
 }
@@ -938,14 +966,19 @@ List<(string Name, bool Detected)> DiskCases()
         var repository = Path.Combine(temp, "repository");
         var index = pluginPackages["claude"].Index;
         var stale = new[] { "plugins/other/x.md", IndexTree(index) + "x.md" };
-        var before = stale.Concat(["plugins/claude/x.md", "docs/x.md"]).ToDictionary(f => f, _ => new byte[] { 1 });
-        foreach (var (path, bytes) in before)
+        foreach (var path in stale.Concat(["plugins/claude/x.md", "docs/x.md"]))
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(repository, path))!);
-            File.WriteAllBytes(Path.Combine(repository, path), bytes);
+            File.WriteAllBytes(Path.Combine(repository, path), [1]);
         }
-        WritePlugins(repository, before, new() { ["plugins/claude/x.md"] = [2], [index] = [2] });
+        // Read and compared as a run does it, so that a file the run never sees is not one of the case.
+        var before = LoadFiles(repository);
+        SortedDictionary<string, byte[]> after = new() { ["plugins/claude/x.md"] = [2], [index] = [2] };
+        var seen = new List<string>();
+        ComparePlugins(before, after, seen);
+        WritePlugins(repository, before, after);
         bool Holds(string path, byte value) => File.Exists(Path.Combine(repository, path)) && File.ReadAllBytes(Path.Combine(repository, path)) is [var only] && only == value;
+        var reported = stale.All(f => seen.Contains($"{f} is not rendered by the sources; run with --write"));
         var cleaned = !stale.Any(f => File.Exists(Path.Combine(repository, f))) && Holds("plugins/claude/x.md", 2) && Holds(index, 2) && Holds("docs/x.md", 1);
         Directory.CreateDirectory(Path.Combine(temp, "tree"));
         Directory.CreateDirectory(Path.Combine(temp, "target"));
@@ -957,7 +990,7 @@ List<(string Name, bool Detected)> DiskCases()
         }
         else
             Directory.CreateSymbolicLink(link, Path.Combine(temp, "target"));
-        return [("a file would be written outside dist", escaped), ("a file would be deleted outside dist", deleted), ("a stale file outside the packages would stay after --write", cleaned), ("a folder is a link", Refused(() => Files(new DirectoryInfo(Path.Combine(temp, "tree"))).Count(), "is a link"))];
+        return [("a file would be written outside dist", escaped), ("a file would be deleted outside dist", deleted), ("a stale file outside the packages is not reported", reported), ("a stale file outside the packages would stay after --write", cleaned), ("a folder is a link", Refused(() => Files(new DirectoryInfo(Path.Combine(temp, "tree"))).Count(), "is a link"))];
     }
     finally
     {
@@ -1133,11 +1166,17 @@ string FindRoot()
 
 Dictionary<string, byte[]> Load(string folder)
 {
-    var files = rootFiles.Concat(pluginPackages.Values.Select(p => p.Index)).Select(f => Path.Combine(folder, f)).Where(File.Exists)
-        .Concat(folders.Select(f => Path.Combine(folder, f)).Where(Directory.Exists).SelectMany(f => Files(new DirectoryInfo(f))));
-    var source = files.ToDictionary(f => Path.GetRelativePath(folder, f).Replace('\\', '/'), File.ReadAllBytes, StringComparer.Ordinal);
+    var source = LoadFiles(folder);
     source[GitIndex] = Encoding.UTF8.GetBytes(Index(folder));
     return source;
+}
+
+Dictionary<string, byte[]> LoadFiles(string folder)
+{
+    // Two indexes can share a folder or be one below the other.
+    var files = rootFiles.Select(f => Path.Combine(folder, f)).Where(File.Exists)
+        .Concat(folders.Concat(pluginPackages.Values.Select(p => IndexTree(p.Index).TrimEnd('/'))).Select(f => Path.Combine(folder, f)).Where(Directory.Exists).SelectMany(f => Files(new DirectoryInfo(f)))).Distinct();
+    return files.ToDictionary(f => Path.GetRelativePath(folder, f).Replace('\\', '/'), File.ReadAllBytes, StringComparer.Ordinal);
 }
 
 // Refuses a symbolic link or junction instead of following it, so nothing outside the repository is read, written or deleted.
