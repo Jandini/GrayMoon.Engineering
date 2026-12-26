@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "skills": {
+    "gm-workspace-discovery": {
+      "responsibility": "workspace-inventory",
+      "output": "inventory/coverage",
+      "optional": false
+    },
+    "gm-code-intelligence": {
+      "responsibility": "symbol-discovery",
+      "output": "symbol/source evidence",
+      "optional": false
+    },
+    "gm-architecture": {
+      "responsibility": "architecture-model",
+      "output": "architecture/ownership map",
+      "optional": false
+    },
+    "gm-requirements": {
+      "responsibility": "approved-scope",
+      "output": "specification and design approval",
+      "optional": false
+    },
+    "gm-work-item": {
+      "responsibility": "feature-record",
+      "output": "work-item record",
+      "optional": false
+    },
+    "gm-planning": {
+      "responsibility": "task-dag",
+      "output": "task graph",
+      "optional": false
+    },
+    "gm-impact": {
+      "responsibility": "change-impact",
+      "output": "impact and semantic drift report",
+      "optional": false
+    },
+    "gm-tdd": {
+      "responsibility": "test-first-implementation",
+      "output": "implementation and regression tests",
+      "optional": false
+    },
+    "gm-debug": {
+      "responsibility": "root-cause-analysis",
+      "output": "root-cause report",
+      "optional": false
+    },
+    "gm-verification": {
+      "responsibility": "test-execution-evidence",
+      "output": "verification receipts",
+      "optional": false
+    },
+    "gm-spec-review": {
+      "responsibility": "requirement-compliance",
+      "output": "specification review",
+      "optional": false
+    },
+    "gm-code-review": {
+      "responsibility": "technical-correctness",
+      "output": "technical review",
+      "optional": false
+    },
+    "gm-documentation": {
+      "responsibility": "knowledge-reconciliation",
+      "output": "document changes and dispositions",
+      "optional": false
+    },
+    "gm-clean-delivery": {
+      "responsibility": "delivery-readiness",
+      "output": "readiness/closure decision",
+      "optional": false
+    },
+    "gm-graymoon-operations": {
+      "responsibility": "workspace-mutations",
+      "output": "operation receipts",
+      "optional": false
+    },
+    "gm-context": {
+      "responsibility": "context-packaging",
+      "output": "context package",
+      "optional": false
+    },
+    "gm-assumptions": {
+      "responsibility": "decision-management",
+      "output": "assumption/decision records",
+      "optional": false
+    },
+    "gm-execution-recovery": {
+      "responsibility": "work-resumption",
+      "output": "handoff notes",
+      "optional": false
+    },
+    "gm-batch-scheduling": {
+      "responsibility": "batch-orchestration",
+      "output": "batch plan, queue status",
+      "optional": false
+    },
+    "gm-sdk-research": {
+      "responsibility": "external-technology-evidence",
+      "output": "research evidence",
+      "optional": false
+    },
+    "gm-dotnet": {
+      "responsibility": "dotnet-baseline",
+      "output": "technology guidance",
+      "optional": false
+    },
+    "gm-knowledge-refresh": {
+      "responsibility": "incremental-profile-maintenance",
+      "output": "refresh proposal",
+      "optional": false
+    },
+    "gm-engineering-evaluation": {
+      "responsibility": "engineering-evaluation",
+      "output": "evaluation report",
+      "optional": false
+    },
+    "gm-skill-authoring": {
+      "responsibility": "capability-authoring",
+      "output": "skill proposal",
+      "optional": false
+    },
+    "gm-native-aot": {
+      "responsibility": "native-aot-compatibility",
+      "output": "AOT evidence",
+      "optional": true
+    },
+    "gm-dotnet11": {
+      "responsibility": "net11-specific-apis",
+      "output": "version-specific compatibility guidance",
+      "optional": true
+    },
+    "gm-tracker": {
+      "responsibility": "external-work-item-sync",
+      "output": "tracker reference/receipt",
+      "optional": true
+    },
+    "gm-model-selection": {
+      "responsibility": "model-selection",
+      "output": "model choice and check",
+      "optional": false
+    },
+    "gm-workspace-assessment": {
+      "responsibility": "workspace-improvement-prioritization",
+      "output": "evidence-backed assessment and improvement backlog",
+      "optional": false
+    }
+  },
+  "retired": {
+    "gm-specify": "gm-requirements + /gm-specify",
+    "gm-verify": "gm-verification + /gm-verify",
+    "gm-refresh": "gm-knowledge-refresh + /gm-refresh",
+    "gm-batch": "gm-batch-scheduling + /gm-batch",
+    "gm-resume": "gm-execution-recovery + /gm-resume",
+    "gm-parallel": "gm-impact + gm-planning",
+    "gm-drift": "gm-impact",
+    "gm-status": "workflow entrypoint",
+    "gm-develop": "workflow entrypoint",
+    "gm-deliver": "workflow entrypoint",
+    "gm-discuss": "workflow entrypoint",
+    "gm-fix": "workflow entrypoint",
+    "gm-refactor": "workflow entrypoint",
+    "gm-review": "workflow entrypoint"
+  }
+}

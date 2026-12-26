@@ -1,0 +1,151 @@
+{
+  "id": "develop",
+  "description": "Discover, specify, implement and deliver approved work",
+  "kind": "agent-guided",
+  "steps": [
+    {
+      "id": "discover",
+      "role": "explorer",
+      "skill": "gm-workspace-discovery",
+      "requiresHuman": false
+    },
+    {
+      "id": "sync-prepare",
+      "role": "integrator",
+      "skill": "gm-graymoon-operations",
+      "requiresHuman": false
+    },
+    {
+      "id": "specify",
+      "role": "lead",
+      "skill": "gm-requirements",
+      "requiresHuman": false
+    },
+    {
+      "id": "design",
+      "role": "architect",
+      "skill": "gm-architecture",
+      "requiresHuman": false
+    },
+    {
+      "id": "approve",
+      "role": "lead",
+      "skill": "gm-requirements",
+      "requiresHuman": true
+    },
+    {
+      "id": "authorize-operations",
+      "role": "lead",
+      "skill": "gm-graymoon-operations",
+      "authority": "graymoon"
+    },
+    {
+      "id": "plan",
+      "role": "planner",
+      "skill": "gm-planning",
+      "requiresHuman": false
+    },
+    {
+      "id": "context",
+      "role": "context-manager",
+      "skill": "gm-context",
+      "requiresHuman": false
+    },
+    {
+      "id": "implement",
+      "role": "developer",
+      "skill": "gm-tdd",
+      "requiresHuman": false
+    },
+    {
+      "id": "reconcile",
+      "role": "documentation-steward",
+      "skill": "gm-documentation",
+      "requiresHuman": false
+    },
+    {
+      "id": "commit",
+      "role": "integrator",
+      "skill": "gm-graymoon-operations",
+      "requiresHuman": false
+    },
+    {
+      "id": "scope-hashes",
+      "role": "test-engineer",
+      "skill": "gm-verification",
+      "requiresHuman": false
+    },
+    {
+      "id": "spec-review",
+      "role": "spec-reviewer",
+      "skill": "gm-spec-review",
+      "requiresHuman": false
+    },
+    {
+      "id": "review",
+      "role": "technical-reviewer",
+      "skill": "gm-code-review",
+      "requiresHuman": false
+    },
+    {
+      "id": "verify",
+      "role": "test-engineer",
+      "skill": "gm-verification",
+      "requiresHuman": false
+    },
+    {
+      "id": "publish-and-revalidate",
+      "role": "integrator",
+      "skill": "gm-graymoon-operations",
+      "requiresHuman": false
+    },
+    {
+      "id": "upstream-drift",
+      "role": "technical-reviewer",
+      "skill": "gm-impact",
+      "requiresHuman": false
+    },
+    {
+      "id": "ready-for-integration",
+      "role": "delivery-reviewer",
+      "skill": "gm-clean-delivery",
+      "requiresHuman": false
+    },
+    {
+      "id": "integrate",
+      "role": "integrator",
+      "skill": "gm-graymoon-operations",
+      "authority": "graymoon"
+    },
+    {
+      "id": "verify-receipts",
+      "role": "delivery-reviewer",
+      "skill": "gm-clean-delivery",
+      "requiresHuman": false
+    },
+    {
+      "id": "close",
+      "role": "lead",
+      "skill": "gm-work-item",
+      "requiresHuman": false
+    },
+    {
+      "id": "evaluate",
+      "role": "evaluator",
+      "skill": "gm-engineering-evaluation",
+      "requiresHuman": false
+    }
+  ],
+  "rules": [
+    "Use the approved constitution, actual feature context and scoped permissions",
+    "Entry point and mode are not authorization. A person approves the specification; commit and push need an approved work authorization or, without that capability, the person's explicit request; GrayMoon decides about every merge. See docs/git-autonomy.md.",
+    "Follow step skill and role; do not invent completion evidence",
+    "Park blocked dependent work; keep the handoff note current; continue unrelated approved work",
+    "Commit, push, pull requests and merges go through gm_ tools only; when no gm_ tool can do it, stop and say so. Destructive cleanup is separately authorized.",
+    "The gates run against committed revisions: every change is committed in the Feature before scope-hashes. A finding leads to a new commit, and scope-hashes and the affected gates run again for that revision.",
+    "After verify the lead sets gates-passed with the last gate entries, and the integrator commits the record. That commit goes out with the one push of publish-and-revalidate. ready-for-integration is a check the delivery reviewer performs and reports; it writes nothing.",
+    "publish-and-revalidate is the push, the pull request and CI. When it creates a commit (a dependency version), or an update from upstream does, the affected gates run again before readiness. Do not publish merely to satisfy a step.",
+    "verify-receipts and close write nothing into a repository. Their result goes to the person and, where the profile asks for it, to the tracker.",
+    "Release the work authorization when an assumption is answered differently, the scope changes, or the work is done or abandoned."
+  ]
+}

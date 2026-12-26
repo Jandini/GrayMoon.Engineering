@@ -1,0 +1,56 @@
+{
+  "id": "models",
+  "description": "Choose the model of each agent from what the clients offer, highest first, with fallbacks",
+  "kind": "agent-guided",
+  "steps": [
+    {
+      "id": "availability",
+      "role": "lead",
+      "skill": "gm-model-selection",
+      "requiresHuman": false
+    },
+    {
+      "id": "propose",
+      "role": "lead",
+      "skill": "gm-model-selection",
+      "requiresHuman": false
+    },
+    {
+      "id": "approve",
+      "role": "lead",
+      "skill": "gm-model-selection",
+      "requiresHuman": true
+    },
+    {
+      "id": "apply",
+      "role": "lead",
+      "skill": "gm-model-selection",
+      "requiresHuman": false
+    },
+    {
+      "id": "verify",
+      "role": "test-engineer",
+      "skill": "gm-verification",
+      "requiresHuman": false
+    },
+    {
+      "id": "human-review",
+      "role": "lead",
+      "skill": "gm-model-selection",
+      "requiresHuman": true
+    },
+    {
+      "id": "record",
+      "role": "lead",
+      "skill": "gm-model-selection",
+      "requiresHuman": false
+    }
+  ],
+  "rules": [
+    "Work in a Feature; no work item is needed",
+    "Never guess what a client offers and never derive a model id",
+    "Write only models.grok, modelCheck.grok and the modelExclusions for grok in the profile",
+    "Entry point and mode are not authorization. Commit only on the person's explicit request, through gm_ tools.",
+    "A model nobody saw running is not checked"
+  ]
+}

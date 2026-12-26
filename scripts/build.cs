@@ -1,7 +1,7 @@
-// Checks the foundation and renders dist/, the tree a workspace receives, and plugins/claude/, the same foundation as a Claude Code plugin.
+// Checks the foundation and renders dist/, the tree a workspace receives, and plugins/<client>/, the same foundation as a plugin for each harness.
 //
-//   dotnet run scripts/build.cs                check the sources and that dist/ and the plugin are what they render; exit 1 on a problem
-//   dotnet run scripts/build.cs -- --write     check the sources, then render dist/ and the plugin again
+//   dotnet run scripts/build.cs                check the sources and that dist/ and the plugins are what they render; exit 1 on a problem
+//   dotnet run scripts/build.cs -- --write     check the sources, then render dist/ and the plugins again
 //   dotnet run scripts/build.cs -- --negative  prove that every case in negative-cases.json makes the check fail
 //
 // A .NET file-based app: no project and no package. It runs the shell helpers of the procedures, so it needs Git and bash. Workspaces never run it; they copy dist/ and verify it with Git.
@@ -15,9 +15,10 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
-const string Marketplace = ".claude-plugin/marketplace.json";
 string[] folders = ["base", "bootstrap", "catalogue", "dist", "docs", "plugins", "providers", "schemas", "scripts/examples", "templates"];
-string[] rootFiles = ["foundation.json", "BOOTSTRAP.md", "REFRESH.md", "UPDATE.md", "REPLACE.md", "NOTICE.md", ".gitmodules", Marketplace];
+// Not loaded, and not rendered either: an index in one of them would make --write delete what is there.
+string[] otherFolders = [".git", ".github", "evaluations", "scripts", "tests", "tools"];
+string[] rootFiles = ["foundation.json", "BOOTSTRAP.md", "REFRESH.md", "UPDATE.md", "REPLACE.md", "NOTICE.md", ".gitmodules"];
 
 // Kept for tools/engineering.py until it is retired; not delivered and not checked.
 string[] referenceOnly =
@@ -41,19 +42,40 @@ string[] referenceOnly =
 ];
 // The only places a delivered file may go. The shell helpers in the procedures accept the same three.
 string[] trees = [".claude/", ".cursor/", ".engineering/"];
-// The Claude Code plugin. A marketplace name has one source per machine, so each release has its own name: a workspace pins it to a commit, and a Feature keeps its release.
-const string PluginName = "graymoon-engineering";
-const string PluginTree = "plugins/claude/";
-const string PluginSource = "providers/claude-plugin/";
+// The plugin, the same name in every harness. Claude Code has one source per marketplace name on a machine, so each release has its own name there: a workspace pins it to a commit, and a Feature keeps its release.
+const string PluginName = "gm-engineer";
+const string PluginSource = "providers/plugin/";
 // Delivered to a workspace and not part of the plugin: they are about copied files or another client.
 string[] notInPlugin = [".engineering/UPDATE.md", ".engineering/REFRESH.md", ".engineering/INSTRUCTIONS.md", ".engineering/providers/README.md", ".engineering/docs/acceptance.md",
     ".engineering/templates/agents/specialist.cursor.md", ".engineering/.gitignore", ".engineering/.gitattributes", ".claude/.gitattributes"];
 // MCP tools that only read. A read-only role may name no other.
 string[] readOnlyTools = ["mcp__graymoon__gm_workspace_status", "mcp__graymoon__gm_ci", "mcp__codegraph__codegraph_explore"];
-// The clients the renderer knows.
-string[] clients = ["claude", "cursor"];
+// The roles that must change nothing, by the permissionIntent in their base/agents/<id>.json. The workflows of a plugin read the status before and after them.
+string[] unchangingIntents = ["read-only"];
+// The start of the line such a role has in a plugin. The text of the entrypoints finds the roles by it.
+const string ChangesNothing = "This role changes nothing.";
+// Where the text of the entrypoints has it, so that the words are only here.
+const string ChangesNothingPlace = "{{changes-nothing}}";
+// Where the same text has what is said about the roles of a workspace, in a client whose workflows start them.
+const string WorkspaceRolesPlace = "{{workspace-roles}}";
+// Where a text of providers/plugin/ has the real path of <foundation>, which each harness gives in its own way.
+const string FoundationPlace = "{{foundation}}";
+// The same in every workflow entrypoint of every plugin package, with ChangesNothing and WorkspaceRoles of the client in their places. providers/plugin/changes.json writes it.
+const string CheckUnchanged = """Some roles must change nothing. Their own file, agents/gm-<role>.md in the folder that holds `<foundation>`, has a line that starts with `{{changes-nothing}}`{{workspace-roles}} Before you start such a role, call gm_workspace_status with `path` (the root of the Feature, or of the workspace when there is no Feature), `refresh: true`, `select: all` and `limit: 500`. Keep for each repository its `head` and the sum of `staged`, `changed` and `conflicts`. When the role returns, make the same call again and compare. Write nothing yourself between the two calls. When a `head` is another one or a sum is larger, stop and report the repository and the role. Undo nothing. When you start several such roles together, make one call before the first starts and one after the last returns; when one differs, report the repository and all of those roles. When a role that may change something runs at the same time in the same Feature, the comparison cannot be made: say that it was not checked, and never report it as unchanged. `refresh` reads only the three counts from local Git; `head` is stored state and follows a commit shortly after. Without `refresh` the counts can miss an edit; without `select: all` the answer leaves out clean repositories. When the answer says that local Git could not be read, or `changesState` of a repository is not `scanned`, that was not checked: say so, and never report it as unchanged.""";
+// How a workflow of a plugin compares the version. gm-bootstrap has no such text: a workspace has no profile before it.
+const string CheckVersion = """First compare foundation.version in .engineering/profile.json with version in {{foundation}}/foundation.json. When they differ, or the profile is missing, stop and report it: this workspace was not approved for these instructions.""";
+// What Grok Build reads in a role file, proven with version 2.0.25: only this line keeps a role from writing files, and no line keeps it from an MCP tool or loads a skill into it.
+const string GrokReadOnly = "tools: Read, Grep, Glob";
+// For the role that needs the web, which has web tools in the other harnesses.
+const string GrokNoWeb = "The tools line of this role gives it no web tool in Grok Build. When the task needs one, report a blocker.";
+// In every workflow entrypoint for Grok Build: without it a workflow would run the role of the plugin in place of an override, or find out about a specialist after the work was done.
+const string GrokStops = """Then read agentOverrides and workflowExtensions in the profile, before the first step. Role overrides and specialists are not available in Grok Build in this version. Stop and report the entries when agentOverrides names a role that this workflow starts, whatever client its path is for, or when an entry of workflowExtensions for this workflow names a role that `agents` in {{foundation}}/foundation.json does not list. Do not start the role of the plugin in its place, and do not leave out the step. Before this workflow starts or continues another one, check that one in the same way.""";
+// The tool and the type, as the proof found them.
+const string GrokStarts = $"Start the role of a step with the tool that starts subagents, `Task`, as the type {PluginName}:gm-<role>. ";
+// The trees of the copied installation in dist/. Not the harnesses a plugin is rendered for: those are "clients" in foundation.json.
+string[] distProviders = ["claude", "cursor"];
 // The order the owner approved: families from the highest down, who has them, and which roles follow which order. A change here is a decision, not a cleanup.
-(string Family, string[] Clients)[] approvedFamilies = [("fable", clients), ("opus", clients), ("sonnet", clients), ("haiku", clients), ("grok", ["cursor"])];
+(string Family, string[] Providers)[] approvedFamilies = [("fable", distProviders), ("opus", distProviders), ("sonnet", distProviders), ("haiku", distProviders), ("grok", ["cursor"])];
 (string Tier, string[] Order, string[] Roles)[] approvedTiers =
 [
     ("judgement", ["fable", "opus", "sonnet", "haiku", "grok"], ["architect", "spec-reviewer", "technical-reviewer", "delivery-reviewer"]),
@@ -79,12 +101,35 @@ var safePath = new Regex(@"^[A-Za-z0-9._/-]+\z");
 var agentFile = new Regex(@"^\.(claude|cursor)/agents/gm-[a-z0-9-]+\.md\z");
 var modelLine = new Regex(@"^model: [a-z0-9][a-z0-9.-]*\z");
 var strictUtf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
+// The variable of any harness: a text that must not name the folder must not name it in another spelling either.
+var pluginVariable = new Regex("[A-Z]+_PLUGIN_ROOT");
+// What tells a model in Grok Build to use Claude Code. The names of its folders without a slash are allowed: Grok Build reads them too.
+var claudeOnly = new Regex(@"CLAUDE_PLUGIN_ROOT|\.claude/|\bclaude plugin\b");
 var profileReference = new Regex(@"\.engineering/[A-Za-z0-9_./-]+\.(json|md)\b");
+// The one place that knows how the plugin package of a client is made: its index, its renderer and its check. "clients" in foundation.json says which are rendered.
+// The folder of an index is loaded, and --write deletes every file in it that nothing renders, so CheckPackages refuses an index above, in or below a folder that holds anything else.
+PluginClient claudePlugin = new("claude", "Claude Code", "plugins/claude/", ".claude-plugin/marketplace.json", ".claude-plugin/plugin.json", "${CLAUDE_PLUGIN_ROOT}",
+    Changes: null, Bootstrap: "gm-bootstrap.md", Without: [], WorkspaceRoles: " An override or a specialist counts as its base role.", Enforced: "", TestExecution: "");
+PluginClient grokPlugin = new("grok", "Grok Build", "plugins/grok/", ".grok-plugin/marketplace.json", ".grok-plugin/plugin.json", "${GROK_PLUGIN_ROOT}",
+    Changes: "changes.grok.json", Bootstrap: "gm-bootstrap.grok.md",
+    // The bootstrap is not available there yet, and a role file of a workspace has no decided place and no template.
+    Without: [".engineering/BOOTSTRAP.md", ".engineering/bootstrap/SKILL.md", ".engineering/bootstrap/documentation-audit.md", ".engineering/bootstrap/git-policy-assessment.md", ".engineering/bootstrap/workspace-assessment.md",
+        ".engineering/templates/agents/specialist.claude.md"],
+    // A workflow there stops at an override or a specialist.
+    WorkspaceRoles: "",
+    Enforced: " Grok Build keeps it from writing files: its tools line has no tool that writes a file and no shell. Grok Build does not keep it from the tools of the connected MCP servers, so the GrayMoon tools that commit, push or merge stay callable. That part rests on this instruction and on the check of the workflow, which sees a commit but not a push or a merge: call no tool that changes something.",
+    TestExecution: "Edit no product file. Grok Build does not keep this role from editing one: it has every tool, because no tools line is known that gives a role a shell without the tools that write files.\n");
+var pluginPackages = new Dictionary<string, (string Index, Action<Dictionary<string, byte[]>, SortedDictionary<string, byte[]>, List<string>> Render, Action<SortedDictionary<string, byte[]>, List<string>> Check)>
+{
+    [claudePlugin.Name] = (claudePlugin.Index, (source, output, problems) => RenderPlugin(claudePlugin, source, output, problems), (output, problems) => CheckPlugin(claudePlugin, output, problems)),
+    [grokPlugin.Name] = (grokPlugin.Index, (source, output, problems) => RenderPlugin(grokPlugin, source, output, problems), (output, problems) => { CheckPlugin(grokPlugin, output, problems); CheckGrok(output, problems); }),
+};
 
 string root;
 try
 {
     root = FindRoot();
+    CheckPackages(pluginPackages.Select(p => (p.Key, p.Value.Index)));
     var source = Load(root);
     if (args is ["--negative"])
         return Negative(source);
@@ -93,18 +138,17 @@ try
 
     var problems = new List<string>();
     var rendered = CheckAndRender(source, problems);
-    var plugin = CheckAndRenderPlugin(source, problems);
+    var plugins = CheckAndRenderPlugins(source, problems);
     if (problems.Count == 0 && args.Length == 1)
     {
         Write(root, source, rendered);
-        Write(root, source, Below(plugin, PluginTree), PluginTree);
-        Write(root, source, Below(plugin, ".claude-plugin/"), ".claude-plugin/");
+        WritePlugins(root, source, plugins);
         source = Load(root);
     }
     if (problems.Count == 0)
     {
         CompareDist(source, rendered, problems);
-        ComparePlugin(source, plugin, problems);
+        ComparePlugins(source, plugins, problems);
     }
     if (problems.Count == 0)
         ShellCheck(source, rendered, problems);
@@ -114,7 +158,7 @@ try
         Console.Error.WriteLine($"... and {problems.Count - 20} more");
     if (problems.Count > 0)
         return 1;
-    Console.WriteLine($"OK: {rendered.Count - 1} files and the manifest in dist/ and {plugin.Count} files of the plugin match the sources.");
+    Console.WriteLine($"OK: {rendered.Count - 1} files and the manifest in dist/ and {plugins.Count} files of the plugins match the sources.");
     return 0;
 }
 catch (Exception ex) when (ex is InvalidDataException or IOException or JsonException or UnauthorizedAccessException)
@@ -172,7 +216,12 @@ void Check(Dictionary<string, byte[]> source, List<string> problems)
     Require(Names(source, "base/agents/", ".json").SetEquals(agentIds), "base/agents and foundation.json list different agents");
     Require(Names(source, "base/workflows/", ".json").SetEquals(workflowIds), "base/workflows and foundation.json list different workflows");
     Require(!skills.Intersect(workflowIds.Select(w => "gm-" + w)).Any(), "a workflow entrypoint has the name of a skill");
-    Require(Strings(foundation, "providers").Order(StringComparer.Ordinal).SequenceEqual(clients), "foundation.json: providers must be exactly " + string.Join(" and ", clients));
+    Require(Strings(foundation, "providers").Order(StringComparer.Ordinal).SequenceEqual(distProviders), "foundation.json: providers must be exactly " + string.Join(" and ", distProviders));
+    var clients = Strings(foundation, "clients");
+    Require(clients.Distinct().Count() == clients.Count, "foundation.json: a client is listed twice");
+    Require(clients.Contains("claude"), "foundation.json: clients must contain claude; its package is always rendered");
+    foreach (var client in clients.Where(c => !pluginPackages.ContainsKey(c)))
+        problems.Add($"foundation.json: client {client} has no plugin renderer in scripts/build.cs");
     foreach (var id in agentIds.Concat(workflowIds))
         Require(slug.IsMatch(id), $"foundation.json: {id} is not a valid name");
     var catalogueText = Utf8(source, "docs/skill-catalogue.md");
@@ -394,6 +443,7 @@ void Render(Dictionary<string, byte[]> source, SortedDictionary<string, byte[]> 
 }
 
 // Without a model: the workspace writes the one it chose into line 4, and the shell helpers compare the file without it.
+// A plugin takes the form of its own harness from here too, so the instructions are the same everywhere.
 string Agent(JsonNode agent, string provider)
 {
     var id = Text(agent, "id");
@@ -410,16 +460,26 @@ string Agent(JsonNode agent, string provider)
         lines.Add("skills:");
         lines.AddRange(Strings(agent, "skills").Select(s => "  - " + s));
     }
+    else if (provider == "grok")
+    {
+        lines.Add("model: inherit");
+        if (intent == "read-only")
+            lines.Add(GrokReadOnly);
+    }
     else
     {
         if (intent == "read-only")
             lines.Add("readonly: true");
     }
     lines.AddRange(["---", "", Text(agent, "instructions"), "", "Assigned skills: " + string.Join(", ", Strings(agent, "skills")),
-        $"Permission intent: {intent}. Enforce through native runtime configuration; do not expand your scope.",
+        .. provider == "grok" ? Strings(agent, "skills").Select(ReadSkill) : [], $"Permission intent: {intent}. {(provider == "grok" ? "Do" : "Enforce through native runtime configuration; do")} not expand your scope.",
+        .. provider == "grok" && id == "research-specialist" ? (string[])[GrokNoWeb] : [],
         "Read .engineering/constitution.md and the current feature context."]);
     return string.Join("\n", lines) + "\n";
 }
+
+// Grok Build loads no skill into a role, but fills in the folder of the plugin in its text.
+string ReadSkill(string skill) => $"Read {grokPlugin.Root}/skills/{skill}/SKILL.md and follow it.";
 
 void CheckRendered(SortedDictionary<string, byte[]> output, List<string> problems)
 {
@@ -501,38 +561,77 @@ byte[] Manifest(Dictionary<string, byte[]> source, SortedDictionary<string, byte
     return Encoding.UTF8.GetBytes(text);
 }
 
-// ---- The Claude Code plugin: dist/ rendered from the sources with the wording changes, then moved to the layout of a plugin. ----
+// ---- The plugins: dist/ rendered from the sources with the wording changes, then moved to the layout of a plugin. ----
 
-SortedDictionary<string, byte[]> CheckAndRenderPlugin(Dictionary<string, byte[]> source, List<string> problems)
+// The packages of all clients in foundation.json together, by their path in the repository.
+SortedDictionary<string, byte[]> CheckAndRenderPlugins(Dictionary<string, byte[]> source, List<string> problems, Action<SortedDictionary<string, byte[]>>? tamper = null)
 {
-    var output = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
+    var packages = new List<(string Client, SortedDictionary<string, byte[]> Files)>();
     if (problems.Count > 0)
-        return output;
+        return Together(packages, problems);
     try
     {
-        RenderPlugin(source, output, problems);
-        CheckPlugin(output, problems);
+        foreach (var client in Strings(Json(source, "foundation.json"), "clients"))
+        {
+            var output = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
+            pluginPackages[client].Render(source, output, problems);
+            tamper?.Invoke(output);
+            pluginPackages[client].Check(output, problems);
+            packages.Add((client, output));
+        }
     }
     catch (Exception ex) when (ex is InvalidDataException or JsonException or InvalidOperationException or FormatException)
     {
         problems.Add(ex.Message);
     }
-    return output;
+    return Together(packages, problems);
 }
 
-void RenderPlugin(Dictionary<string, byte[]> source, SortedDictionary<string, byte[]> output, List<string> problems)
+SortedDictionary<string, byte[]> Together(List<(string Client, SortedDictionary<string, byte[]> Files)> packages, List<string> problems)
+{
+    var plugins = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
+    foreach (var (client, files) in packages)
+        foreach (var (path, bytes) in files)
+            if (!plugins.TryAdd(path, bytes))
+                problems.Add($"{path}: rendered by the clients {packages.First(p => p.Files.ContainsKey(path)).Client} and {client}");
+    return plugins;
+}
+
+// The folder of an index. All of it is loaded, and --write cleans it.
+string IndexTree(string index) => index[..(index.LastIndexOf('/') + 1)];
+
+// About the map of packages and not about a source, so it runs before anything is read or written.
+void CheckPackages(IEnumerable<(string Client, string Index)> packages)
+{
+    var clients = new Dictionary<string, string>();
+    foreach (var (client, index) in packages)
+    {
+        // The same as for a rendered path: a folder in another spelling would pass the next check.
+        if (!safePath.IsMatch(index) || index.Split('/').Any(s => s is "" or "." or ".."))
+            throw new InvalidDataException($"scripts/build.cs: the index {index} of the client {client} is not a path inside the repository");
+        var tree = IndexTree(index);
+        // The folder "" of an index at the repository root is above every one of them.
+        if (folders.Concat(otherFolders).Any(f => (f + "/").StartsWith(tree, StringComparison.Ordinal) || tree.StartsWith(f + "/", StringComparison.Ordinal)))
+            throw new InvalidDataException($"scripts/build.cs: the index {index} of the client {client} must be in a folder without other files; --write would delete them");
+        if (!clients.TryAdd(index, client))
+            throw new InvalidDataException($"scripts/build.cs: the clients {clients[index]} and {client} have the same index {index}");
+    }
+}
+
+void RenderPlugin(PluginClient client, Dictionary<string, byte[]> source, SortedDictionary<string, byte[]> output, List<string> problems)
 {
     var foundation = Json(source, "foundation.json");
     var version = Text(foundation, "version");
     var marketplace = $"{PluginName}-{version.Replace('.', '-')}";
     // Text that is only right for copied files. Each change has to find its text exactly once, so a changed source cannot leave a wrong one behind.
     var changed = new Dictionary<string, byte[]>(source);
-    foreach (var change in Json(source, PluginSource + "changes.json").AsArray().Select(c => c!))
+    // First what every package changes, then what is only right in this harness, which finds the text as the first one left it.
+    foreach (var (list, change) in new[] { "changes.json", client.Changes }.OfType<string>().SelectMany(l => Json(source, PluginSource + l).AsArray().Select(c => (l, c!))))
     {
         var file = Text(change, "file");
         var parts = Utf8(changed, file).Split(Text(change, "old"));
         if (parts.Length != 2)
-            problems.Add($"{PluginSource}changes.json: {file} has this text {parts.Length - 1} times, not once: {Text(change, "old")}");
+            problems.Add($"{PluginSource}{list}: {file} has this text {parts.Length - 1} times, not once: {Text(change, "old")}");
         else
             changed[file] = Encoding.UTF8.GetBytes(parts[0] + Text(change, "text") + parts[1]);
     }
@@ -544,64 +643,175 @@ void RenderPlugin(Dictionary<string, byte[]> source, SortedDictionary<string, by
         delivered.Add(".engineering/" + path, changed[path]);
     foreach (var name in (string[])["BOOTSTRAP.md", "REFRESH.md"])
         delivered.Add(".engineering/" + name, Bytes(changed, PluginSource + name));
-    delivered.Add(".claude/skills/gm-bootstrap/SKILL.md", Bytes(changed, PluginSource + "gm-bootstrap.md"));
+    delivered.Add(".claude/skills/gm-bootstrap/SKILL.md", Bytes(changed, PluginSource + client.Bootstrap));
+    foreach (var name in client.Without.Where(n => !delivered.Remove(n)))
+        problems.Add($"{name}: left out of the plugin for {client.Harness}, but nothing puts it there");
+    foreach (var id in Strings(foundation, "agents"))
+        delivered[$".claude/agents/gm-{id}.md"] = Encoding.UTF8.GetBytes(Agent(Json(changed, $"base/agents/{id}.json"), client.Name));
 
+    var entrypoints = Entrypoints(foundation);
     foreach (var (path, bytes) in delivered.Where(f => !f.Key.StartsWith(".cursor/", StringComparison.Ordinal)))
     {
-        // Claude Code replaces the variable in skills and agents only. The other documents say <foundation>, which the entrypoints explain.
+        // A harness replaces the variable in skills and agents only, Grok Build not even in a skill that the model opens by itself. The entrypoints and the roles name the folder with it; the capability skills and the documents say <foundation>, which the entrypoints explain.
         var component = path.StartsWith(".claude/", StringComparison.Ordinal);
-        var target = PluginTree + (component ? path[".claude/".Length..] : "foundation/" + path[".engineering/".Length..]);
+        var target = client.Tree + (component ? path[".claude/".Length..] : "foundation/" + path[".engineering/".Length..]);
         if (path.StartsWith(".engineering/catalogue/upstream/", StringComparison.Ordinal))
         {
             output.Add(target, bytes);
             continue;
         }
-        var folder = component ? "${CLAUDE_PLUGIN_ROOT}/foundation" : "<foundation>";
+        var namesFolder = path.StartsWith(".claude/agents/", StringComparison.Ordinal) || component && entrypoints.Contains(path[".claude/".Length..]);
+        var folder = namesFolder ? client.Foundation : "<foundation>";
         var text = Regex.Replace(strictUtf8.GetString(bytes), @"\.engineering/(?=[A-Za-z])(?!(profile|workspace-assessment|manifest)\.json)", _ => folder + "/");
         text = Regex.Replace(text, @"\b([Ii]n|under) \.engineering\b(?!/)", m => $"{m.Groups[1].Value} {folder}")
-            .Replace("{{plugin}}", PluginName, StringComparison.Ordinal).Replace("{{marketplace}}", marketplace, StringComparison.Ordinal);
+            .Replace("{{plugin}}", PluginName, StringComparison.Ordinal).Replace("{{marketplace}}", marketplace, StringComparison.Ordinal).Replace(ChangesNothingPlace, ChangesNothing, StringComparison.Ordinal)
+            .Replace(FoundationPlace, client.Foundation, StringComparison.Ordinal);
         // The full name, so that a skill of the same name in the workspace is never the one that is loaded.
         if (path.StartsWith(".claude/agents/", StringComparison.Ordinal))
+        {
             text = Regex.Replace(text, "(?m)^  - (gm-[a-z0-9-]+)$", $"  - {PluginName}:$1");
+            // A role can be started with only the text of its task, and its skills say <foundation>.
+            text += "The folder of that constitution.md is `<foundation>` for every skill and document you read.\n";
+            var id = path[".claude/agents/gm-".Length..^".md".Length];
+            var intent = Text(Json(changed, $"base/agents/{id}.json"), "permissionIntent");
+            if (intent == "test-execution")
+                text += client.TestExecution;
+            if (unchangingIntents.Contains(intent))
+                text += ChangesNothing + client.Enforced + " A workflow that starts it reads the state of the repositories before and after it, and stops when one has changed.\n";
+        }
         output.Add(target, Encoding.UTF8.GetBytes(text));
     }
 
     var author = $"{{ \"name\": {Quote(Text(Member(foundation, "author"), "name"))} }}";
     const string description = "Specification-driven, multi-repository engineering for GrayMoon workspaces: skills, roles and workflows.";
-    output.Add(PluginTree + ".claude-plugin/plugin.json", Encoding.UTF8.GetBytes($"{{\n  \"name\": \"{PluginName}\",\n  \"version\": {Quote(version)},\n  \"description\": {Quote(description)},\n"
+    output.Add(client.Tree + client.Manifest, Encoding.UTF8.GetBytes($"{{\n  \"name\": \"{PluginName}\",\n  \"version\": {Quote(version)},\n  \"description\": {Quote(description)},\n"
         + $"  \"author\": {author},\n  \"repository\": \"https://github.com/Jandini/GrayMoon.Engineering\"\n}}\n"));
-    output.Add(Marketplace, Encoding.UTF8.GetBytes($"{{\n  \"name\": \"{marketplace}\",\n  \"description\": \"GrayMoon.Engineering {version}\",\n  \"owner\": {author},\n  \"plugins\": [\n"
-        + $"    {{ \"name\": \"{PluginName}\", \"source\": \"./{PluginTree.TrimEnd('/')}\", \"description\": {Quote(description)} }}\n  ]\n}}\n"));
+    output.Add(client.Index, Encoding.UTF8.GetBytes($"{{\n  \"name\": \"{marketplace}\",\n  \"description\": \"GrayMoon.Engineering {version}\",\n  \"owner\": {author},\n  \"plugins\": [\n"
+        + $"    {{ \"name\": \"{PluginName}\", \"source\": \"./{client.Tree.TrimEnd('/')}\", \"description\": {Quote(description)} }}\n  ]\n}}\n"));
 }
 
-void CheckPlugin(SortedDictionary<string, byte[]> output, List<string> problems)
+// The skills a person starts: the workflows and the bootstrap. Every other skill is a capability skill.
+HashSet<string> Entrypoints(JsonNode foundation) => [.. Strings(foundation, "workflows").Append("bootstrap").Select(id => $"skills/gm-{id}/SKILL.md")];
+
+void CheckPlugin(PluginClient client, SortedDictionary<string, byte[]> output, List<string> problems)
 {
-    foreach (var (path, bytes) in output.Where(f => !f.Key.StartsWith(PluginTree + "foundation/catalogue/upstream/", StringComparison.Ordinal)))
+    var foundation = JsonNode.Parse(output[client.Tree + "foundation/foundation.json"])!;
+    var entrypoints = Entrypoints(foundation);
+    // The line it looks for is judged on its own: the rule below holds the role files to ChangesNothing.
+    var unchanged = new Regex("\n" + Regex.Escape(CheckUnchanged.Replace(WorkspaceRolesPlace, client.WorkspaceRoles, StringComparison.Ordinal)).Replace(Regex.Escape(ChangesNothingPlace), "([^`\n]*)", StringComparison.Ordinal) + "\n");
+    foreach (var path in Strings(foundation, "workflows").Select(id => $"{client.Tree}skills/gm-{id}/SKILL.md"))
+    {
+        var text = strictUtf8.GetString(output[path]);
+        if (unchanged.Match(text) is not { Success: true } check)
+            problems.Add($"{path}: does not have the exact text about the roles that must change nothing");
+        else if (check.Groups[1].Value != ChangesNothing)
+            problems.Add($"{path}: finds the roles that must change nothing by a line that no role file has: {check.Groups[1].Value}");
+        if (!text.Contains("\n" + CheckVersion.Replace(FoundationPlace, client.Foundation, StringComparison.Ordinal) + "\n", StringComparison.Ordinal))
+            problems.Add($"{path}: does not have the exact text about the version check");
+        if (!text.Contains($" models.{client.Name} in the profile ", StringComparison.Ordinal))
+            problems.Add($"{path}: does not take the model of a role from models.{client.Name}");
+    }
+    foreach (var id in Strings(foundation, "agents"))
+    {
+        var path = $"{client.Tree}agents/gm-{id}.md";
+        var said = strictUtf8.GetString(output[path]).Split('\n').Count(l => l.StartsWith(ChangesNothing, StringComparison.Ordinal));
+        if (unchangingIntents.Contains(Text(JsonNode.Parse(output[$"{client.Tree}foundation/agents/{id}.json"])!, "permissionIntent")))
+        {
+            if (said != 1)
+                problems.Add($"{path}: a role that must change nothing needs one line that starts with: {ChangesNothing}");
+        }
+        else if (said != 0)
+            problems.Add($"{path}: says that the role changes nothing, but its permissionIntent allows a change");
+    }
+    foreach (var (path, bytes) in output.Where(f => !f.Key.StartsWith(client.Tree + "foundation/catalogue/upstream/", StringComparison.Ordinal)))
     {
         var text = strictUtf8.GetString(bytes);
-        var component = path.StartsWith(PluginTree + "skills/", StringComparison.Ordinal) || path.StartsWith(PluginTree + "agents/", StringComparison.Ordinal);
-        if (!component && text.Contains("${CLAUDE_PLUGIN_ROOT}", StringComparison.Ordinal))
-            problems.Add($"{path}: has the plugin variable, which Claude Code replaces only in skills and agents");
-        foreach (var name in Regex.Matches(text, @"(?:<foundation>|\$\{CLAUDE_PLUGIN_ROOT\}/foundation)/([A-Za-z0-9_./-]+\.(?:json|md))\b").Select(m => m.Groups[1].Value).Distinct())
-            if (!output.ContainsKey(PluginTree + "foundation/" + name))
+        var component = path.StartsWith(client.Tree + "skills/", StringComparison.Ordinal) || path.StartsWith(client.Tree + "agents/", StringComparison.Ordinal);
+        if (!component && pluginVariable.IsMatch(text))
+            problems.Add($"{path}: has the plugin variable, which {client.Harness} replaces only in skills and agents");
+        // A capability skill is the same in every harness and gets the path from the entrypoint or the role that uses it, so an entrypoint has to say it.
+        if (path.StartsWith(client.Tree + "skills/", StringComparison.Ordinal))
+        {
+            var entrypoint = entrypoints.Contains(path[client.Tree.Length..]);
+            if (!entrypoint && pluginVariable.IsMatch(text))
+                problems.Add($"{path}: a capability skill must not name the folder of the plugin; it says <foundation>");
+            if (entrypoint && !Regex.IsMatch(text, @"(?m)^`<foundation>` in .* is " + Regex.Escape(client.Foundation) + @"\."))
+                problems.Add($"{path}: does not say where <foundation> is");
+        }
+        if (path != client.Tree + client.Manifest && text.Contains("plugin.json", StringComparison.Ordinal))
+            problems.Add($"{path}: names the manifest of the plugin, which is another file in each harness; the version is in foundation/foundation.json");
+        foreach (var name in Regex.Matches(text, "(?:<foundation>|" + Regex.Escape(client.Foundation) + @")/([A-Za-z0-9_./-]+\.(?:json|md))\b").Select(m => m.Groups[1].Value).Distinct())
+            if (!output.ContainsKey(client.Tree + "foundation/" + name))
                 problems.Add($"{path}: names {name}, which is not in the plugin");
         // Leftovers of the copied installation. The bootstrap looks for one, to refuse it.
-        if (path != PluginTree + "foundation/BOOTSTRAP.md" && Regex.Match(text, @"\.engineering/manifest\.json|managed files?\b|\.cursor/agents|\.claude/skills/gm-", RegexOptions.IgnoreCase) is { Success: true } left)
+        if (path != client.Tree + "foundation/BOOTSTRAP.md" && Regex.Match(text, @"\.engineering/manifest\.json|managed files?\b|\.cursor/agents|\.claude/skills/gm-", RegexOptions.IgnoreCase) is { Success: true } left)
             problems.Add($"{path}: speaks of copied files: {left.Value}");
         if (utility.IsMatch(text) || python.IsMatch(text) || text.AsSpan().IndexOfAny('\u2013', '\u2014') >= 0 || text.Contains('\r'))
             problems.Add($"{path}: names the retired utility or Python, or has a dash or carriage return that is not allowed");
     }
 }
 
+// What only a file for Grok Build can get wrong. Its rules are the results of the proof with version 2.0.25.
+void CheckGrok(SortedDictionary<string, byte[]> output, List<string> problems)
+{
+    var foundation = JsonNode.Parse(output[grokPlugin.Tree + "foundation/foundation.json"])!;
+    foreach (var path in Strings(foundation, "workflows").Select(id => $"{grokPlugin.Tree}skills/gm-{id}/SKILL.md"))
+    {
+        var text = strictUtf8.GetString(output[path]);
+        if (!text.Contains("\n" + GrokStops.Replace(FoundationPlace, grokPlugin.Foundation, StringComparison.Ordinal) + "\n", StringComparison.Ordinal))
+            problems.Add($"{path}: does not have the exact text about overrides and specialists");
+        if (!text.Contains("\n" + GrokStarts, StringComparison.Ordinal))
+            problems.Add($"{path}: does not start a role with the tool Task as the type {PluginName}:gm-<role>");
+    }
+    // The person starts from this template, because the bootstrap is not available. The check of the sources sees only the one it is made from.
+    const string template = "templates/profile.json";
+    var package = new Dictionary<string, byte[]>(Below(output, grokPlugin.Tree + "foundation/"));
+    var profile = Json(package, template);
+    var at = $"{grokPlugin.Tree}foundation/{template}";
+    Validate(package, "schemas/profile.schema.json", Json(package, "schemas/profile.schema.json"), profile, at, problems);
+    if (profile["providers"] is not JsonArray providers || !providers.Select(p => (string?)p).SequenceEqual([grokPlugin.Name]))
+        problems.Add($"{at}: providers must be exactly {grokPlugin.Name}");
+    if (profile["models"]?[grokPlugin.Name] is not JsonObject models || !models.Select(m => m.Key).ToHashSet().SetEquals(Strings(foundation, "agents")) || models.Any(m => (string?)m.Value?["model"] != "inherit"))
+        problems.Add($"{at}: models.{grokPlugin.Name} must have every role of the plugin on inherit");
+    foreach (var id in Strings(foundation, "agents"))
+    {
+        var path = $"{grokPlugin.Tree}agents/gm-{id}.md";
+        var agent = JsonNode.Parse(output[$"{grokPlugin.Tree}foundation/agents/{id}.json"])!;
+        var intent = Text(agent, "permissionIntent");
+        var lines = strictUtf8.GetString(output[path]).Split('\n');
+        var header = lines.Skip(1).TakeWhile(l => l != "---").ToList();
+        if (unchangingIntents.Contains(intent) && !header.Contains(GrokReadOnly))
+            problems.Add($"{path}: a role that must change nothing needs the line {GrokReadOnly}; nothing else keeps it from writing files in Grok Build");
+        // The entrypoints pass no model for inherit, so the file has to say it.
+        if (!header.Where(l => l.StartsWith("model:", StringComparison.Ordinal)).SequenceEqual(["model: inherit"]))
+            problems.Add($"{path}: needs model: inherit and no other model line");
+        if (lines.Any(l => l.Contains("Enforce through native runtime configuration", StringComparison.Ordinal)))
+            problems.Add($"{path}: says that the harness enforces the permission intent");
+        if (id == "research-specialist" && !lines.Contains(GrokNoWeb))
+            problems.Add($"{path}: does not say that it has no web tool");
+        foreach (var line in header.Where(l => Regex.IsMatch(l, "^(skills|readonly|disallowedTools|permissionMode):")))
+            problems.Add($"{path}: has a line that does nothing in Grok Build: {line}");
+        foreach (var skill in Strings(agent, "skills").Where(s => !lines.Contains(ReadSkill(s))))
+            problems.Add($"{path}: does not tell the role to read its skill {skill}; Grok Build loads none into a role");
+        // Said in the file of the role, because the harness enforces only a part of it or nothing.
+        if (unchangingIntents.Contains(intent) && !lines.Any(l => l.StartsWith(ChangesNothing + grokPlugin.Enforced, StringComparison.Ordinal))
+            || intent == "test-execution" && !lines.Contains(grokPlugin.TestExecution.TrimEnd('\n')))
+            problems.Add($"{path}: does not say what Grok Build does not enforce for this role");
+    }
+    foreach (var (path, bytes) in output.Where(f => !f.Key.StartsWith(grokPlugin.Tree + "foundation/catalogue/upstream/", StringComparison.Ordinal)))
+        if (claudeOnly.Match(strictUtf8.GetString(bytes)) is { Success: true } other)
+            problems.Add($"{path}: is only right in Claude Code: {other.Value}");
+}
+
 SortedDictionary<string, byte[]> Below(SortedDictionary<string, byte[]> files, string tree) =>
     new(files.Where(f => f.Key.StartsWith(tree, StringComparison.Ordinal)).ToDictionary(f => f.Key[tree.Length..], f => f.Value), StringComparer.Ordinal);
 
-void ComparePlugin(Dictionary<string, byte[]> source, SortedDictionary<string, byte[]> plugin, List<string> problems)
+void ComparePlugins(Dictionary<string, byte[]> source, SortedDictionary<string, byte[]> plugins, List<string> problems)
 {
-    foreach (var (path, bytes) in plugin)
+    foreach (var (path, bytes) in plugins)
         if (!source.TryGetValue(path, out var committed) || !committed.AsSpan().SequenceEqual(bytes))
             problems.Add($"{path} is missing or differs from what the sources render; run with --write");
-    foreach (var path in source.Keys.Where(k => (k.StartsWith("plugins/", StringComparison.Ordinal) || k == Marketplace) && !plugin.ContainsKey(k)))
+    foreach (var path in source.Keys.Where(k => (k.StartsWith("plugins/", StringComparison.Ordinal) || pluginPackages.Values.Any(p => k.StartsWith(IndexTree(p.Index), StringComparison.Ordinal))) && !plugins.ContainsKey(k)))
         problems.Add($"{path} is not rendered by the sources; run with --write");
 }
 
@@ -718,8 +928,10 @@ string? Bash()
 int Negative(Dictionary<string, byte[]> source)
 {
     var baseline = new List<string>();
-    CompareDist(source, CheckAndRender(source, baseline), baseline);
-    ComparePlugin(source, CheckAndRenderPlugin(source, baseline), baseline);
+    var dist = CheckAndRender(source, baseline);
+    var packages = CheckAndRenderPlugins(source, baseline);
+    CompareDist(source, dist, baseline);
+    ComparePlugins(source, packages, baseline);
     if (baseline.Count > 0)
         throw new InvalidDataException("the unchanged tree already fails: " + baseline[0]);
 
@@ -731,6 +943,7 @@ int Negative(Dictionary<string, byte[]> source)
         var file = Text(item, "file");
         var changed = new Dictionary<string, byte[]>(source);
         Action<SortedDictionary<string, byte[]>>? tamper = null;
+        Action<SortedDictionary<string, byte[]>>? tamperPlugin = null;
         switch (Text(item, "change"))
         {
             case "add":
@@ -750,23 +963,27 @@ int Negative(Dictionary<string, byte[]> source)
                 break;
             case "replace-rendered":
                 // For a rule about the renderer itself, which no change to a source can break.
-                tamper = output =>
+                Action<SortedDictionary<string, byte[]>> edit = output =>
                 {
                     var before = strictUtf8.GetString(output[file]);
                     var after = before.Replace(Text(item, "old"), Text(item, "text"), StringComparison.Ordinal);
                     output[file] = after != before ? Encoding.UTF8.GetBytes(after) : throw new InvalidDataException($"{name}: {file} no longer contains the text to replace");
                 };
+                if (IsInDist(name, file, dist.Keys, packages.Keys))
+                    tamper = edit;
+                else
+                    tamperPlugin = output => { if (output.ContainsKey(file)) edit(output); };
                 break;
             default:
                 throw new InvalidDataException($"{name}: unknown change");
         }
         var problems = new List<string>();
         var rendered = CheckAndRender(changed, problems, tamper);
-        var plugin = CheckAndRenderPlugin(changed, problems);
+        var plugins = CheckAndRenderPlugins(changed, problems, tamperPlugin);
         if (problems.Count == 0)
         {
             CompareDist(changed, rendered, problems);
-            ComparePlugin(changed, plugin, problems);
+            ComparePlugins(changed, plugins, problems);
         }
         var expected = Text(item, "expect");
         var hit = problems.FirstOrDefault(p => p.Contains(expected, StringComparison.Ordinal));
@@ -795,7 +1012,7 @@ int Negative(Dictionary<string, byte[]> source)
         ShellCheck(new Dictionary<string, byte[]>(source) { ["UPDATE.md"] = Encoding.UTF8.GetBytes(text.Replace(m.Old, m.New, StringComparison.Ordinal)) }, CheckAndRender(source, []), found, m.Run);
         return (m.Name, Detected: found.Any(p => p.StartsWith("shell helpers", StringComparison.Ordinal)));
     }).ToList();
-    var disk = DiskCases().Concat(shell).ToList();
+    var disk = PackageCases().Concat(DiskCases()).Concat(shell).ToList();
     foreach (var (name, detected) in disk)
     {
         failed += detected ? 0 : 1;
@@ -805,15 +1022,38 @@ int Negative(Dictionary<string, byte[]> source)
     return failed == 0 ? 0 : 1;
 }
 
+// Where the file of a replace-rendered case is: in dist/, or by its path in the repository in a package.
+static bool IsInDist(string name, string file, ICollection<string> dist, ICollection<string> packages) =>
+    dist.Contains(file) || (packages.Contains(file) ? false : throw new InvalidDataException($"{name}: nothing renders {file}"));
+
+static bool Refused(Action action, string expected)
+{
+    try { action(); }
+    catch (InvalidDataException ex) { return ex.Message.Contains(expected, StringComparison.Ordinal); }
+    return false;
+}
+
+// The map of packages is code, which no change to a source can break, so its rules get a wrong map here.
+List<(string Name, bool Detected)> PackageCases()
+{
+    var twice = new List<string>();
+    Together([("one", new() { ["plugins/x.md"] = [1] }), ("two", new() { ["plugins/x.md"] = [1] })], twice);
+    return
+    [
+        ("an index is at the repository root", Refused(() => CheckPackages([("one", "marketplace.json")]), "the index marketplace.json of the client one must be in a folder without other files")),
+        ("an index is in a folder with sources", Refused(() => CheckPackages([("one", "docs/marketplace.json")]), "the index docs/marketplace.json of the client one must be in a folder without other files")),
+        ("an index is in a folder that is not loaded", Refused(() => CheckPackages([("one", ".github/marketplace.json")]), "the index .github/marketplace.json of the client one must be in a folder without other files")),
+        .. ((string[])["../x/marketplace.json", ".x/../docs/marketplace.json", "./docs/marketplace.json", "/x/marketplace.json", "C:/x/marketplace.json", @".x\marketplace.json"])
+            .Select(index => ($"an index has the path {index}", Refused(() => CheckPackages([("one", index)]), $"the index {index} of the client one is not a path inside the repository"))),
+        ("two clients have the same index", Refused(() => CheckPackages([("one", ".x/marketplace.json"), ("two", ".x/marketplace.json")]), "the clients one and two have the same index .x/marketplace.json")),
+        ("a negative case changes a file that nothing renders", Refused(() => IsInDist("x", "plugins/x.md", ["a"], ["plugins/y.md"]), "x: nothing renders plugins/x.md")),
+        ("two clients render the same path", twice is ["plugins/x.md: rendered by the clients one and two"]),
+    ];
+}
+
 // What only a real folder can show. The folder is new and in the temporary directory.
 List<(string Name, bool Detected)> DiskCases()
 {
-    static bool Refused(Action action, string expected)
-    {
-        try { action(); }
-        catch (InvalidDataException ex) { return ex.Message.Contains(expected, StringComparison.Ordinal); }
-        return false;
-    }
     var temp = Directory.CreateTempSubdirectory("foundation-negative-").FullName;
     var link = Path.Combine(temp, "tree", "link");
     try
@@ -822,6 +1062,24 @@ List<(string Name, bool Detected)> DiskCases()
         var escaped = Refused(() => Write(temp, [], new SortedDictionary<string, byte[]> { ["../outside.txt"] = [1] }), "leads outside dist/") && !File.Exists(outside);
         File.WriteAllText(outside, "x");
         var deleted = Refused(() => Write(temp, new Dictionary<string, byte[]> { ["dist/../outside.txt"] = [1] }, []), "leads outside dist/") && File.Exists(outside);
+        // Two rendered files, one of them changed, a stale file beside each, and a source that --write has to leave alone.
+        var repository = Path.Combine(temp, "repository");
+        var index = pluginPackages["claude"].Index;
+        var stale = new[] { "plugins/other/x.md", IndexTree(index) + "x.md" };
+        foreach (var path in stale.Concat(["plugins/claude/x.md", "docs/x.md"]))
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(repository, path))!);
+            File.WriteAllBytes(Path.Combine(repository, path), [1]);
+        }
+        // Read and compared as a run does it, so that a file the run never sees is not one of the case.
+        var before = LoadFiles(repository);
+        SortedDictionary<string, byte[]> after = new() { ["plugins/claude/x.md"] = [2], [index] = [2] };
+        var seen = new List<string>();
+        ComparePlugins(before, after, seen);
+        WritePlugins(repository, before, after);
+        bool Holds(string path, byte value) => File.Exists(Path.Combine(repository, path)) && File.ReadAllBytes(Path.Combine(repository, path)) is [var only] && only == value;
+        var reported = stale.All(f => seen.Contains($"{f} is not rendered by the sources; run with --write"));
+        var cleaned = !stale.Any(f => File.Exists(Path.Combine(repository, f))) && Holds("plugins/claude/x.md", 2) && Holds(index, 2) && Holds("docs/x.md", 1);
         Directory.CreateDirectory(Path.Combine(temp, "tree"));
         Directory.CreateDirectory(Path.Combine(temp, "target"));
         // A junction needs no privilege on Windows; a symbolic link does.
@@ -832,7 +1090,7 @@ List<(string Name, bool Detected)> DiskCases()
         }
         else
             Directory.CreateSymbolicLink(link, Path.Combine(temp, "target"));
-        return [("a file would be written outside dist", escaped), ("a file would be deleted outside dist", deleted), ("a folder is a link", Refused(() => Files(new DirectoryInfo(Path.Combine(temp, "tree"))).Count(), "is a link"))];
+        return [("a file would be written outside dist", escaped), ("a file would be deleted outside dist", deleted), ("a stale file outside the packages is not reported", reported), ("a stale file outside the packages would stay after --write", cleaned), ("a folder is a link", Refused(() => Files(new DirectoryInfo(Path.Combine(temp, "tree"))).Count(), "is a link"))];
     }
     finally
     {
@@ -1008,11 +1266,17 @@ string FindRoot()
 
 Dictionary<string, byte[]> Load(string folder)
 {
-    var files = rootFiles.Select(f => Path.Combine(folder, f)).Where(File.Exists)
-        .Concat(folders.Select(f => Path.Combine(folder, f)).Where(Directory.Exists).SelectMany(f => Files(new DirectoryInfo(f))));
-    var source = files.ToDictionary(f => Path.GetRelativePath(folder, f).Replace('\\', '/'), File.ReadAllBytes, StringComparer.Ordinal);
+    var source = LoadFiles(folder);
     source[GitIndex] = Encoding.UTF8.GetBytes(Index(folder));
     return source;
+}
+
+Dictionary<string, byte[]> LoadFiles(string folder)
+{
+    // Two indexes can share a folder or be one below the other.
+    var files = rootFiles.Select(f => Path.Combine(folder, f)).Where(File.Exists)
+        .Concat(folders.Concat(pluginPackages.Values.Select(p => IndexTree(p.Index).TrimEnd('/'))).Select(f => Path.Combine(folder, f)).Where(Directory.Exists).SelectMany(f => Files(new DirectoryInfo(f)))).Distinct();
+    return files.ToDictionary(f => Path.GetRelativePath(folder, f).Replace('\\', '/'), File.ReadAllBytes, StringComparer.Ordinal);
 }
 
 // Refuses a symbolic link or junction instead of following it, so nothing outside the repository is read, written or deleted.
@@ -1048,6 +1312,13 @@ void Write(string folder, Dictionary<string, byte[]> source, SortedDictionary<st
     }
 }
 
+// All of plugins/ and the folder of each index, also of a client that is no longer rendered.
+void WritePlugins(string folder, Dictionary<string, byte[]> source, SortedDictionary<string, byte[]> plugins)
+{
+    foreach (var tree in pluginPackages.Values.Select(p => IndexTree(p.Index)).Prepend("plugins/"))
+        Write(folder, source, Below(plugins, tree), tree);
+}
+
 string Index(string folder)
 {
     using var git = Process.Start(new ProcessStartInfo("git", ["-C", folder, "ls-files", "--stage"]) { RedirectStandardOutput = true, UseShellExecute = false })!;
@@ -1075,3 +1346,10 @@ List<string> Strings(JsonNode node, string name) => [.. Member(node, name).AsArr
 string Quote(string text) => "\"" + JsonEncodedText.Encode(text, JavaScriptEncoder.UnsafeRelaxedJsonEscaping) + "\"";
 HashSet<string> Names(Dictionary<string, byte[]> source, string prefix, string suffix) =>
     [.. source.Keys.Where(k => k.StartsWith(prefix, StringComparison.Ordinal) && k.EndsWith(suffix, StringComparison.Ordinal)).Select(k => k[prefix.Length..^suffix.Length])];
+
+// What is different between the packages, apart from the header of a role file, which Agent knows. Changes and Bootstrap are files in providers/plugin/.
+// Without: delivered files this package leaves out. WorkspaceRoles: how the check around a role that must change nothing counts an override and a specialist. Enforced: what the harness keeps a role that must change nothing from, for its file. TestExecution: the same for the role that runs tests.
+record PluginClient(string Name, string Harness, string Tree, string Index, string Manifest, string Root, string? Changes, string Bootstrap, string[] Without, string WorkspaceRoles, string Enforced, string TestExecution)
+{
+    public string Foundation => Root + "/foundation";
+}

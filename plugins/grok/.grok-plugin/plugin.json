@@ -1,0 +1,7 @@
+{
+  "name": "gm-engineer",
+  "version": "0.4.0",
+  "description": "Specification-driven, multi-repository engineering for GrayMoon workspaces: skills, roles and workflows.",
+  "author": { "name": "Matt Janda" },
+  "repository": "https://github.com/Jandini/GrayMoon.Engineering"
+}

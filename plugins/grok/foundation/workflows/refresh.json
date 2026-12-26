@@ -1,0 +1,117 @@
+{
+  "id": "refresh",
+  "description": "Refresh knowledge and engineering configuration",
+  "kind": "agent-guided",
+  "steps": [
+    {
+      "id": "discover-changes",
+      "role": "explorer",
+      "skill": "gm-workspace-discovery",
+      "requiresHuman": false
+    },
+    {
+      "id": "sync-prepare",
+      "role": "integrator",
+      "skill": "gm-graymoon-operations",
+      "requiresHuman": false
+    },
+    {
+      "id": "graph-impact",
+      "role": "technical-reviewer",
+      "skill": "gm-impact",
+      "requiresHuman": false
+    },
+    {
+      "id": "source-verification",
+      "role": "architect",
+      "skill": "gm-architecture",
+      "requiresHuman": false
+    },
+    {
+      "id": "propose",
+      "role": "documentation-steward",
+      "skill": "gm-knowledge-refresh",
+      "requiresHuman": false
+    },
+    {
+      "id": "approve",
+      "role": "lead",
+      "skill": "gm-requirements",
+      "requiresHuman": true
+    },
+    {
+      "id": "authorize-operations",
+      "role": "lead",
+      "skill": "gm-graymoon-operations",
+      "authority": "graymoon"
+    },
+    {
+      "id": "apply",
+      "role": "documentation-steward",
+      "skill": "gm-documentation",
+      "requiresHuman": false
+    },
+    {
+      "id": "commit",
+      "role": "integrator",
+      "skill": "gm-graymoon-operations",
+      "requiresHuman": false
+    },
+    {
+      "id": "scope-hashes",
+      "role": "test-engineer",
+      "skill": "gm-verification",
+      "requiresHuman": false
+    },
+    {
+      "id": "validate",
+      "role": "delivery-reviewer",
+      "skill": "gm-clean-delivery",
+      "requiresHuman": false
+    },
+    {
+      "id": "publish-and-revalidate",
+      "role": "integrator",
+      "skill": "gm-graymoon-operations",
+      "requiresHuman": false
+    },
+    {
+      "id": "ready-for-integration",
+      "role": "delivery-reviewer",
+      "skill": "gm-clean-delivery",
+      "requiresHuman": false
+    },
+    {
+      "id": "integrate",
+      "role": "integrator",
+      "skill": "gm-graymoon-operations",
+      "authority": "graymoon"
+    },
+    {
+      "id": "verify-receipts",
+      "role": "delivery-reviewer",
+      "skill": "gm-clean-delivery",
+      "requiresHuman": false
+    }
+  ],
+  "rules": [
+    "Use the approved constitution, actual feature context and scoped permissions",
+    "Entry point and mode are not authorization. A person approves the specification; commit and push need an approved work authorization or, without that capability, the person's explicit request; GrayMoon decides about every merge. See docs/git-autonomy.md.",
+    "Follow step skill and role; do not invent completion evidence",
+    "Park blocked dependent work; keep the handoff note current; continue unrelated approved work",
+    "Commit, push, pull requests and merges go through gm_ tools only; when no gm_ tool can do it, stop and say so. Destructive cleanup is separately authorized.",
+    "The gates run against committed revisions: every change is committed in the Feature before scope-hashes.",
+    "Work in a Feature; no work item is needed. The roles read the release of the plugin that is installed for the person (docs/work-items.md, Start). sync-prepare fetches. The Feature is created there, or at the latest before apply when the reading steps ran on the main checkouts. Nothing is written in the main checkouts. When the heads after sync-prepare are not the ones discover-changes compared, the comparison of the revisions is repeated before graph-impact.",
+    "When no recorded revision moved and nothing in the workspace files is stale, report that with what was checked and the model comparison and stop after the reading steps: no Feature, no commit.",
+    "propose checks every section of the profile and the assessment, as gm-knowledge-refresh says, prepares the changed files in full and includes the model comparison. For a client without a command that lists its models the lead asks the person at approve; a client nobody answered for is reported as not compared.",
+    "The question of approve names a work authorization that is already open for the Feature; it is used and no new request is sent. After approve the lead writes the approved proposal to .graymoon/refresh/proposal.md. docs/work-items.md, Without a work item, says what the question shows, what the proposal holds and what receipts.txt is for. apply copies the approved files unchanged.",
+    "scope-hashes: the test engineer writes changed-files.txt and changes.patch to .graymoon/refresh/, from the base revisions in proposal.md, as docs/work-items.md says for a workflow without a work item. There is no scope-hashes.txt.",
+    "validate: the delivery reviewer compares the patch and the changed files with proposal.md, file by file and hash by hash, checks new statements against the files, and checks profile.json and workspace-assessment.json against their schemas by reading. The report says that no validator ran, and names each repository that is behind its base branch, with the count.",
+    "The verdict of validate is pass, pass with findings, or fail. It is fail for a change outside the proposal, a schema violation, changed protected content (such as foundation.version in the profile), or a new statement that is false; one that no source or receipt supports counts as false unless it is reworded to what the source shows. After a fail the lead corrects the prepared files, the person approves the new hashes, the lead writes proposal.md again as docs/work-items.md says for a correction, and commit, scope-hashes and validate run again. Imprecise wording, and wrong text that this refresh did not write, are findings and no fail: the report lists them, and the person decides whether they are corrected now, in the same way, or in the next refresh.",
+    "The delivery reviewer returns the report of validate to the lead. The lead writes in handoff.md the verdict, who validated and whether that was independent of the author. When the lead's own session did the check, the note says that it was not independent.",
+    "publish-and-revalidate is the push, the pull request and CI, with a work authorization that names push or on the person's explicit request. Without either, stop after validate and tell the person that the result is committed in the Feature and not delivered.",
+    "When publish-and-revalidate creates a commit (a dependency version), or an update from upstream does, scope-hashes and validate run again before readiness. ready-for-integration checks CI for the published revisions and that the heads are the validated ones; it writes nothing.",
+    "verify-receipts writes nothing into a repository. Its result goes to the person.",
+    "A correction the person approved as new hashes keeps the work authorization (docs/git-autonomy.md). Release it when the person does not approve the correction and when the run ends, also when it ends after validate or is abandoned."
+  ]
+}

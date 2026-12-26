@@ -1,0 +1,56 @@
+{
+  "profileVersion": 3,
+  "foundation": {
+    "version": "0.4.0",
+    "revision": "0000000000000000000000000000000000000000"
+  },
+  "repositories": [],
+  "providers": [
+    "grok"
+  ],
+  "optionalSkills": [],
+  "tracker": {
+    "provider": "local"
+  },
+  "domains": [],
+  "customSkills": [],
+  "specializations": [],
+  "agentOverrides": [],
+  "models": {
+    "grok": {
+      "lead": { "model": "inherit" },
+      "explorer": { "model": "inherit" },
+      "architect": { "model": "inherit" },
+      "planner": { "model": "inherit" },
+      "developer": { "model": "inherit" },
+      "spec-reviewer": { "model": "inherit" },
+      "technical-reviewer": { "model": "inherit" },
+      "test-engineer": { "model": "inherit" },
+      "documentation-steward": { "model": "inherit" },
+      "delivery-reviewer": { "model": "inherit" },
+      "integrator": { "model": "inherit" },
+      "evaluator": { "model": "inherit" },
+      "context-manager": { "model": "inherit" },
+      "research-specialist": { "model": "inherit" }
+    }
+  },
+  "modelExclusions": [],
+  "modelCheck": {},
+  "workflowExtensions": [],
+  "instructionMigration": [],
+  "analysis": {
+    "status": "draft",
+    "coverage": [],
+    "gaps": [],
+    "graph": "unverified",
+    "documentationAudit": "pending",
+    "instructionAudit": "pending"
+  },
+  "autonomyPolicy": {
+    "mode": "interactive",
+    "rationale": "Default until the workspace has reviewed its Git rules and evaluated a supervised trial",
+    "migrationStatus": "pending",
+    "migrationEvidence": [],
+    "runtimeEvidence": []
+  }
+}

@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Workspace assessment",
+  "type": "object",
+  "required": [
+    "status",
+    "revisions",
+    "areas",
+    "findings",
+    "gitPolicy"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "draft",
+        "reviewed"
+      ]
+    },
+    "revisions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{40}(?:[0-9a-f]{24})?$"
+      }
+    },
+    "areas": {
+      "type": "object",
+      "required": [
+        "architecture",
+        "instructions",
+        "documentation",
+        "build-ci",
+        "dependencies",
+        "testing",
+        "ai-readiness",
+        "parallel-delivery",
+        "governance",
+        "git-autonomy"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "architecture": {
+          "$ref": "#/$defs/area"
+        },
+        "instructions": {
+          "$ref": "#/$defs/area"
+        },
+        "documentation": {
+          "$ref": "#/$defs/area"
+        },
+        "build-ci": {
+          "$ref": "#/$defs/area"
+        },
+        "dependencies": {
+          "$ref": "#/$defs/area"
+        },
+        "testing": {
+          "$ref": "#/$defs/area"
+        },
+        "ai-readiness": {
+          "$ref": "#/$defs/area"
+        },
+        "parallel-delivery": {
+          "$ref": "#/$defs/area"
+        },
+        "governance": {
+          "$ref": "#/$defs/area"
+        },
+        "git-autonomy": {
+          "$ref": "#/$defs/area"
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "area",
+          "classification",
+          "repositories",
+          "evidence",
+          "benefit",
+          "effort",
+          "risk",
+          "priority",
+          "dependsOn",
+          "approach",
+          "disposition"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "area": {
+            "enum": [
+              "architecture",
+              "instructions",
+              "documentation",
+              "build-ci",
+              "dependencies",
+              "testing",
+              "ai-readiness",
+              "parallel-delivery",
+              "governance",
+              "git-autonomy"
+            ]
+          },
+          "classification": {
+            "enum": [
+              "confirmed",
+              "recommendation",
+              "hypothesis"
+            ]
+          },
+          "repositories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "benefit": {
+            "type": "string"
+          },
+          "effort": {
+            "type": "string"
+          },
+          "risk": {
+            "type": "string"
+          },
+          "priority": {
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "investigate"
+            ]
+          },
+          "dependsOn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "approach": {
+            "type": "string"
+          },
+          "disposition": {
+            "enum": [
+              "propose",
+              "defer",
+              "retain",
+              "done"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "gitPolicy": {
+      "type": "object",
+      "required": [
+        "recommendedMode",
+        "rationale",
+        "legacyRules",
+        "capabilityGaps"
+      ],
+      "properties": {
+        "recommendedMode": {
+          "enum": [
+            "interactive",
+            "supervised-autonomous",
+            "autonomous-delivery"
+          ]
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "legacyRules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source",
+              "action",
+              "reason"
+            ],
+            "properties": {
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "action": {
+                "enum": [
+                  "preserve",
+                  "migrate",
+                  "reconcile",
+                  "defer"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "destination": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "capabilityGaps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "area": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "evidence",
+        "strengths",
+        "limitations"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pending",
+            "assessed",
+            "limited"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "strengths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

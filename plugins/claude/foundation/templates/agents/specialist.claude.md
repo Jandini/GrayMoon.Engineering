@@ -4,7 +4,7 @@ description: "{{when to use it: activation, as in profile.json}}"
 model: {{the model of this specialist under models.claude in .engineering/profile.json}}
 tools: {{the tools line of agents/gm-{{base-role}}.md in the plugin, plus exact read-only MCP tool names; leave the line out when the base role has none}}
 skills:
-  - {{each skill of the base role, as graymoon-engineering:gm-<skill>}}
+  - {{each skill of the base role, as gm-engineer:gm-<skill>}}
   - {{additional skill}}
 ---
 
