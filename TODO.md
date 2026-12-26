@@ -20,7 +20,7 @@ The harnesses:
 | Harness | State |
 |---|---|
 | Claude Code | Preview package, installed and used |
-| Grok Build (the CLI that replaced Cursor Agent) | Nothing built. Facts read from its user guide |
+| Grok Build (the CLI that replaced Cursor Agent) | Preview package without bootstrap, in `plugins/grok/`. Its parts were proven with a test plugin; not yet installed from GitHub |
 | Codex | Nothing built. Facts read from its source, its documentation and the installed CLI |
 | Cursor (the editor) | Nothing built, nothing verified. Whether it is a target at all is open |
 
@@ -54,7 +54,7 @@ Read, not run (2026-12-26). The sources and the details are in the GrayMoon work
 
 - **One repository serves every harness.** Each harness reads its own index at the repository root and takes a plugin from a folder below it: `.claude-plugin/marketplace.json`, `.grok-plugin/marketplace.json`, and `.agents/plugins/marketplace.json` for Codex. No harness needs its manifest at the repository root. An earlier note here said Codex does; that was wrong.
 - **Every harness can be pinned to a tag or a commit.**
-- **Grok Build** takes skills and roles from a plugin. It reads a role's `tools:` with its own tool names, so a Claude tool list does not carry over. It documents the plugin root variable for skills only. It installs for the user, not for a project.
+- **Grok Build** takes skills and roles from a plugin. It reads a role's `tools:`, also with the Claude tool names (run on 2026-12-26). It fills in the plugin root variable in skills started as a command and in the text of a role (run). It installs for the user, not for a project.
 - **Codex** takes skills from a plugin and no roles. Roles are TOML files in `.codex/agents/` or `~/.codex/agents/`, and a role cannot be made read-only in its own file. There is no plugin root variable in skill text. It also reads the Claude index, so it may offer the Claude package as its own.
 
 ## Open
@@ -69,7 +69,7 @@ Decisions for the maintainer:
 
 Work, in order:
 
-1. [ ] Proof in Grok Build and in Codex, before any package is written: install at a tag, skills and roles found, one role started on a named model, one foundation document read, a read-only role that cannot write and still has its MCP tools.
+1. [ ] Proof in Grok Build and in Codex, before any package is written (done on 2026-12-26, except installing into Grok Build from GitHub): install at a tag, skills and roles found, one role started on a named model, one foundation document read, a read-only role that cannot write and still has its MCP tools.
 2. [ ] Rename the package to `gm-engineer` and render the packages the decision above chose, each rule of the build with its negative case.
 3. [ ] The bootstrap for each harness: what it writes, and where.
 4. [ ] Adopting a newer release: a procedure for the plugin in place of UPDATE.md. The rename makes it necessary for the trial workspace.

@@ -9,6 +9,6 @@ Performs only authorized GrayMoon operational lifecycle; records receipts; respe
 Assigned skills: gm-graymoon-operations, gm-execution-recovery
 Read ${GROK_PLUGIN_ROOT}/skills/gm-graymoon-operations/SKILL.md and follow it.
 Read ${GROK_PLUGIN_ROOT}/skills/gm-execution-recovery/SKILL.md and follow it.
-Permission intent: scoped. Enforce through native runtime configuration; do not expand your scope.
+Permission intent: scoped. Do not expand your scope.
 Read ${GROK_PLUGIN_ROOT}/foundation/constitution.md and the current feature context.
 The folder of that constitution.md is `<foundation>` for every skill and document you read.

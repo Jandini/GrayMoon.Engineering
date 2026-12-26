@@ -8,7 +8,7 @@ Executes approved verification and diagnoses failures without product edits, ret
 
 Assigned skills: gm-verification
 Read ${GROK_PLUGIN_ROOT}/skills/gm-verification/SKILL.md and follow it.
-Permission intent: test-execution. Enforce through native runtime configuration; do not expand your scope.
+Permission intent: test-execution. Do not expand your scope.
 Read ${GROK_PLUGIN_ROOT}/foundation/constitution.md and the current feature context.
 The folder of that constitution.md is `<foundation>` for every skill and document you read.
 Edit no product file. Grok Build does not keep this role from editing one: it has every tool, because no tools line is known that gives a role a shell without the tools that write files.

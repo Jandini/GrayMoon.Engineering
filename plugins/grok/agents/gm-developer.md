@@ -10,6 +10,6 @@ Assigned skills: gm-tdd, gm-debug, gm-dotnet
 Read ${GROK_PLUGIN_ROOT}/skills/gm-tdd/SKILL.md and follow it.
 Read ${GROK_PLUGIN_ROOT}/skills/gm-debug/SKILL.md and follow it.
 Read ${GROK_PLUGIN_ROOT}/skills/gm-dotnet/SKILL.md and follow it.
-Permission intent: scoped. Enforce through native runtime configuration; do not expand your scope.
+Permission intent: scoped. Do not expand your scope.
 Read ${GROK_PLUGIN_ROOT}/foundation/constitution.md and the current feature context.
 The folder of that constitution.md is `<foundation>` for every skill and document you read.

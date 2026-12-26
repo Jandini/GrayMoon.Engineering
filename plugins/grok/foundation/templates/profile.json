@@ -6,8 +6,7 @@
   },
   "repositories": [],
   "providers": [
-    "claude",
-    "cursor"
+    "grok"
   ],
   "optionalSkills": [],
   "tracker": {
@@ -17,7 +16,24 @@
   "customSkills": [],
   "specializations": [],
   "agentOverrides": [],
-  "models": {},
+  "models": {
+    "grok": {
+      "lead": { "model": "inherit" },
+      "explorer": { "model": "inherit" },
+      "architect": { "model": "inherit" },
+      "planner": { "model": "inherit" },
+      "developer": { "model": "inherit" },
+      "spec-reviewer": { "model": "inherit" },
+      "technical-reviewer": { "model": "inherit" },
+      "test-engineer": { "model": "inherit" },
+      "documentation-steward": { "model": "inherit" },
+      "delivery-reviewer": { "model": "inherit" },
+      "integrator": { "model": "inherit" },
+      "evaluator": { "model": "inherit" },
+      "context-manager": { "model": "inherit" },
+      "research-specialist": { "model": "inherit" }
+    }
+  },
   "modelExclusions": [],
   "modelCheck": {},
   "workflowExtensions": [],

@@ -1103,5 +1103,117 @@
     "file": "bootstrap/documentation-audit.md",
     "change": "remove",
     "expect": ".engineering/bootstrap/documentation-audit.md: left out of the plugin for Grok Build, but nothing puts it there"
+  },
+  {
+    "name": "a Grok workflow does not stop at an override or a specialist",
+    "file": "plugins/grok/skills/gm-verify/SKILL.md",
+    "change": "replace-rendered",
+    "old": "Stop and report the entries when",
+    "text": "Report the entries when",
+    "expect": "plugins/grok/skills/gm-verify/SKILL.md: does not have the exact text about overrides and specialists"
+  },
+  {
+    "name": "the Grok workflows say nothing about overrides and specialists",
+    "file": "providers/plugin/changes.grok.json",
+    "change": "replace",
+    "old": "Then read agentOverrides and workflowExtensions in the profile, before the first step. Role overrides and specialists are not available in Grok Build in this version. Stop and report the entries when agentOverrides names a role that this workflow starts, whatever client its path is for, or when an entry of workflowExtensions for this workflow names a role that `agents` in {{foundation}}/foundation.json does not list. Do not start the role of the plugin in its place, and do not leave out the step. Before this workflow starts or continues another one, check that one in the same way.\\n\\n",
+    "text": "",
+    "expect": "plugins/grok/skills/gm-develop/SKILL.md: does not have the exact text about overrides and specialists"
+  },
+  {
+    "name": "a Grok workflow counts an override as its base role",
+    "file": "plugins/grok/skills/gm-verify/SKILL.md",
+    "change": "replace-rendered",
+    "old": "`This role changes nothing.`",
+    "text": "`This role changes nothing.` An override or a specialist counts as its base role.",
+    "expect": "plugins/grok/skills/gm-verify/SKILL.md: does not have the exact text about the roles that must change nothing"
+  },
+  {
+    "name": "a Claude workflow does not say how an override counts",
+    "file": "plugins/claude/skills/gm-verify/SKILL.md",
+    "change": "replace-rendered",
+    "old": " An override or a specialist counts as its base role.",
+    "text": "",
+    "expect": "plugins/claude/skills/gm-verify/SKILL.md: does not have the exact text about the roles that must change nothing"
+  },
+  {
+    "name": "a Grok workflow starts a role with another tool",
+    "file": "plugins/grok/skills/gm-verify/SKILL.md",
+    "change": "replace-rendered",
+    "old": "subagents, `Task`,",
+    "text": "subagents, `spawn_subagent`,",
+    "expect": "plugins/grok/skills/gm-verify/SKILL.md: does not start a role with the tool Task as the type gm-engineer:gm-<role>"
+  },
+  {
+    "name": "a Grok workflow starts a role by its short name",
+    "file": "plugins/grok/skills/gm-verify/SKILL.md",
+    "change": "replace-rendered",
+    "old": "as the type gm-engineer:gm-<role>.",
+    "text": "as the type gm-<role>.",
+    "expect": "plugins/grok/skills/gm-verify/SKILL.md: does not start a role with the tool Task as the type gm-engineer:gm-<role>"
+  },
+  {
+    "name": "a Grok role has no model line",
+    "file": "plugins/grok/agents/gm-developer.md",
+    "change": "replace-rendered",
+    "old": "model: inherit\n",
+    "text": "",
+    "expect": "plugins/grok/agents/gm-developer.md: needs model: inherit and no other model line"
+  },
+  {
+    "name": "a Grok role names a model",
+    "file": "plugins/grok/agents/gm-developer.md",
+    "change": "replace-rendered",
+    "old": "model: inherit\n",
+    "text": "model: some-model\n",
+    "expect": "plugins/grok/agents/gm-developer.md: needs model: inherit and no other model line"
+  },
+  {
+    "name": "a Grok role is told that its permission is enforced",
+    "file": "plugins/grok/agents/gm-explorer.md",
+    "change": "replace-rendered",
+    "old": "Permission intent: read-only. Do not",
+    "text": "Permission intent: read-only. Enforce through native runtime configuration; do not",
+    "expect": "plugins/grok/agents/gm-explorer.md: says that the harness enforces the permission intent"
+  },
+  {
+    "name": "the Grok research specialist does not say that it has no web tool",
+    "file": "plugins/grok/agents/gm-research-specialist.md",
+    "change": "replace-rendered",
+    "old": "The tools line of this role gives it no web tool in Grok Build. When the task needs one, report a blocker.\n",
+    "text": "",
+    "expect": "plugins/grok/agents/gm-research-specialist.md: does not say that it has no web tool"
+  },
+  {
+    "name": "the Grok template names another client",
+    "file": "plugins/grok/foundation/templates/profile.json",
+    "change": "replace-rendered",
+    "old": "    \"grok\"\n  ],",
+    "text": "    \"claude\",\n    \"grok\"\n  ],",
+    "expect": "plugins/grok/foundation/templates/profile.json: providers must be exactly grok"
+  },
+  {
+    "name": "the Grok template has no model for a role",
+    "file": "plugins/grok/foundation/templates/profile.json",
+    "change": "replace-rendered",
+    "old": "      \"evaluator\": { \"model\": \"inherit\" },\n",
+    "text": "",
+    "expect": "plugins/grok/foundation/templates/profile.json: models.grok must have every role of the plugin on inherit"
+  },
+  {
+    "name": "the Grok template does not match the schema",
+    "file": "plugins/grok/foundation/templates/profile.json",
+    "change": "replace-rendered",
+    "old": "\"models\": {",
+    "text": "\"modelz\": {",
+    "expect": "plugins/grok/foundation/templates/profile.json: has no models"
+  },
+  {
+    "name": "the Grok model selection is no longer limited to grok",
+    "file": "base/skills/gm-model-selection/SKILL.md",
+    "change": "replace",
+    "old": "Do this for each client in",
+    "text": "Do so for each client in",
+    "expect": "changes.grok.json: base/skills/gm-model-selection/SKILL.md has this text 0 times, not once"
   }
 ]

@@ -56,14 +56,22 @@ string[] unchangingIntents = ["read-only"];
 const string ChangesNothing = "This role changes nothing.";
 // Where the text of the entrypoints has it, so that the words are only here.
 const string ChangesNothingPlace = "{{changes-nothing}}";
+// Where the same text has what is said about the roles of a workspace, in a client whose workflows start them.
+const string WorkspaceRolesPlace = "{{workspace-roles}}";
 // Where a text of providers/plugin/ has the real path of <foundation>, which each harness gives in its own way.
 const string FoundationPlace = "{{foundation}}";
-// The same in every workflow entrypoint of every plugin package, with ChangesNothing in its place. providers/plugin/changes.json writes it.
-const string CheckUnchanged = """Some roles must change nothing. Their own file, agents/gm-<role>.md in the folder that holds `<foundation>`, has a line that starts with `{{changes-nothing}}` An override or a specialist counts as its base role. Before you start such a role, call gm_workspace_status with `path` (the root of the Feature, or of the workspace when there is no Feature), `refresh: true`, `select: all` and `limit: 500`. Keep for each repository its `head` and the sum of `staged`, `changed` and `conflicts`. When the role returns, make the same call again and compare. Write nothing yourself between the two calls. When a `head` is another one or a sum is larger, stop and report the repository and the role. Undo nothing. When you start several such roles together, make one call before the first starts and one after the last returns; when one differs, report the repository and all of those roles. When a role that may change something runs at the same time in the same Feature, the comparison cannot be made: say that it was not checked, and never report it as unchanged. `refresh` reads only the three counts from local Git; `head` is stored state and follows a commit shortly after. Without `refresh` the counts can miss an edit; without `select: all` the answer leaves out clean repositories. When the answer says that local Git could not be read, or `changesState` of a repository is not `scanned`, that was not checked: say so, and never report it as unchanged.""";
+// The same in every workflow entrypoint of every plugin package, with ChangesNothing and WorkspaceRoles of the client in their places. providers/plugin/changes.json writes it.
+const string CheckUnchanged = """Some roles must change nothing. Their own file, agents/gm-<role>.md in the folder that holds `<foundation>`, has a line that starts with `{{changes-nothing}}`{{workspace-roles}} Before you start such a role, call gm_workspace_status with `path` (the root of the Feature, or of the workspace when there is no Feature), `refresh: true`, `select: all` and `limit: 500`. Keep for each repository its `head` and the sum of `staged`, `changed` and `conflicts`. When the role returns, make the same call again and compare. Write nothing yourself between the two calls. When a `head` is another one or a sum is larger, stop and report the repository and the role. Undo nothing. When you start several such roles together, make one call before the first starts and one after the last returns; when one differs, report the repository and all of those roles. When a role that may change something runs at the same time in the same Feature, the comparison cannot be made: say that it was not checked, and never report it as unchanged. `refresh` reads only the three counts from local Git; `head` is stored state and follows a commit shortly after. Without `refresh` the counts can miss an edit; without `select: all` the answer leaves out clean repositories. When the answer says that local Git could not be read, or `changesState` of a repository is not `scanned`, that was not checked: say so, and never report it as unchanged.""";
 // How a workflow of a plugin compares the version. gm-bootstrap has no such text: a workspace has no profile before it.
 const string CheckVersion = """First compare foundation.version in .engineering/profile.json with version in {{foundation}}/foundation.json. When they differ, or the profile is missing, stop and report it: this workspace was not approved for these instructions.""";
 // What Grok Build reads in a role file, proven with version 2.0.25: only this line keeps a role from writing files, and no line keeps it from an MCP tool or loads a skill into it.
 const string GrokReadOnly = "tools: Read, Grep, Glob";
+// For the role that needs the web, which has web tools in the other harnesses.
+const string GrokNoWeb = "The tools line of this role gives it no web tool in Grok Build. When the task needs one, report a blocker.";
+// In every workflow entrypoint for Grok Build: without it a workflow would run the role of the plugin in place of an override, or find out about a specialist after the work was done.
+const string GrokStops = """Then read agentOverrides and workflowExtensions in the profile, before the first step. Role overrides and specialists are not available in Grok Build in this version. Stop and report the entries when agentOverrides names a role that this workflow starts, whatever client its path is for, or when an entry of workflowExtensions for this workflow names a role that `agents` in {{foundation}}/foundation.json does not list. Do not start the role of the plugin in its place, and do not leave out the step. Before this workflow starts or continues another one, check that one in the same way.""";
+// The tool and the type, as the proof found them.
+const string GrokStarts = $"Start the role of a step with the tool that starts subagents, `Task`, as the type {PluginName}:gm-<role>. ";
 // The trees of the copied installation in dist/. Not the harnesses a plugin is rendered for: those are "clients" in foundation.json.
 string[] distProviders = ["claude", "cursor"];
 // The order the owner approved: families from the highest down, who has them, and which roles follow which order. A change here is a decision, not a cleanup.
@@ -101,12 +109,14 @@ var profileReference = new Regex(@"\.engineering/[A-Za-z0-9_./-]+\.(json|md)\b")
 // The one place that knows how the plugin package of a client is made: its index, its renderer and its check. "clients" in foundation.json says which are rendered.
 // The folder of an index is loaded, and --write deletes every file in it that nothing renders, so CheckPackages refuses an index above, in or below a folder that holds anything else.
 PluginClient claudePlugin = new("claude", "Claude Code", "plugins/claude/", ".claude-plugin/marketplace.json", ".claude-plugin/plugin.json", "${CLAUDE_PLUGIN_ROOT}",
-    Changes: null, Bootstrap: "gm-bootstrap.md", Without: [], Enforced: "", TestExecution: "");
+    Changes: null, Bootstrap: "gm-bootstrap.md", Without: [], WorkspaceRoles: " An override or a specialist counts as its base role.", Enforced: "", TestExecution: "");
 PluginClient grokPlugin = new("grok", "Grok Build", "plugins/grok/", ".grok-plugin/marketplace.json", ".grok-plugin/plugin.json", "${GROK_PLUGIN_ROOT}",
     Changes: "changes.grok.json", Bootstrap: "gm-bootstrap.grok.md",
     // The bootstrap is not available there yet, and a role file of a workspace has no decided place and no template.
     Without: [".engineering/BOOTSTRAP.md", ".engineering/bootstrap/SKILL.md", ".engineering/bootstrap/documentation-audit.md", ".engineering/bootstrap/git-policy-assessment.md", ".engineering/bootstrap/workspace-assessment.md",
         ".engineering/templates/agents/specialist.claude.md"],
+    // A workflow there stops at an override or a specialist.
+    WorkspaceRoles: "",
     Enforced: " Grok Build keeps it from writing files: its tools line has no tool that writes a file and no shell. Grok Build does not keep it from the tools of the connected MCP servers, so the GrayMoon tools that commit, push or merge stay callable. That part rests on this instruction and on the check of the workflow, which sees a commit but not a push or a merge: call no tool that changes something.",
     TestExecution: "Edit no product file. Grok Build does not keep this role from editing one: it has every tool, because no tools line is known that gives a role a shell without the tools that write files.\n");
 var pluginPackages = new Dictionary<string, (string Index, Action<Dictionary<string, byte[]>, SortedDictionary<string, byte[]>, List<string>> Render, Action<SortedDictionary<string, byte[]>, List<string>> Check)>
@@ -462,7 +472,8 @@ string Agent(JsonNode agent, string provider)
             lines.Add("readonly: true");
     }
     lines.AddRange(["---", "", Text(agent, "instructions"), "", "Assigned skills: " + string.Join(", ", Strings(agent, "skills")),
-        .. provider == "grok" ? Strings(agent, "skills").Select(ReadSkill) : [], $"Permission intent: {intent}. Enforce through native runtime configuration; do not expand your scope.",
+        .. provider == "grok" ? Strings(agent, "skills").Select(ReadSkill) : [], $"Permission intent: {intent}. {(provider == "grok" ? "Do" : "Enforce through native runtime configuration; do")} not expand your scope.",
+        .. provider == "grok" && id == "research-specialist" ? (string[])[GrokNoWeb] : [],
         "Read .engineering/constitution.md and the current feature context."]);
     return string.Join("\n", lines) + "\n";
 }
@@ -687,7 +698,7 @@ void CheckPlugin(PluginClient client, SortedDictionary<string, byte[]> output, L
     var foundation = JsonNode.Parse(output[client.Tree + "foundation/foundation.json"])!;
     var entrypoints = Entrypoints(foundation);
     // The line it looks for is judged on its own: the rule below holds the role files to ChangesNothing.
-    var unchanged = new Regex("\n" + Regex.Escape(CheckUnchanged).Replace(Regex.Escape(ChangesNothingPlace), "([^`\n]*)", StringComparison.Ordinal) + "\n");
+    var unchanged = new Regex("\n" + Regex.Escape(CheckUnchanged.Replace(WorkspaceRolesPlace, client.WorkspaceRoles, StringComparison.Ordinal)).Replace(Regex.Escape(ChangesNothingPlace), "([^`\n]*)", StringComparison.Ordinal) + "\n");
     foreach (var path in Strings(foundation, "workflows").Select(id => $"{client.Tree}skills/gm-{id}/SKILL.md"))
     {
         var text = strictUtf8.GetString(output[path]);
@@ -743,7 +754,26 @@ void CheckPlugin(PluginClient client, SortedDictionary<string, byte[]> output, L
 // What only a file for Grok Build can get wrong. Its rules are the results of the proof with version 2.0.25.
 void CheckGrok(SortedDictionary<string, byte[]> output, List<string> problems)
 {
-    foreach (var id in Strings(JsonNode.Parse(output[grokPlugin.Tree + "foundation/foundation.json"])!, "agents"))
+    var foundation = JsonNode.Parse(output[grokPlugin.Tree + "foundation/foundation.json"])!;
+    foreach (var path in Strings(foundation, "workflows").Select(id => $"{grokPlugin.Tree}skills/gm-{id}/SKILL.md"))
+    {
+        var text = strictUtf8.GetString(output[path]);
+        if (!text.Contains("\n" + GrokStops.Replace(FoundationPlace, grokPlugin.Foundation, StringComparison.Ordinal) + "\n", StringComparison.Ordinal))
+            problems.Add($"{path}: does not have the exact text about overrides and specialists");
+        if (!text.Contains("\n" + GrokStarts, StringComparison.Ordinal))
+            problems.Add($"{path}: does not start a role with the tool Task as the type {PluginName}:gm-<role>");
+    }
+    // The person starts from this template, because the bootstrap is not available. The check of the sources sees only the one it is made from.
+    const string template = "templates/profile.json";
+    var package = new Dictionary<string, byte[]>(Below(output, grokPlugin.Tree + "foundation/"));
+    var profile = Json(package, template);
+    var at = $"{grokPlugin.Tree}foundation/{template}";
+    Validate(package, "schemas/profile.schema.json", Json(package, "schemas/profile.schema.json"), profile, at, problems);
+    if (profile["providers"] is not JsonArray providers || !providers.Select(p => (string?)p).SequenceEqual([grokPlugin.Name]))
+        problems.Add($"{at}: providers must be exactly {grokPlugin.Name}");
+    if (profile["models"]?[grokPlugin.Name] is not JsonObject models || !models.Select(m => m.Key).ToHashSet().SetEquals(Strings(foundation, "agents")) || models.Any(m => (string?)m.Value?["model"] != "inherit"))
+        problems.Add($"{at}: models.{grokPlugin.Name} must have every role of the plugin on inherit");
+    foreach (var id in Strings(foundation, "agents"))
     {
         var path = $"{grokPlugin.Tree}agents/gm-{id}.md";
         var agent = JsonNode.Parse(output[$"{grokPlugin.Tree}foundation/agents/{id}.json"])!;
@@ -752,6 +782,13 @@ void CheckGrok(SortedDictionary<string, byte[]> output, List<string> problems)
         var header = lines.Skip(1).TakeWhile(l => l != "---").ToList();
         if (unchangingIntents.Contains(intent) && !header.Contains(GrokReadOnly))
             problems.Add($"{path}: a role that must change nothing needs the line {GrokReadOnly}; nothing else keeps it from writing files in Grok Build");
+        // The entrypoints pass no model for inherit, so the file has to say it.
+        if (!header.Where(l => l.StartsWith("model:", StringComparison.Ordinal)).SequenceEqual(["model: inherit"]))
+            problems.Add($"{path}: needs model: inherit and no other model line");
+        if (lines.Any(l => l.Contains("Enforce through native runtime configuration", StringComparison.Ordinal)))
+            problems.Add($"{path}: says that the harness enforces the permission intent");
+        if (id == "research-specialist" && !lines.Contains(GrokNoWeb))
+            problems.Add($"{path}: does not say that it has no web tool");
         foreach (var line in header.Where(l => Regex.IsMatch(l, "^(skills|readonly|disallowedTools|permissionMode):")))
             problems.Add($"{path}: has a line that does nothing in Grok Build: {line}");
         foreach (var skill in Strings(agent, "skills").Where(s => !lines.Contains(ReadSkill(s))))
@@ -1311,8 +1348,8 @@ HashSet<string> Names(Dictionary<string, byte[]> source, string prefix, string s
     [.. source.Keys.Where(k => k.StartsWith(prefix, StringComparison.Ordinal) && k.EndsWith(suffix, StringComparison.Ordinal)).Select(k => k[prefix.Length..^suffix.Length])];
 
 // What is different between the packages, apart from the header of a role file, which Agent knows. Changes and Bootstrap are files in providers/plugin/.
-// Without: delivered files this package leaves out. Enforced: what the harness keeps a role that must change nothing from, for its file. TestExecution: the same for the role that runs tests.
-record PluginClient(string Name, string Harness, string Tree, string Index, string Manifest, string Root, string? Changes, string Bootstrap, string[] Without, string Enforced, string TestExecution)
+// Without: delivered files this package leaves out. WorkspaceRoles: how the check around a role that must change nothing counts an override and a specialist. Enforced: what the harness keeps a role that must change nothing from, for its file. TestExecution: the same for the role that runs tests.
+record PluginClient(string Name, string Harness, string Tree, string Index, string Manifest, string Root, string? Changes, string Bootstrap, string[] Without, string WorkspaceRoles, string Enforced, string TestExecution)
 {
     public string Foundation => Root + "/foundation";
 }

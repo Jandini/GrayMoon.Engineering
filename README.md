@@ -49,15 +49,23 @@ Not available yet: a procedure for a newer release, a move from the copied files
 
 A preview, made for testing. Grok Build installs the plugin `gm-engineer` for you, not for one workspace: one release for the whole machine. Version 0.4.0 is on the branch `engineering` and has no tag yet, so today you install it at a full commit hash. A tag can be used once the release is tagged.
 
-Not verified yet: installing from GitHub at a commit. The package was only checked with `grok plugin validate` in Grok Build 2.0.25, and its parts were tried there with a small test plugin from a local folder. Also not verified: adding this repository when `grok plugin marketplace list` already shows it for an older release, which Grok Build takes from the settings of Claude Code.
+The package was only checked with `grok plugin validate` in Grok Build 2.0.25, and its parts were tried there with a small test plugin from a local folder, in headless runs (`grok --prompt-file`) that use the background process of Grok Build. Not verified yet:
 
-You need Grok Build, Git, a GrayMoon workspace and GrayMoon MCP in Grok Build. CodeGraph is optional. Claude Code is not needed.
+- Installing from GitHub at a commit.
+- Installing from a local folder that holds this version. Only a small test plugin was installed that way.
+
+Known not to work: adding this repository when `grok plugin marketplace list` already shows its address for an older release. Grok Build takes that entry from what Claude Code recorded and answers `Marketplace source already configured` (seen in Grok Build 2.0.25). On such a machine use a local checkout of the commit as the source in step 2: `grok plugin marketplace add PATH`, with the folder of the checkout in place of `PATH`.
+- An interactive session, its slash menu and its approval questions, and a run without the background process. There the folder variable in a role file, and the MCP tools of a role with a tools line, may behave differently.
+
+You need Grok Build, Git, a GrayMoon workspace and GrayMoon MCP in Grok Build. CodeGraph is optional; the roles can use it only when its MCP server is registered in Grok Build too. Claude Code is not needed.
 
 1. Get the full commit hash:
 
    ```sh
    git ls-remote https://github.com/Jandini/GrayMoon.Engineering.git refs/heads/engineering
    ```
+
+   The Grok Build package is on `engineering` from the commit that merged pull request 4 on; before that the branch holds no Grok package, and Grok Build would take the Claude Code index and install the wrong package under the same name.
 
 2. Add the marketplace at that commit and install the plugin. Put the hash in place of `COMMIT`. Without `--trust` the install stops and only shows the source.
 
@@ -74,22 +82,14 @@ You need Grok Build, Git, a GrayMoon workspace and GrayMoon MCP in Grok Build. C
    grok inspect --json
    ```
 
-   The version is 0.4.0, and `grok inspect --json` should list 46 skills and 14 roles from the plugin `gm-engineer`.
+   The version is 0.4.0, and `grok inspect --json` should list 46 skills and 14 roles from the plugin `gm-engineer`. The Claude Code package has the same name, version and numbers, and no output of these commands is known that names the folder the package came from. So also start `grok` and run `/gm-engineer:gm-bootstrap`: the right package answers that bootstrap is not available in Grok Build in this version, and stops. When it starts to discover the workspace instead, it is the Claude Code package: stop it, approve nothing, remove the plugin and the marketplace as described below, and begin again with a later commit.
 
-4. Prepare the workspace. Bootstrap is not available in Grok Build in this version: `/gm-bootstrap` says so and stops. Create a GrayMoon Feature for the test and change `.engineering/profile.json` there by hand, or write it from [the template](plugins/grok/foundation/templates/profile.json) as [profile.md](plugins/grok/foundation/docs/profile.md) describes:
+4. Prepare the workspace by hand, because bootstrap is not available. Create a GrayMoon Feature for the test and change `.engineering/profile.json` there by hand, or write it from [the template](plugins/grok/foundation/templates/profile.json) as [profile.md](plugins/grok/foundation/docs/profile.md) describes:
 
    - `foundation.version` is `0.4.0`. With another version, or without a profile, every workflow stops at its first check. The same file is read by the Claude Code plugin, so an older release of it stops in this Feature.
    - `providers` has `grok`.
-   - `models.grok` has an entry for each of the 14 roles. A workflow stops at a role without one. `inherit` runs the role on the model of your session and is the simplest start:
-
-     ```json
-     "grok": {
-       "lead": { "model": "inherit" },
-       "explorer": { "model": "inherit" }
-     }
-     ```
-
-     The other roles are `architect`, `planner`, `developer`, `spec-reviewer`, `technical-reviewer`, `test-engineer`, `documentation-steward`, `delivery-reviewer`, `integrator`, `evaluator`, `context-manager` and `research-specialist`. Another model is the name that the tool `Task` of Grok Build accepts, not the id that `grok models` prints.
+   - `models.grok` has an entry for each of the 14 roles. A workflow stops at a role without one. The template has the whole block with every role on `inherit`, the model of your session: copy it from there into an existing profile. Another model is the name that the tool `Task` of Grok Build accepts, not the id that `grok models` prints.
+   - A workflow stops at its start when `agentOverrides` names a role it starts, also for another client, or when `workflowExtensions` gives it a step with a specialist role. Grok Build has neither in this version.
 
 5. Start `grok` in the root of the Feature, the folder with `graymoon.json`, trust the folder when asked, and run `/gm-status`. When another plugin has a command with the same name, run `/gm-engineer:gm-status`.
 
@@ -113,7 +113,7 @@ The name `gm-engineer` stays under `[plugins] enabled` in `~/.grok/config.toml`.
 
 A workflow reads the state of the repositories before and after each role of the first row, and stops when one has a new commit or more changed files. That check finds a change afterwards; it prevents nothing, and it does not see a push, a merge or a pull request. GrayMoon itself still needs a work authorization that a person approved for a commit or a push, and decides about each merge. That authorization is for the Feature and not for one role.
 
-Not available in Grok Build yet: `/gm-bootstrap`, a workspace's own specialists, role overrides and skills in the workflows, and an order of model families. The research specialist has no web search there, because its tools line gives it none.
+Not available in Grok Build yet: `/gm-bootstrap`, a workspace's own specialists, role overrides and skills in the workflows, an order of model families, and a way to see which model a role ran on. The research specialist has no web search there, because its tools line gives it none.
 
 ## Copied foundation
 
@@ -277,7 +277,7 @@ The foundation names an order of model families for each role, not a model id, b
 | Developer, lead, research specialist | Opus, Sonnet, Haiku, Grok |
 | Explorer, planner, test engineer, documentation steward, integrator, evaluator, context manager | Sonnet, Haiku, Grok |
 
-Grok is available in Cursor only. Bootstrap, update and `/gm-models` find out what each client offers, propose the highest available model for each agent and write it after a person approved it; `/gm-refresh` only reports a difference. A workspace can exclude a family, for example because of its data retention. A person then checks which model really ran.
+The Grok in this table is the model family, which only Cursor offers in this order; for the harness Grok Build no order exists yet, and a person names the models. Bootstrap, update and `/gm-models` find out what each client offers, propose the highest available model for each agent and write it after a person approved it; `/gm-refresh` only reports a difference. A workspace can exclude a family, for example because of its data retention. A person then checks which model really ran.
 
 ## One responsibility, one capability
 

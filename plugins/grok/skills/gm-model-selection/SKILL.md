@@ -10,7 +10,7 @@ user-invocable: false
 
 The foundation names an order of model families, never a model id. `<foundation>/models.json` has the tiers, each with its families from the highest down, and the clients that have a family. The `tier` in `<foundation>/agents/<id>.json` puts a role in a tier; a specialist has the tier of the role it extends. The workspace chooses the exact model and owns the choice: `models` in `.engineering/profile.json`. The workflows pass the model when they start an agent, so no agent file of the plugin is changed. A call takes one model and has no list of fallbacks, so the fallback is chosen here.
 
-Work in a GrayMoon Feature. Do this for each client in `providers`.
+Work in a GrayMoon Feature. Do this for grok only. Never change the models, the exclusions or the check of another client in the profile: its own role files would keep the old model.
 
 ## Find out
 
@@ -38,28 +38,18 @@ Show one table for each client: agent, tier, model, and the reason when it is no
 
 Write only these:
 
-- `models` and `modelExclusions` in `.engineering/profile.json`.
+- `models.grok`, and the entries of `modelExclusions` for grok, in `.engineering/profile.json`.
 
 Write no agent file: this version does not say where a workspace keeps role files of its own for Grok Build.
 
 The value has no quotes, is in lower case and has no options. Never change a file of the plugin. Never write client settings or user settings.
 
-Then read `models` in the profile again; it must agree with the approved table.
+Then read `models.grok` in the profile again; it must agree with the approved table.
 
 ## Check
 
-A client can run another model without an error: a plan limit, a restriction by an administrator, an id it does not know. What an agent says about its own model is no evidence. Ask the person to look, and wait for the answer:
+A client can run another model without an error: a plan limit, a restriction by an administrator, an id it does not know. What an agent says about its own model is no evidence. No method is known in Grok Build in this version to see which model a role ran on. Tell the person that no model was checked, and do not ask them to look.
 
-- Start the client again in the root of the Feature that holds the new files.
-- Choose a main model that none of the checked agents has, so that a fallback to it shows.
-- Start one agent for each different model, and every specialist, with the model of the profile named in the call, as a workflow does. In Claude Code CLAUDE_CODE_SUBAGENT_MODEL_FORCE must not be set.
-- Cursor: read the model on the task card of the agent, or in the usage dashboard, which is the better evidence. With the person's own Anthropic API key every agent stays on the main model: these are not checked, with that reason.
-- Claude Code: run `/tasks` while the agent runs. A notice about a switched model at the start of its report means that another model ran.
-
-Record in `modelCheck`, for each client, where the list came from, the date, and one outcome for each agent:
-
-- **expected-ran**: only the person's answer gives this. An agent with the same model as one that was looked at is not checked.
-- **another-ran**: name the model that ran in the note. Do not go on as if the choice worked; propose the next model.
-- **not-checked**: with the reason.
+Record in `modelCheck.grok` the source `person`, the date, and for each agent the outcome **not-checked** with this reason. Never record another outcome.
 
 Return the owned output, evidence references, limitations and next action. If scope or authority is missing, report blocked.

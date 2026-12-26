@@ -49,7 +49,7 @@
   "rules": [
     "Work in a Feature; no work item is needed",
     "Never guess what a client offers and never derive a model id",
-    "Write only the models, exclusions and check of the profile",
+    "Write only models.grok, modelCheck.grok and the modelExclusions for grok in the profile",
     "Entry point and mode are not authorization. Commit only on the person's explicit request, through gm_ tools.",
     "A model nobody saw running is not checked"
   ]
