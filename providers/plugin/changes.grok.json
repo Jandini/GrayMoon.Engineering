@@ -1,0 +1,97 @@
+[
+  {
+    "file": "base/workflow-entrypoint.md",
+    "old": "Start the role of a step as the agent {{plugin}}:gm-<role>. When agentOverrides in the profile names .claude/agents/gm-<role>.md, start gm-<role> instead; a specialist is gm-<id>. Pass the model that models.claude in the profile names for it as the model of the call, and none for inherit. In the prompt give the real path of <foundation>, because the capability skills and a workspace agent do not know it. When an agent cannot be started, or its model is refused, stop and report it; do not take the role yourself and do not use another model.",
+    "text": "Start the role of a step with the tool that starts subagents, `Task`, as the type {{plugin}}:gm-<role>. Pass the model that models.grok in the profile names for the role as the `model` of the call, and none for inherit. When models.grok names no model for the role, stop and report it. In the prompt give the real path of <foundation>, because the capability skills do not know it. When a role cannot be started, or its model is refused, stop and report it; do not take the role yourself and do not use another model."
+  },
+  {
+    "file": "base/skills/gm-model-selection/SKILL.md",
+    "old": "- **Claude Code**: no command lists the models.",
+    "text": "- **Grok Build**: the foundation orders no model families for it yet. Ask the person which model each role gets, as the name that the tool `Task` accepts; the ids that `grok models` prints are other names. A role nobody names a model for gets inherit.\n- **Claude Code**: no command lists the models."
+  },
+  {
+    "file": "base/skills/gm-model-selection/SKILL.md",
+    "old": "- `models` and `modelExclusions` in `.engineering/profile.json`;\n- line 4 of the workspace's own `.claude/agents/gm-*.md`, the specialists and the overrides: `model: <model>`, in place of the line that is there.\n",
+    "text": "- `models` and `modelExclusions` in `.engineering/profile.json`.\n\nWrite no agent file: this version does not say where a workspace keeps role files of its own for Grok Build.\n"
+  },
+  {
+    "file": "base/skills/gm-model-selection/SKILL.md",
+    "old": "Change no other line. Never change a file of the plugin.",
+    "text": "Never change a file of the plugin."
+  },
+  {
+    "file": "base/skills/gm-model-selection/SKILL.md",
+    "old": "Then read line 4 of each of the workspace's own agent files again; each must agree with `models` in the profile.",
+    "text": "Then read `models` in the profile again; it must agree with the approved table."
+  },
+  {
+    "file": "base/workflows/refresh.json",
+    "old": "The roles read the release of the plugin that the Feature pins (docs/work-items.md, Start).",
+    "text": "The roles read the release of the plugin that is installed for the person (docs/work-items.md, Start)."
+  },
+  {
+    "file": "base/workflows/refresh.json",
+    "old": "(such as the pin of the plugin)",
+    "text": "(such as foundation.version in the profile)"
+  },
+  {
+    "file": "base/workflows/models.json",
+    "old": "Write only the models, exclusions and check of the profile and the model line of the workspace's own agent files",
+    "text": "Write only the models, exclusions and check of the profile"
+  },
+  {
+    "file": "docs/work-items.md",
+    "old": "Roles read the release of the plugin that the `.claude/settings.json` of the Feature pins, not the one of the main checkouts, which can be older.",
+    "text": "Roles read the release of the plugin that is installed for the person, one for every workspace on the machine. A workflow stops when the profile of the Feature names another version."
+  },
+  {
+    "file": "docs/instruction-ownership.md",
+    "old": "check that the pin of the plugin is unchanged",
+    "text": "check that foundation.version in the profile is unchanged"
+  },
+  {
+    "file": "docs/profile.md",
+    "old": "`.claude/settings.json` of the workspace pins one release to a commit, so a Feature keeps the release it was approved with.",
+    "text": "Grok Build has one release of the plugin for the person, not one for each workspace. A workflow stops when the profile names another version than the installed one."
+  },
+  {
+    "file": "docs/profile.md",
+    "old": "Version of the plugin, and the commit that `.claude/settings.json` pins",
+    "text": "Version of the plugin, and the commit it was installed from"
+  },
+  {
+    "file": "docs/profile.md",
+    "old": "This plugin serves claude only",
+    "text": "This package serves grok only"
+  },
+  {
+    "file": "docs/profile.md",
+    "old": "For grok and codex the foundation delivers no agent files and orders no model families yet: a profile can name them and record the model a person named for each agent, and nothing is installed for them. agentOverrides has no path for them yet.",
+    "text": "The roles for grok are in this package. The foundation orders no model families for grok and codex yet: the profile records the model a person named for each agent. agentOverrides has no path for them yet."
+  },
+  {
+    "file": "docs/profile.md",
+    "old": " Only the workspace's own agent files repeat it, in line 4.",
+    "text": ""
+  },
+  {
+    "file": "docs/profile.md",
+    "old": "Write `.claude/agents/gm-<id>.md` from the template in `.engineering/templates/agents/`, copying the instructions, tools line and permission intent of the base role.",
+    "text": "This version has no template and no decided place for the file of a specialist in Grok Build: propose none and write none. The rest of this section is about a specialist that another client of the workspace has."
+  },
+  {
+    "file": "docs/profile.md",
+    "old": "copy its file from the `agents` folder of the plugin to `.claude/agents/gm-<role>.md`, change the copy and name the path in agentOverrides with the reason. The workflows then start gm-<role> in place of the agent of the plugin.",
+    "text": "a workspace takes over its file and names the path in agentOverrides with the reason. This version has no decided place for such a file in Grok Build: write none. A workflow in Grok Build starts the role of the plugin, also when agentOverrides names a file for another client."
+  },
+  {
+    "file": "docs/profile.md",
+    "old": "Write `.claude/skills/workspace-<name>/SKILL.md`, with name,",
+    "text": "This version does not say where its file goes for Grok Build: write none there. For another client it has name,"
+  },
+  {
+    "file": "providers/plugin/REFRESH.md",
+    "old": "6. Check the pin: `foundation.version` in the profile is the version of the plugin that is loaded, `foundation.revision` is the commit in `extraKnownMarketplaces` of `.claude/settings.json`, and `enabledPlugins` names this release and no other. Report a difference;",
+    "text": "6. Check the release: `foundation.version` in the profile is `version` in .engineering/foundation.json. Report that `foundation.revision` was not compared, because the plugin does not hold the commit it was installed from. Report a difference;"
+  }
+]

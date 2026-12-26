@@ -6,13 +6,14 @@ A reusable, self-specialising foundation for specification-driven, autonomous mu
 
 Maintainer: **Matt Janda** (Matt.janda.Kingston@gmail.com).
 
-GrayMoon.Engineering is a Claude Code plugin (preview), or a temporary reference repository whose files are copied into a workspace. It is not a runtime product dependency. It discovers a workspace using GrayMoon MCP, CodeGraph where available, current architecture, source and configuration. It delivers a self-contained engineering profile with independent agents, selected skills, native client configurations and evidence-based workflows.
+GrayMoon.Engineering is a plugin for Claude Code and Grok Build (preview), or a temporary reference repository whose files are copied into a workspace. It is not a runtime product dependency. It discovers a workspace using GrayMoon MCP, CodeGraph where available, current architecture, source and configuration. It delivers a self-contained engineering profile with independent agents, selected skills, native client configurations and evidence-based workflows.
 
 ## Getting started
 
 | Your workspace | Use |
 |---|---|
 | New, Claude Code only | The [Claude Code plugin](#install-the-claude-code-plugin) (preview) |
+| To try in Grok Build | The [Grok Build plugin](#install-in-grok-build) (preview, without bootstrap) |
 | Uses Cursor, or already has the copied files in `.engineering/` | The [copied foundation](#copied-foundation) |
 
 ## Install the Claude Code plugin
@@ -43,6 +44,76 @@ You need Claude Code, Git, a GrayMoon workspace and GrayMoon MCP. CodeGraph is o
 Then use `/gm-develop`, `/gm-fix`, `/gm-status` and the other entrypoints. `/gm-models` chooses the models again.
 
 Not available yet: a procedure for a newer release, a move from the copied files to the plugin, and Cursor or Codex. `/gm-bootstrap` stops when it finds the copied files. See [TODO.md](TODO.md).
+
+## Install in Grok Build
+
+A preview, made for testing. Grok Build installs the plugin `gm-engineer` for you, not for one workspace: one release for the whole machine. Version 0.4.0 is on the branch `engineering` and has no tag yet, so today you install it at a full commit hash. A tag can be used once the release is tagged.
+
+Not verified yet: installing from GitHub at a commit. The package was only checked with `grok plugin validate` in Grok Build 2.0.25, and its parts were tried there with a small test plugin from a local folder. Also not verified: adding this repository when `grok plugin marketplace list` already shows it for an older release, which Grok Build takes from the settings of Claude Code.
+
+You need Grok Build, Git, a GrayMoon workspace and GrayMoon MCP in Grok Build. CodeGraph is optional. Claude Code is not needed.
+
+1. Get the full commit hash:
+
+   ```sh
+   git ls-remote https://github.com/Jandini/GrayMoon.Engineering.git refs/heads/engineering
+   ```
+
+2. Add the marketplace at that commit and install the plugin. Put the hash in place of `COMMIT`. Without `--trust` the install stops and only shows the source.
+
+   ```sh
+   grok plugin marketplace add https://github.com/Jandini/GrayMoon.Engineering.git --git-ref COMMIT
+   grok plugin install gm-engineer --trust
+   ```
+
+3. Check that it loaded:
+
+   ```sh
+   grok plugin list
+   grok plugin details gm-engineer
+   grok inspect --json
+   ```
+
+   The version is 0.4.0, and `grok inspect --json` should list 46 skills and 14 roles from the plugin `gm-engineer`.
+
+4. Prepare the workspace. Bootstrap is not available in Grok Build in this version: `/gm-bootstrap` says so and stops. Create a GrayMoon Feature for the test and change `.engineering/profile.json` there by hand, or write it from [the template](plugins/grok/foundation/templates/profile.json) as [profile.md](plugins/grok/foundation/docs/profile.md) describes:
+
+   - `foundation.version` is `0.4.0`. With another version, or without a profile, every workflow stops at its first check. The same file is read by the Claude Code plugin, so an older release of it stops in this Feature.
+   - `providers` has `grok`.
+   - `models.grok` has an entry for each of the 14 roles. A workflow stops at a role without one. `inherit` runs the role on the model of your session and is the simplest start:
+
+     ```json
+     "grok": {
+       "lead": { "model": "inherit" },
+       "explorer": { "model": "inherit" }
+     }
+     ```
+
+     The other roles are `architect`, `planner`, `developer`, `spec-reviewer`, `technical-reviewer`, `test-engineer`, `documentation-steward`, `delivery-reviewer`, `integrator`, `evaluator`, `context-manager` and `research-specialist`. Another model is the name that the tool `Task` of Grok Build accepts, not the id that `grok models` prints.
+
+5. Start `grok` in the root of the Feature, the folder with `graymoon.json`, trust the folder when asked, and run `/gm-status`. When another plugin has a command with the same name, run `/gm-engineer:gm-status`.
+
+To remove it, uninstall the plugin and remove the marketplace by the name that the list shows:
+
+```sh
+grok plugin uninstall gm-engineer
+grok plugin marketplace list
+grok plugin marketplace remove NAME
+```
+
+The name `gm-engineer` stays under `[plugins] enabled` in `~/.grok/config.toml`. Delete it there by hand if you want.
+
+### What Grok Build enforces for a role
+
+| Role | Cannot write files | Cannot call a GrayMoon tool that commits, pushes or merges |
+|---|---|---|
+| Explorer, architect, planner, the three reviewers, evaluator, context manager, research specialist | Enforced by the tools line of the role | Not enforced. Only the instruction in the role's file |
+| Test engineer | Not enforced. It needs a shell, and its file tells it to edit no product file | Not enforced |
+| Lead, developer, documentation steward, integrator | They may write | Not enforced |
+
+A workflow reads the state of the repositories before and after each role of the first row, and stops when one has a new commit or more changed files. That check finds a change afterwards; it prevents nothing, and it does not see a push, a merge or a pull request. GrayMoon itself still needs a work authorization that a person approved for a commit or a push, and decides about each merge. That authorization is for the Feature and not for one role.
+
+Not available in Grok Build yet: `/gm-bootstrap`, a workspace's own specialists, role overrides and skills in the workflows, and an order of model families. The research specialist has no web search there, because its tools line gives it none.
 
 ## Copied foundation
 

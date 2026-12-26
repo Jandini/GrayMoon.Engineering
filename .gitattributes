@@ -4,3 +4,4 @@
 # Rendered the same way; a workspace pins the commit that holds them.
 /plugins/** -text
 /.claude-plugin/** -text
+/.grok-plugin/** -text

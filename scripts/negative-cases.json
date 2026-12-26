@@ -848,7 +848,7 @@
     "name": "no client is listed",
     "file": "foundation.json",
     "change": "replace",
-    "old": "\"clients\": [\n    \"claude\"\n  ]",
+    "old": "\"clients\": [\n    \"claude\",\n    \"grok\"\n  ]",
     "text": "\"clients\": []",
     "expect": "foundation.json: clients must contain claude"
   },
@@ -871,7 +871,7 @@
     "name": "a workflow does not say where the foundation is",
     "file": "providers/plugin/changes.json",
     "change": "replace",
-    "old": "is ${CLAUDE_PLUGIN_ROOT}/foundation. A path",
+    "old": "is {{foundation}}. A path",
     "text": "is in the plugin. A path",
     "expect": "plugins/claude/skills/gm-develop/SKILL.md: does not say where <foundation> is"
   },
@@ -887,7 +887,7 @@
     "name": "a workflow reads the version from the manifest of the plugin",
     "file": "providers/plugin/changes.json",
     "change": "replace",
-    "old": "${CLAUDE_PLUGIN_ROOT}/foundation/foundation.json",
+    "old": "{{foundation}}/foundation.json",
     "text": "${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json",
     "expect": "plugins/claude/skills/gm-develop/SKILL.md: names the manifest of the plugin"
   },
@@ -927,7 +927,7 @@
     "name": "a workflow does not compare the version of the plugin with the profile",
     "file": "providers/plugin/changes.json",
     "change": "replace",
-    "old": "First compare foundation.version in .engineering/profile.json with version in ${CLAUDE_PLUGIN_ROOT}/foundation/foundation.json. When they differ, or the profile is missing, stop and report it: this workspace was not approved for these instructions.\\n\\n",
+    "old": "First compare foundation.version in .engineering/profile.json with version in {{foundation}}/foundation.json. When they differ, or the profile is missing, stop and report it: this workspace was not approved for these instructions.\\n\\n",
     "text": "",
     "expect": "plugins/claude/skills/gm-develop/SKILL.md: does not have the exact text about the version check"
   },
@@ -938,5 +938,170 @@
     "old": "\"source\": \"./plugins/claude\"",
     "text": "\"source\": \"./plugins/other\"",
     "expect": ".claude-plugin/marketplace.json is missing or differs"
+  },
+  {
+    "name": "an index that nothing renders any more",
+    "file": "foundation.json",
+    "change": "replace",
+    "old": ",\n    \"grok\"\n  ]",
+    "text": "\n  ]",
+    "expect": ".grok-plugin/marketplace.json is not rendered by the sources"
+  },
+  {
+    "name": "a file beside the Grok index that nothing renders",
+    "file": ".grok-plugin/plugin-index.json",
+    "change": "add",
+    "text": "{}\n",
+    "expect": ".grok-plugin/plugin-index.json is not rendered by the sources"
+  },
+  {
+    "name": "the Grok index was edited by hand",
+    "file": ".grok-plugin/marketplace.json",
+    "change": "replace",
+    "old": "./plugins/grok",
+    "text": "./plugins/claude",
+    "expect": ".grok-plugin/marketplace.json is missing or differs"
+  },
+  {
+    "name": "a Grok role that must change nothing has no tools line",
+    "file": "plugins/grok/agents/gm-explorer.md",
+    "change": "replace-rendered",
+    "old": "tools: Read, Grep, Glob\n",
+    "text": "",
+    "expect": "plugins/grok/agents/gm-explorer.md: a role that must change nothing needs the line tools: Read, Grep, Glob"
+  },
+  {
+    "name": "a Grok role that must change nothing has a tool that writes",
+    "file": "plugins/grok/agents/gm-explorer.md",
+    "change": "replace-rendered",
+    "old": "tools: Read, Grep, Glob\n",
+    "text": "tools: Read, Grep, Glob, Write\n",
+    "expect": "plugins/grok/agents/gm-explorer.md: a role that must change nothing needs the line tools: Read, Grep, Glob"
+  },
+  {
+    "name": "a Grok role has a skills line",
+    "file": "plugins/grok/agents/gm-developer.md",
+    "change": "replace-rendered",
+    "old": "model: inherit\n",
+    "text": "model: inherit\nskills:\n  - gm-engineer:gm-tdd\n",
+    "expect": "plugins/grok/agents/gm-developer.md: has a line that does nothing in Grok Build: skills:"
+  },
+  {
+    "name": "a Grok role has a readonly line",
+    "file": "plugins/grok/agents/gm-developer.md",
+    "change": "replace-rendered",
+    "old": "model: inherit\n",
+    "text": "model: inherit\nreadonly: true\n",
+    "expect": "plugins/grok/agents/gm-developer.md: has a line that does nothing in Grok Build: readonly:"
+  },
+  {
+    "name": "a Grok role has a disallowedTools line",
+    "file": "plugins/grok/agents/gm-developer.md",
+    "change": "replace-rendered",
+    "old": "model: inherit\n",
+    "text": "model: inherit\ndisallowedTools: Write\n",
+    "expect": "plugins/grok/agents/gm-developer.md: has a line that does nothing in Grok Build: disallowedTools:"
+  },
+  {
+    "name": "a Grok role has a permissionMode line",
+    "file": "plugins/grok/agents/gm-developer.md",
+    "change": "replace-rendered",
+    "old": "model: inherit\n",
+    "text": "model: inherit\npermissionMode: plan\n",
+    "expect": "plugins/grok/agents/gm-developer.md: has a line that does nothing in Grok Build: permissionMode:"
+  },
+  {
+    "name": "a Grok role is not told to read one of its skills",
+    "file": "plugins/grok/agents/gm-developer.md",
+    "change": "replace-rendered",
+    "old": "Read ${GROK_PLUGIN_ROOT}/skills/gm-debug/SKILL.md and follow it.\n",
+    "text": "",
+    "expect": "plugins/grok/agents/gm-developer.md: does not tell the role to read its skill gm-debug"
+  },
+  {
+    "name": "a Grok role does not say that the changing tools stay callable",
+    "file": "plugins/grok/agents/gm-explorer.md",
+    "change": "replace-rendered",
+    "old": " Grok Build does not keep it from the tools of the connected MCP servers,",
+    "text": " It has no other tools,",
+    "expect": "plugins/grok/agents/gm-explorer.md: does not say what Grok Build does not enforce"
+  },
+  {
+    "name": "the Grok test engineer does not say that it can edit files",
+    "file": "plugins/grok/agents/gm-test-engineer.md",
+    "change": "replace-rendered",
+    "old": "Edit no product file. Grok Build does not keep this role from editing one:",
+    "text": "Edit no product file.",
+    "expect": "plugins/grok/agents/gm-test-engineer.md: does not say what Grok Build does not enforce"
+  },
+  {
+    "name": "a text for Grok names the Claude variable",
+    "file": "plugins/grok/skills/gm-develop/SKILL.md",
+    "change": "replace-rendered",
+    "old": "Read ${GROK_PLUGIN_ROOT}/foundation/constitution.md",
+    "text": "Read ${CLAUDE_PLUGIN_ROOT}/foundation/constitution.md",
+    "expect": "plugins/grok/skills/gm-develop/SKILL.md: is only right in Claude Code: CLAUDE_PLUGIN_ROOT"
+  },
+  {
+    "name": "a text for Grok names a folder of Claude Code",
+    "file": "plugins/grok/foundation/REFRESH.md",
+    "change": "replace-rendered",
+    "old": "Report a difference;",
+    "text": "Look at .claude/settings.json and report a difference;",
+    "expect": "plugins/grok/foundation/REFRESH.md: is only right in Claude Code: .claude/"
+  },
+  {
+    "name": "a text for Grok names a command of Claude Code",
+    "file": "plugins/grok/foundation/REFRESH.md",
+    "change": "replace-rendered",
+    "old": "Report a difference;",
+    "text": "Run claude plugin list and report a difference;",
+    "expect": "plugins/grok/foundation/REFRESH.md: is only right in Claude Code: claude plugin"
+  },
+  {
+    "name": "a capability skill names the folder of the plugin as Grok does",
+    "file": "base/skills/gm-tdd/SKILL.md",
+    "change": "replace",
+    "old": "Read the approved constitution",
+    "text": "Read ${GROK_PLUGIN_ROOT}/foundation/constitution.md",
+    "expect": "plugins/grok/skills/gm-tdd/SKILL.md: a capability skill must not name the folder of the plugin"
+  },
+  {
+    "name": "the Grok variable is in a document Grok Build does not change",
+    "file": "providers/plugin/REFRESH.md",
+    "change": "replace",
+    "old": "Use gm-knowledge-refresh",
+    "text": "Use ${GROK_PLUGIN_ROOT} and gm-knowledge-refresh",
+    "expect": "plugins/grok/foundation/REFRESH.md: has the plugin variable"
+  },
+  {
+    "name": "the Grok bootstrap does not say where the foundation is",
+    "file": "providers/plugin/gm-bootstrap.grok.md",
+    "change": "replace",
+    "old": "is ${GROK_PLUGIN_ROOT}/foundation.",
+    "text": "is in the plugin.",
+    "expect": "plugins/grok/skills/gm-bootstrap/SKILL.md: does not say where <foundation> is"
+  },
+  {
+    "name": "a Grok workflow takes the models of another client",
+    "file": "providers/plugin/changes.grok.json",
+    "change": "replace",
+    "old": "the model that models.grok in the profile names",
+    "text": "the model that models.cursor in the profile names",
+    "expect": "plugins/grok/skills/gm-develop/SKILL.md: does not take the model of a role from models.grok"
+  },
+  {
+    "name": "a text the Grok package has to change was reworded",
+    "file": "providers/plugin/REFRESH.md",
+    "change": "replace",
+    "old": "names this release and no other",
+    "text": "names only this release",
+    "expect": "changes.grok.json: providers/plugin/REFRESH.md has this text 0 times, not once"
+  },
+  {
+    "name": "the Grok package leaves out a file that is not there",
+    "file": "bootstrap/documentation-audit.md",
+    "change": "remove",
+    "expect": ".engineering/bootstrap/documentation-audit.md: left out of the plugin for Grok Build, but nothing puts it there"
   }
 ]

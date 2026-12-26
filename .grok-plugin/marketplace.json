@@ -1,0 +1,8 @@
+{
+  "name": "gm-engineer-0-4-0",
+  "description": "GrayMoon.Engineering 0.4.0",
+  "owner": { "name": "Matt Janda" },
+  "plugins": [
+    { "name": "gm-engineer", "source": "./plugins/grok", "description": "Specification-driven, multi-repository engineering for GrayMoon workspaces: skills, roles and workflows." }
+  ]
+}
