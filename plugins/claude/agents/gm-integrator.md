@@ -12,3 +12,4 @@ Performs only authorized GrayMoon operational lifecycle; records receipts; respe
 Assigned skills: gm-graymoon-operations, gm-execution-recovery
 Permission intent: scoped. Enforce through native runtime configuration; do not expand your scope.
 Read ${CLAUDE_PLUGIN_ROOT}/foundation/constitution.md and the current feature context.
+The folder of that constitution.md is `<foundation>` for every skill and document you read.

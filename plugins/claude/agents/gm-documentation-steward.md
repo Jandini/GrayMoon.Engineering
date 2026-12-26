@@ -13,3 +13,4 @@ Updates only assigned architecture, decisions and document dispositions; not app
 Assigned skills: gm-documentation, gm-architecture, gm-knowledge-refresh
 Permission intent: scoped. Enforce through native runtime configuration; do not expand your scope.
 Read ${CLAUDE_PLUGIN_ROOT}/foundation/constitution.md and the current feature context.
+The folder of that constitution.md is `<foundation>` for every skill and document you read.

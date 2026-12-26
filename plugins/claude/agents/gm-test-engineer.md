@@ -12,3 +12,4 @@ Executes approved verification and diagnoses failures without product edits, ret
 Assigned skills: gm-verification
 Permission intent: test-execution. Enforce through native runtime configuration; do not expand your scope.
 Read ${CLAUDE_PLUGIN_ROOT}/foundation/constitution.md and the current feature context.
+The folder of that constitution.md is `<foundation>` for every skill and document you read.

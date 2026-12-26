@@ -50,6 +50,12 @@ string[] notInPlugin = [".engineering/UPDATE.md", ".engineering/REFRESH.md", ".e
     ".engineering/templates/agents/specialist.cursor.md", ".engineering/.gitignore", ".engineering/.gitattributes", ".claude/.gitattributes"];
 // MCP tools that only read. A read-only role may name no other.
 string[] readOnlyTools = ["mcp__graymoon__gm_workspace_status", "mcp__graymoon__gm_ci", "mcp__codegraph__codegraph_explore"];
+// The roles that must change nothing, by the permissionIntent in their base/agents/<id>.json. The workflows of a plugin read the status before and after them.
+string[] unchangingIntents = ["read-only"];
+// The start of the line such a role has in a plugin. The text of the entrypoints finds the roles by it.
+const string ChangesNothing = "This role changes nothing.";
+// The same in every workflow entrypoint of every plugin package. providers/plugin/changes.json writes it.
+const string CheckUnchanged = """Some roles must change nothing. Their own file, agents/gm-<role>.md in the folder that holds `<foundation>`, has a line that starts with `This role changes nothing.` An override or a specialist counts as its base role. Before you start such a role, call gm_workspace_status with `path` (the root of the Feature, or of the workspace when there is no Feature), `refresh: true`, `select: all` and `limit: 500`. Keep for each repository its `head` and the sum of `staged`, `changed` and `conflicts`. When the role returns, make the same call again and compare. When a `head` is another one or a sum is larger, stop and report the repository and the role. Undo nothing. Without `refresh` the answer is stored state and can miss an edit; without `select: all` it leaves out clean repositories. When the answer says that local Git could not be read, or `changesState` of a repository is not `scanned`, that was not checked: say so, and never report it as unchanged.""";
 // The trees of the copied installation in dist/. Not the harnesses a plugin is rendered for: those are "clients" in foundation.json.
 string[] distProviders = ["claude", "cursor"];
 // The order the owner approved: families from the highest down, who has them, and which roles follow which order. A change here is a decision, not a cleanup.
@@ -515,7 +521,7 @@ byte[] Manifest(Dictionary<string, byte[]> source, SortedDictionary<string, byte
 // ---- The Claude Code plugin: dist/ rendered from the sources with the wording changes, then moved to the layout of a plugin. ----
 
 // The packages of all clients in foundation.json together, by their path in the repository.
-SortedDictionary<string, byte[]> CheckAndRenderPlugins(Dictionary<string, byte[]> source, List<string> problems)
+SortedDictionary<string, byte[]> CheckAndRenderPlugins(Dictionary<string, byte[]> source, List<string> problems, Action<SortedDictionary<string, byte[]>>? tamper = null)
 {
     var packages = new List<(string Client, SortedDictionary<string, byte[]> Files)>();
     if (problems.Count > 0)
@@ -526,6 +532,7 @@ SortedDictionary<string, byte[]> CheckAndRenderPlugins(Dictionary<string, byte[]
         {
             var output = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
             pluginPackages[client].Render(source, output, problems);
+            tamper?.Invoke(output);
             pluginPackages[client].Check(output, problems);
             packages.Add((client, output));
         }
@@ -609,7 +616,14 @@ void RenderPlugin(Dictionary<string, byte[]> source, SortedDictionary<string, by
             .Replace("{{plugin}}", PluginName, StringComparison.Ordinal).Replace("{{marketplace}}", marketplace, StringComparison.Ordinal);
         // The full name, so that a skill of the same name in the workspace is never the one that is loaded.
         if (path.StartsWith(".claude/agents/", StringComparison.Ordinal))
+        {
             text = Regex.Replace(text, "(?m)^  - (gm-[a-z0-9-]+)$", $"  - {PluginName}:$1");
+            // A role can be started with only the text of its task, and its skills say <foundation>.
+            text += "The folder of that constitution.md is `<foundation>` for every skill and document you read.\n";
+            var id = path[".claude/agents/gm-".Length..^".md".Length];
+            if (unchangingIntents.Contains(Text(Json(changed, $"base/agents/{id}.json"), "permissionIntent")))
+                text += ChangesNothing + " A workflow that starts it reads the state of the repositories before and after it, and stops when one has changed.\n";
+        }
         output.Add(target, Encoding.UTF8.GetBytes(text));
     }
 
@@ -626,7 +640,23 @@ HashSet<string> Entrypoints(JsonNode foundation) => [.. Strings(foundation, "wor
 
 void CheckPlugin(SortedDictionary<string, byte[]> output, List<string> problems)
 {
-    var entrypoints = Entrypoints(JsonNode.Parse(output[PluginTree + "foundation/foundation.json"])!);
+    var foundation = JsonNode.Parse(output[PluginTree + "foundation/foundation.json"])!;
+    var entrypoints = Entrypoints(foundation);
+    foreach (var path in Strings(foundation, "workflows").Select(id => $"{PluginTree}skills/gm-{id}/SKILL.md"))
+        if (!strictUtf8.GetString(output[path]).Contains("\n" + CheckUnchanged + "\n", StringComparison.Ordinal))
+            problems.Add($"{path}: does not have the exact text about the roles that must change nothing");
+    foreach (var id in Strings(foundation, "agents"))
+    {
+        var path = $"{PluginTree}agents/gm-{id}.md";
+        var said = strictUtf8.GetString(output[path]).Split('\n').Count(l => l.StartsWith(ChangesNothing, StringComparison.Ordinal));
+        if (unchangingIntents.Contains(Text(JsonNode.Parse(output[$"{PluginTree}foundation/agents/{id}.json"])!, "permissionIntent")))
+        {
+            if (said != 1)
+                problems.Add($"{path}: a role that must change nothing needs one line that starts with: {ChangesNothing}");
+        }
+        else if (said != 0)
+            problems.Add($"{path}: says that the role changes nothing, but its permissionIntent allows a change");
+    }
     foreach (var (path, bytes) in output.Where(f => !f.Key.StartsWith(PluginTree + "foundation/catalogue/upstream/", StringComparison.Ordinal)))
     {
         var text = strictUtf8.GetString(bytes);
@@ -793,6 +823,7 @@ int Negative(Dictionary<string, byte[]> source)
         var file = Text(item, "file");
         var changed = new Dictionary<string, byte[]>(source);
         Action<SortedDictionary<string, byte[]>>? tamper = null;
+        Action<SortedDictionary<string, byte[]>>? tamperPlugin = null;
         switch (Text(item, "change"))
         {
             case "add":
@@ -811,20 +842,24 @@ int Negative(Dictionary<string, byte[]> source)
                 changed[file] = Encoding.UTF8.GetBytes(string.Concat(text.AsSpan(0, at), Text(item, "text"), text.AsSpan(at + old.Length)));
                 break;
             case "replace-rendered":
-                // For a rule about the renderer itself, which no change to a source can break.
-                tamper = output =>
+                // For a rule about the renderer itself, which no change to a source can break. A path in plugins/ is a file of a package, every other one of dist/.
+                Action<SortedDictionary<string, byte[]>> edit = output =>
                 {
                     var before = strictUtf8.GetString(output[file]);
                     var after = before.Replace(Text(item, "old"), Text(item, "text"), StringComparison.Ordinal);
                     output[file] = after != before ? Encoding.UTF8.GetBytes(after) : throw new InvalidDataException($"{name}: {file} no longer contains the text to replace");
                 };
+                if (file.StartsWith("plugins/", StringComparison.Ordinal))
+                    tamperPlugin = output => { if (output.ContainsKey(file)) edit(output); };
+                else
+                    tamper = edit;
                 break;
             default:
                 throw new InvalidDataException($"{name}: unknown change");
         }
         var problems = new List<string>();
         var rendered = CheckAndRender(changed, problems, tamper);
-        var plugins = CheckAndRenderPlugins(changed, problems);
+        var plugins = CheckAndRenderPlugins(changed, problems, tamperPlugin);
         if (problems.Count == 0)
         {
             CompareDist(changed, rendered, problems);

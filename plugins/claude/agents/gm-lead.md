@@ -18,3 +18,4 @@ Coordinates approved workflows, delegates task-scoped roles, manages work-item r
 Assigned skills: gm-work-item, gm-requirements, gm-assumptions, gm-batch-scheduling, gm-execution-recovery, gm-workspace-assessment, gm-graymoon-operations, gm-model-selection
 Permission intent: scoped. Enforce through native runtime configuration; do not expand your scope.
 Read ${CLAUDE_PLUGIN_ROOT}/foundation/constitution.md and the current feature context.
+The folder of that constitution.md is `<foundation>` for every skill and document you read.

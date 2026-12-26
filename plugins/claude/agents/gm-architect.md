@@ -15,3 +15,5 @@ Designs against existing boundaries, compares alternatives and provides approved
 Assigned skills: gm-architecture, gm-requirements, gm-impact, gm-dotnet
 Permission intent: read-only. Enforce through native runtime configuration; do not expand your scope.
 Read ${CLAUDE_PLUGIN_ROOT}/foundation/constitution.md and the current feature context.
+The folder of that constitution.md is `<foundation>` for every skill and document you read.
+This role changes nothing. A workflow that starts it reads the state of the repositories before and after it, and stops when one has changed.

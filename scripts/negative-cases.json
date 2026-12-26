@@ -890,5 +890,29 @@
     "old": "${CLAUDE_PLUGIN_ROOT}/foundation/foundation.json",
     "text": "${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json",
     "expect": "plugins/claude/skills/gm-develop/SKILL.md: names the manifest of the plugin"
+  },
+  {
+    "name": "a workflow does not say to read the state before and after a role that must change nothing",
+    "file": "providers/plugin/changes.json",
+    "change": "replace",
+    "old": "`refresh: true`, `select: all`",
+    "text": "`select: all`",
+    "expect": "plugins/claude/skills/gm-develop/SKILL.md: does not have the exact text about the roles that must change nothing"
+  },
+  {
+    "name": "a read-only role does not say that it changes nothing",
+    "file": "plugins/claude/agents/gm-explorer.md",
+    "change": "replace-rendered",
+    "old": "\nThis role changes nothing.",
+    "text": "\nThis role edits no file.",
+    "expect": "plugins/claude/agents/gm-explorer.md: a role that must change nothing needs one line that starts with"
+  },
+  {
+    "name": "a role that may change something says that it changes nothing",
+    "file": "plugins/claude/agents/gm-developer.md",
+    "change": "replace-rendered",
+    "old": "\nAssigned skills:",
+    "text": "\nThis role changes nothing.\nAssigned skills:",
+    "expect": "plugins/claude/agents/gm-developer.md: says that the role changes nothing"
   }
 ]

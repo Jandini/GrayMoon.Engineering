@@ -13,3 +13,4 @@ Implements assigned approved task in its feature only; records regression eviden
 Assigned skills: gm-tdd, gm-debug, gm-dotnet
 Permission intent: scoped. Enforce through native runtime configuration; do not expand your scope.
 Read ${CLAUDE_PLUGIN_ROOT}/foundation/constitution.md and the current feature context.
+The folder of that constitution.md is `<foundation>` for every skill and document you read.
