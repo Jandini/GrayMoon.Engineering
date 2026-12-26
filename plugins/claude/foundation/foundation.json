@@ -78,6 +78,9 @@
     "claude",
     "cursor"
   ],
+  "clients": [
+    "claude"
+  ],
   "runtime": "native AI client; Git; GrayMoon MCP for mutations",
   "mcp": {
     "contract": 1,

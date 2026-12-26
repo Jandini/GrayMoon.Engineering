@@ -785,7 +785,7 @@
   },
   {
     "name": "the plugin speaks of copied files",
-    "file": "providers/claude-plugin/REFRESH.md",
+    "file": "providers/plugin/REFRESH.md",
     "change": "replace",
     "old": "6. Check the pin:",
     "text": "6. Check the managed files and the pin:",
@@ -793,7 +793,7 @@
   },
   {
     "name": "the plugin names a document it does not have",
-    "file": "providers/claude-plugin/BOOTSTRAP.md",
+    "file": "providers/plugin/BOOTSTRAP.md",
     "change": "replace",
     "old": "<foundation>/constitution.md",
     "text": "<foundation>/constitutions.md",
@@ -801,7 +801,7 @@
   },
   {
     "name": "the plugin variable is in a document Claude Code does not change",
-    "file": "providers/claude-plugin/REFRESH.md",
+    "file": "providers/plugin/REFRESH.md",
     "change": "replace",
     "old": "Use gm-knowledge-refresh",
     "text": "Use ${CLAUDE_PLUGIN_ROOT} and gm-knowledge-refresh",
@@ -827,5 +827,21 @@
     "file": ".claude-plugin/marketplace.json",
     "change": "remove",
     "expect": ".claude-plugin/marketplace.json is missing or differs"
+  },
+  {
+    "name": "a client has no plugin renderer",
+    "file": "foundation.json",
+    "change": "replace",
+    "old": "\"clients\": [\n",
+    "text": "\"clients\": [\n    \"cursor\",\n",
+    "expect": "foundation.json: client cursor has no plugin renderer"
+  },
+  {
+    "name": "a client is listed twice",
+    "file": "foundation.json",
+    "change": "replace",
+    "old": "\"clients\": [\n",
+    "text": "\"clients\": [\n    \"claude\",\n",
+    "expect": "foundation.json: a client is listed twice"
   }
 ]

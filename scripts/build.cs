@@ -17,7 +17,7 @@ using System.Text.RegularExpressions;
 
 const string Marketplace = ".claude-plugin/marketplace.json";
 string[] folders = ["base", "bootstrap", "catalogue", "dist", "docs", "plugins", "providers", "schemas", "scripts/examples", "templates"];
-string[] rootFiles = ["foundation.json", "BOOTSTRAP.md", "REFRESH.md", "UPDATE.md", "REPLACE.md", "NOTICE.md", ".gitmodules", Marketplace];
+string[] rootFiles = ["foundation.json", "BOOTSTRAP.md", "REFRESH.md", "UPDATE.md", "REPLACE.md", "NOTICE.md", ".gitmodules"];
 
 // Kept for tools/engineering.py until it is retired; not delivered and not checked.
 string[] referenceOnly =
@@ -44,16 +44,16 @@ string[] trees = [".claude/", ".cursor/", ".engineering/"];
 // The Claude Code plugin. A marketplace name has one source per machine, so each release has its own name: a workspace pins it to a commit, and a Feature keeps its release.
 const string PluginName = "graymoon-engineering";
 const string PluginTree = "plugins/claude/";
-const string PluginSource = "providers/claude-plugin/";
+const string PluginSource = "providers/plugin/";
 // Delivered to a workspace and not part of the plugin: they are about copied files or another client.
 string[] notInPlugin = [".engineering/UPDATE.md", ".engineering/REFRESH.md", ".engineering/INSTRUCTIONS.md", ".engineering/providers/README.md", ".engineering/docs/acceptance.md",
     ".engineering/templates/agents/specialist.cursor.md", ".engineering/.gitignore", ".engineering/.gitattributes", ".claude/.gitattributes"];
 // MCP tools that only read. A read-only role may name no other.
 string[] readOnlyTools = ["mcp__graymoon__gm_workspace_status", "mcp__graymoon__gm_ci", "mcp__codegraph__codegraph_explore"];
-// The clients the renderer knows.
-string[] clients = ["claude", "cursor"];
+// The trees of the copied installation in dist/. Not the harnesses a plugin is rendered for: those are "clients" in foundation.json.
+string[] distProviders = ["claude", "cursor"];
 // The order the owner approved: families from the highest down, who has them, and which roles follow which order. A change here is a decision, not a cleanup.
-(string Family, string[] Clients)[] approvedFamilies = [("fable", clients), ("opus", clients), ("sonnet", clients), ("haiku", clients), ("grok", ["cursor"])];
+(string Family, string[] Providers)[] approvedFamilies = [("fable", distProviders), ("opus", distProviders), ("sonnet", distProviders), ("haiku", distProviders), ("grok", ["cursor"])];
 (string Tier, string[] Order, string[] Roles)[] approvedTiers =
 [
     ("judgement", ["fable", "opus", "sonnet", "haiku", "grok"], ["architect", "spec-reviewer", "technical-reviewer", "delivery-reviewer"]),
@@ -80,6 +80,11 @@ var agentFile = new Regex(@"^\.(claude|cursor)/agents/gm-[a-z0-9-]+\.md\z");
 var modelLine = new Regex(@"^model: [a-z0-9][a-z0-9.-]*\z");
 var strictUtf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 var profileReference = new Regex(@"\.engineering/[A-Za-z0-9_./-]+\.(json|md)\b");
+// The one place that knows how the plugin package of a client is made: its index at the repository root, its renderer and its check. "clients" in foundation.json says which are rendered.
+var pluginPackages = new Dictionary<string, (string Index, Action<Dictionary<string, byte[]>, SortedDictionary<string, byte[]>, List<string>> Render, Action<SortedDictionary<string, byte[]>, List<string>> Check)>
+{
+    ["claude"] = (Marketplace, RenderPlugin, CheckPlugin),
+};
 
 string root;
 try
@@ -93,18 +98,18 @@ try
 
     var problems = new List<string>();
     var rendered = CheckAndRender(source, problems);
-    var plugin = CheckAndRenderPlugin(source, problems);
+    var plugins = CheckAndRenderPlugins(source, problems);
     if (problems.Count == 0 && args.Length == 1)
     {
         Write(root, source, rendered);
-        Write(root, source, Below(plugin, PluginTree), PluginTree);
-        Write(root, source, Below(plugin, ".claude-plugin/"), ".claude-plugin/");
+        foreach (var tree in pluginPackages.Values.Select(p => p.Index[..(p.Index.LastIndexOf('/') + 1)]).Prepend("plugins/"))
+            Write(root, source, Below(plugins, tree), tree);
         source = Load(root);
     }
     if (problems.Count == 0)
     {
         CompareDist(source, rendered, problems);
-        ComparePlugin(source, plugin, problems);
+        ComparePlugins(source, plugins, problems);
     }
     if (problems.Count == 0)
         ShellCheck(source, rendered, problems);
@@ -114,7 +119,7 @@ try
         Console.Error.WriteLine($"... and {problems.Count - 20} more");
     if (problems.Count > 0)
         return 1;
-    Console.WriteLine($"OK: {rendered.Count - 1} files and the manifest in dist/ and {plugin.Count} files of the plugin match the sources.");
+    Console.WriteLine($"OK: {rendered.Count - 1} files and the manifest in dist/ and {plugins.Count} files of the plugin match the sources.");
     return 0;
 }
 catch (Exception ex) when (ex is InvalidDataException or IOException or JsonException or UnauthorizedAccessException)
@@ -172,7 +177,11 @@ void Check(Dictionary<string, byte[]> source, List<string> problems)
     Require(Names(source, "base/agents/", ".json").SetEquals(agentIds), "base/agents and foundation.json list different agents");
     Require(Names(source, "base/workflows/", ".json").SetEquals(workflowIds), "base/workflows and foundation.json list different workflows");
     Require(!skills.Intersect(workflowIds.Select(w => "gm-" + w)).Any(), "a workflow entrypoint has the name of a skill");
-    Require(Strings(foundation, "providers").Order(StringComparer.Ordinal).SequenceEqual(clients), "foundation.json: providers must be exactly " + string.Join(" and ", clients));
+    Require(Strings(foundation, "providers").Order(StringComparer.Ordinal).SequenceEqual(distProviders), "foundation.json: providers must be exactly " + string.Join(" and ", distProviders));
+    var clients = Strings(foundation, "clients");
+    Require(clients.Distinct().Count() == clients.Count, "foundation.json: a client is listed twice");
+    foreach (var client in clients.Where(c => !pluginPackages.ContainsKey(c)))
+        problems.Add($"foundation.json: client {client} has no plugin renderer in scripts/build.cs");
     foreach (var id in agentIds.Concat(workflowIds))
         Require(slug.IsMatch(id), $"foundation.json: {id} is not a valid name");
     var catalogueText = Utf8(source, "docs/skill-catalogue.md");
@@ -503,21 +512,28 @@ byte[] Manifest(Dictionary<string, byte[]> source, SortedDictionary<string, byte
 
 // ---- The Claude Code plugin: dist/ rendered from the sources with the wording changes, then moved to the layout of a plugin. ----
 
-SortedDictionary<string, byte[]> CheckAndRenderPlugin(Dictionary<string, byte[]> source, List<string> problems)
+// The packages of all clients in foundation.json together, by their path in the repository.
+SortedDictionary<string, byte[]> CheckAndRenderPlugins(Dictionary<string, byte[]> source, List<string> problems)
 {
-    var output = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
+    var plugins = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
     if (problems.Count > 0)
-        return output;
+        return plugins;
     try
     {
-        RenderPlugin(source, output, problems);
-        CheckPlugin(output, problems);
+        foreach (var client in Strings(Json(source, "foundation.json"), "clients"))
+        {
+            var output = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
+            pluginPackages[client].Render(source, output, problems);
+            pluginPackages[client].Check(output, problems);
+            foreach (var (path, bytes) in output)
+                plugins.Add(path, bytes);
+        }
     }
     catch (Exception ex) when (ex is InvalidDataException or JsonException or InvalidOperationException or FormatException)
     {
         problems.Add(ex.Message);
     }
-    return output;
+    return plugins;
 }
 
 void RenderPlugin(Dictionary<string, byte[]> source, SortedDictionary<string, byte[]> output, List<string> problems)
@@ -596,12 +612,12 @@ void CheckPlugin(SortedDictionary<string, byte[]> output, List<string> problems)
 SortedDictionary<string, byte[]> Below(SortedDictionary<string, byte[]> files, string tree) =>
     new(files.Where(f => f.Key.StartsWith(tree, StringComparison.Ordinal)).ToDictionary(f => f.Key[tree.Length..], f => f.Value), StringComparer.Ordinal);
 
-void ComparePlugin(Dictionary<string, byte[]> source, SortedDictionary<string, byte[]> plugin, List<string> problems)
+void ComparePlugins(Dictionary<string, byte[]> source, SortedDictionary<string, byte[]> plugins, List<string> problems)
 {
-    foreach (var (path, bytes) in plugin)
+    foreach (var (path, bytes) in plugins)
         if (!source.TryGetValue(path, out var committed) || !committed.AsSpan().SequenceEqual(bytes))
             problems.Add($"{path} is missing or differs from what the sources render; run with --write");
-    foreach (var path in source.Keys.Where(k => (k.StartsWith("plugins/", StringComparison.Ordinal) || k == Marketplace) && !plugin.ContainsKey(k)))
+    foreach (var path in source.Keys.Where(k => (k.StartsWith("plugins/", StringComparison.Ordinal) || pluginPackages.Values.Any(p => p.Index == k)) && !plugins.ContainsKey(k)))
         problems.Add($"{path} is not rendered by the sources; run with --write");
 }
 
@@ -719,7 +735,7 @@ int Negative(Dictionary<string, byte[]> source)
 {
     var baseline = new List<string>();
     CompareDist(source, CheckAndRender(source, baseline), baseline);
-    ComparePlugin(source, CheckAndRenderPlugin(source, baseline), baseline);
+    ComparePlugins(source, CheckAndRenderPlugins(source, baseline), baseline);
     if (baseline.Count > 0)
         throw new InvalidDataException("the unchanged tree already fails: " + baseline[0]);
 
@@ -762,11 +778,11 @@ int Negative(Dictionary<string, byte[]> source)
         }
         var problems = new List<string>();
         var rendered = CheckAndRender(changed, problems, tamper);
-        var plugin = CheckAndRenderPlugin(changed, problems);
+        var plugins = CheckAndRenderPlugins(changed, problems);
         if (problems.Count == 0)
         {
             CompareDist(changed, rendered, problems);
-            ComparePlugin(changed, plugin, problems);
+            ComparePlugins(changed, plugins, problems);
         }
         var expected = Text(item, "expect");
         var hit = problems.FirstOrDefault(p => p.Contains(expected, StringComparison.Ordinal));
@@ -1008,7 +1024,7 @@ string FindRoot()
 
 Dictionary<string, byte[]> Load(string folder)
 {
-    var files = rootFiles.Select(f => Path.Combine(folder, f)).Where(File.Exists)
+    var files = rootFiles.Concat(pluginPackages.Values.Select(p => p.Index)).Select(f => Path.Combine(folder, f)).Where(File.Exists)
         .Concat(folders.Select(f => Path.Combine(folder, f)).Where(Directory.Exists).SelectMany(f => Files(new DirectoryInfo(f))));
     var source = files.ToDictionary(f => Path.GetRelativePath(folder, f).Replace('\\', '/'), File.ReadAllBytes, StringComparer.Ordinal);
     source[GitIndex] = Encoding.UTF8.GetBytes(Index(folder));
